@@ -5623,8 +5623,12 @@ document.documentElement.classList.add('arena');
                     (tahta yarıdan fazla doluysa uygulanmaz: sıkışık tahtada küçük parçalar can simididir)
        Yardım parçası (patlatan şekil) seçilirken büyük şekiller öne çıkar: hep küçük boşluk dolduranlar gelmez
        (tahta yarıdan fazla doluysa öne çıkarılmaz).
-     MODE.combo : patlatma olmadan kaç hamle sonra kombonun bozulduğu */
-  const MODE = { combo: 5, ramp: 800000 * PUAN_KAT, curve: 0.6, rampMoves: 600, curveMoves: 0.9, guarantee: [1, 0.4], assist1: [0.8, 0.35], assist2: [0.35, 0.1], keep: [1, 0.35], bigLimit: [1, 0.3], multi: [0.8, 0.6], perfect: [0.9, 0.6], repeat: 0.45, repeatPrev: 0.8, smallLimit: 0.8 };
+     MODE.combo : patlatma olmadan kaç hamle sonra kombonun bozulduğu
+     v1.3.2 denge: zorluk daha yavaş artar (en zor seviye 600 yerine 900 hamlede, 4 milyon yerine 6 milyon puanda) ve en zorda
+     üçlünün tahtaya sığma garantisi %40 yerine %60. Puanlama değişmedi. Simülasyon (gerçek oyun kodu, jokersiz bot, aynı 60
+     tohum): iyi oyuncu medyanı 774 bin -> 1,24 milyon, 1 milyonu geçen oyun %38 -> %60; ortalama oyuncu medyanı 202 bin -> 347 bin;
+     oyun süresi yaklaşık %30 uzar. */
+  const MODE = { combo: 5, ramp: 1200000 * PUAN_KAT, curve: 0.6, rampMoves: 900, curveMoves: 0.9, guarantee: [1, 0.6], assist1: [0.8, 0.35], assist2: [0.35, 0.1], keep: [1, 0.35], bigLimit: [1, 0.3], multi: [0.8, 0.6], perfect: [0.9, 0.6], repeat: 0.45, repeatPrev: 0.8, smallLimit: 0.8 };
 
   function difficulty(score, mode, moves) {
     const bySc = mode.ramp > 0 ? Math.pow(Math.min(1, Math.max(0, score / mode.ramp)), mode.curve) : 0;
