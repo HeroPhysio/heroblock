@@ -2075,29 +2075,110 @@ document.documentElement.classList.add('arena');
   #ovNick[data-zorunlu="1"] #nkSkip[data-gizle="1"] { display: none; }
   #ovNick[data-zorunlu="1"] .badge { color: #6d28d9; border-color: rgba(124, 58, 237, .6); }
 
-  /* Ateşli Seri: tahtanın çevresinde alev/neon çerçeve ve üst bilgide kalan hamle */
-  #atesWrap { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .3s ease; pointer-events: none; z-index: 0; }
+  /* Ateşli Seri: kor arka plan, kenarlardan nabız gibi atan ateş vinyeti, çerçeve çizgisi boyunca akan plazma/neon enerji halesi,
+     nefes alan neon parlama, alt kenardan ve köşelerden yükselen ince korlar (yalnızca CSS: transform ve opacity, GPU'da), sıcak
+     parlayan bloklar, tetiklenme şoku ve büyük sayaç. Görseller yalnızca ateş açıkken ve pencere yokken; "hareketi azalt"ta hareketsiz */
+  #atesZemin, #atesVinyet { position: fixed; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }
+  #atesZemin { z-index: 0; background: radial-gradient(120% 55% at 50% 108%, rgba(255, 96, 16, .42), transparent 62%), radial-gradient(90% 45% at 50% -8%, rgba(255, 60, 0, .22), transparent 60%), linear-gradient(180deg, #2a0800 0%, #3f0e00 48%, #5a1400 100%) #2a0800; }
+  #atesZemin i { position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: radial-gradient(70% 90% at 50% 100%, rgba(255, 150, 30, .34), rgba(255, 70, 0, .1) 55%, transparent 75%);
+    animation: atesKor 2.4s ease-in-out infinite alternate; will-change: opacity; }
+  #atesVinyet { z-index: 1; background: radial-gradient(ellipse 82% 74% at 50% 50%, transparent 64%, rgba(200, 30, 0, .2) 78%, rgba(240, 52, 0, .5) 91%, rgba(255, 118, 24, .78) 100%);
+    box-shadow: inset 0 0 4.5vmin .6vmin rgba(255, 96, 16, .7), inset 0 0 12vmin 1vmin rgba(190, 24, 0, .35); animation: atesVinyet 1s ease-in-out infinite alternate; will-change: opacity; }
+  body.ates:not(.modal) #atesZemin, body.ates:not(.modal) #atesVinyet { visibility: visible; transition: opacity .6s ease, visibility 0s; }
+  body.ates:not(.modal) #atesZemin { opacity: 1; }
+  body.ates:not(.modal) #atesVinyet { opacity: 1; }
+  @keyframes atesKor { from { opacity: .55; } to { opacity: 1; } }
+  @keyframes atesVinyet { 0% { opacity: .5; } 60% { opacity: 1; } 100% { opacity: .78; } }
+  body:not(.ates) #atesZemin i, body:not(.ates) #atesVinyet, body.modal #atesZemin i, body.modal #atesVinyet,
+  #atesWrap:not(.on) *, #atesWrap:not(.on) *::before, body.modal #atesWrap *, body.modal #atesWrap *::before, body.modal #atesSayac, body.modal #atesSayac * { animation-play-state: paused; }
+
+  #atesWrap { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 0; }
   #atesWrap.on { opacity: 1; }
-  #atesWrap .ates-isik { position: absolute; inset: -6px; border-radius: inherit;
-    box-shadow: 0 0 calc(var(--cs, 40px) * .55) rgba(255, 110, 20, .75), 0 0 calc(var(--cs, 40px) * 1.1) rgba(255, 40, 90, .38), inset 0 0 calc(var(--cs, 40px) * .5) rgba(255, 140, 20, .4);
-    animation: atesNabiz .5s ease-in-out infinite alternate; will-change: opacity; }
-  #atesWrap .ates-kenar { position: absolute; inset: -5px; border-radius: inherit; padding: max(3px, calc(var(--cs, 40px) * .09)); overflow: hidden;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  #atesWrap .ates-kenar::before { content: ""; position: absolute; left: 50%; top: 50%; width: 160%; height: 160%; margin: -80% 0 0 -80%;
-    background: conic-gradient(from 0deg, #ff3d00, #ffb300, #fff176, #ff6d00, #ff1744, #ff4081, #ffb300, #ff3d00); animation: atesDon 1.6s linear infinite; will-change: transform; }
-  @keyframes atesDon { to { transform: rotate(360deg); } }
-  @keyframes atesNabiz { from { opacity: .62; } to { opacity: 1; } }
-  #atesSayac { position: fixed; z-index: 2; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 4px 8px;
-    border-radius: 999px; pointer-events: none; color: #fff; font: 400 clamp(15px, 4.4vw, 19px)/1 var(--display); letter-spacing: .06em; white-space: nowrap;
-    background: linear-gradient(180deg, #ff9a3c, #ff3d00 70%, #d81b60); box-shadow: 0 0 18px rgba(255, 90, 20, .65), inset 0 1px 0 rgba(255, 255, 255, .45);
-    text-shadow: 0 1px 2px rgba(120, 20, 0, .5); animation: atesSayacGir .35s cubic-bezier(.2, 1.5, .4, 1) both; }
+  body.modal #atesWrap { opacity: 0; }
+  /* Ateşteyken kombo halkası (altın kenarlık) gizli: enerji çizgisinin hemen dışında ikinci bir çerçeve gibi atardı; kombo üst bilgide */
+  body.ates:not(.modal) #ringWrap { visibility: hidden; }
+  /* Dışa doğru yumuşak neon parlama: şeridin dış kenarından başlayan turuncu taban yavaşça nefes alır; üstünde altın ve kor
+     kırmızısı uzak parlamalar sırayla belirip söner (renk altın → turuncu → kor kırmızısı akar) ve ısı dalgası gibi hafifçe
+     dalgalanır (kenarları hep şeridin altında kalacak kadar; ölçüler JS'ten). Gölgeler bir kez boyanır; yalnızca opaklık ve ölçek
+     canlanır. Dış gölge çerçevenin içine taşmaz, iç gölge tahtanın kenarına sızar */
+  #atesWrap .ates-hale { position: absolute; inset: var(--ates-gi, 3px); border-radius: var(--ates-gr, 16px);
+    box-shadow: 0 0 calc(var(--cs, 40px) * .24) calc(var(--cs, 40px) * .035) rgba(255, 136, 26, .85), 0 0 calc(var(--cs, 40px) * .72) calc(var(--cs, 40px) * .09) rgba(255, 98, 14, .42),
+      inset 0 0 calc(var(--cs, 40px) * .16) calc(var(--cs, 40px) * .02) rgba(255, 196, 80, .38), inset 0 0 calc(var(--cs, 40px) * .62) rgba(255, 110, 20, .2);
+    animation: atesNefes 2.9s ease-in-out infinite; will-change: opacity; }
+  #atesWrap .ates-isik { position: absolute; inset: var(--ates-ii, 2px); border-radius: var(--ates-ir, 12px); opacity: .15;
+    animation: atesRenk 4.6s ease-in-out infinite, atesSerap 3.7s ease-in-out infinite; will-change: transform, opacity; }
+  #atesWrap .ates-isik.i1 { box-shadow: 0 0 calc(var(--cs, 40px) * .2) calc(var(--cs, 40px) * .035) rgba(255, 220, 104, .95), 0 0 calc(var(--cs, 40px) * .6) calc(var(--cs, 40px) * .07) rgba(255, 190, 56, .5); }
+  #atesWrap .ates-isik.i2 { box-shadow: 0 0 calc(var(--cs, 40px) * .3) calc(var(--cs, 40px) * .04) rgba(255, 62, 16, .9), 0 0 calc(var(--cs, 40px) * .95) calc(var(--cs, 40px) * .13) rgba(200, 26, 0, .55); animation-delay: -2.3s, -1.4s; }
+  /* Hafif ısı: tahtanın alt kenarından yükselen sıcak ışık, yavaşça kabarıp iner */
+  #atesWrap .ates-isi { position: absolute; left: var(--ates-p, 6px); right: var(--ates-p, 6px); bottom: var(--ates-p, 6px); height: 30%; border-radius: 0 0 var(--ates-pr, 10px) var(--ates-pr, 10px);
+    background: linear-gradient(0deg, rgba(255, 126, 30, .17), rgba(255, 126, 30, .06) 45%, rgba(255, 126, 30, 0)); transform-origin: 50% 100%;
+    animation: atesIsi 3.3s ease-in-out infinite; will-change: transform, opacity; }
+  /* Akan enerji halesi: çerçeve çizgisi boyunca altın → turuncu → kor kırmızısı sürekli akar. Yumuşak plazma halesi ve keskin neon
+     çizgi tek bir maskeyle (tahtanın ölçüsüne göre çizilen SVG, yalnızca boyut değişince); maske hazır olmadan görünmez */
+  #atesWrap .ates-kenar { position: absolute; inset: calc(-1 * var(--ates-m, 14px)); overflow: hidden; visibility: hidden;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  #atesWrap[data-maske] .ates-kenar { visibility: visible; }
+  #atesWrap .ates-kenar::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; height: 150%; margin: -75% 0 0 -75%;
+    background: conic-gradient(from 0deg, #ffe680, #ffc42e 8%, #ff9a1f 17%, #ff5a12 27%, #d81e05 35%, #ff5212 43%, #ff9a1f 50%, #ffd23a 57%, #fff1b8 62%, #ffc42e 68%, #ff7a1a 78%, #e8260a 87%, #ff6a14 94%, #ffe680);
+    animation: atesAkis 6s linear infinite; will-change: transform; }
+  /* Beyaz-sıcak çekirdek çizgi (neon tüpün ortası) */
+  #atesWrap .ates-cekirdek { position: absolute; inset: calc(var(--ates-d, 6px) - .65px); border: 1.3px solid rgba(255, 246, 214, .9); border-radius: var(--ates-cr, 14px);
+    box-shadow: 0 0 3px rgba(255, 226, 140, .85), inset 0 0 3px rgba(255, 226, 140, .6); animation: atesNefes 2.9s ease-in-out -1.1s infinite; will-change: opacity; }
+  @keyframes atesAkis { to { transform: rotate(360deg); } }
+  @keyframes atesNefes { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+  @keyframes atesRenk { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+  @keyframes atesSerap { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(var(--ates-sa, 1.004), var(--ates-sb, 1.01)); } 50% { transform: scale(var(--ates-sb, 1.01), var(--ates-sa, 1.004)); }
+    75% { transform: scale(var(--ates-sa, 1.004), var(--ates-sa, 1.004)); } }
+  @keyframes atesIsi { 0%, 100% { opacity: .6; transform: scaleY(.86); } 50% { opacity: 1; transform: scaleY(1.08); } }
+  /* Korlar: alt kenardan ve köşelerden farklı hız ve boyda (2–5 px) salınarak yükselip sönen ince kıvılcımlar (tahtanın boyuna göre kurulur) */
+  #atesWrap .ates-kivilcim { position: absolute; inset: 0; }
+  #atesWrap .ak { position: absolute; width: var(--z); height: var(--z); margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2); border-radius: 50%; opacity: 0; background: var(--k);
+    box-shadow: 0 0 calc(var(--z) * 1.3) calc(var(--z) * .3) var(--c); animation: kor var(--t) linear var(--d) infinite; will-change: transform, opacity; }
+  @keyframes kor { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 8% { opacity: 1; }
+    25% { transform: translate(var(--s1), calc(var(--dy) * .34)) scale(.96); } 40% { opacity: .76; }
+    50% { transform: translate(var(--s2), calc(var(--dy) * .62)) scale(.82); opacity: 1; } 66% { opacity: .64; }
+    75% { transform: translate(var(--s3), calc(var(--dy) * .85)) scale(.6); }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.25); opacity: 0; } }
+  /* Sıcak parlayan bloklar: tahtadaki, raftaki ve sürüklenen parça */
+  #cells, #trayCv, #dragEl { transition: filter .45s ease; }
+  body.ates:not(.modal) #cells, body.ates:not(.modal) #trayCv, body.ates:not(.modal) #dragEl { filter: drop-shadow(0 0 calc(var(--cs, 40px) * .1) rgba(255, 168, 40, .9)) drop-shadow(0 0 calc(var(--cs, 40px) * .26) rgba(255, 80, 10, .5)); }
+  /* Tetiklenme: ekran sıcak bir ışıkla parlar */
+  #atesFlas { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 46%, rgba(255, 230, 140, .75), rgba(255, 110, 20, .45) 40%, rgba(255, 40, 0, .2) 70%, transparent 90%); }
+  /* Üst sayaç: büyük, titreyen alev, her hamlede darbe */
+  #atesSayac { position: fixed; z-index: 2; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px 5px 9px;
+    border-radius: 999px; pointer-events: none; color: #fff; font: 400 clamp(18px, 5.6vw, 25px)/1 var(--display); letter-spacing: .05em; white-space: nowrap;
+    background: linear-gradient(180deg, #ffb347 0%, #ff5a00 55%, #d4145a 100%); border: 1.5px solid rgba(255, 236, 170, .85);
+    box-shadow: 0 0 22px rgba(255, 90, 20, .8), 0 0 48px rgba(255, 40, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 6px rgba(140, 0, 30, .35);
+    text-shadow: 0 1px 2px rgba(120, 20, 0, .6); animation: atesSayacGir .4s cubic-bezier(.2, 1.5, .4, 1) both; }
   #atesSayac[hidden] { display: none; }
-  #atesSayac svg { width: 1.15em; height: 1.15em; flex: none; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); }
-  #atesSayac small { font: 700 .62em/1 var(--ui); letter-spacing: .1em; opacity: .92; }
-  #atesSayac.son { animation: atesSayacSon .5s ease-in-out infinite alternate; }
-  @keyframes atesSayacGir { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-  @keyframes atesSayacSon { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.08); } }
+  #atesSayac svg { width: 1.3em; height: 1.3em; flex: none; transform-origin: 50% 90%; filter: drop-shadow(0 0 5px rgba(255, 230, 130, .95)); animation: sayacAlev .32s ease-in-out infinite alternate; }
+  #atesSayac b { display: inline-block; min-width: .7em; text-align: center; font-size: 1.12em; }
+  #atesSayac small { font: 700 .58em/1 var(--ui); letter-spacing: .1em; opacity: .95; }
+  #atesSayac.vurus { animation: atesSayacVur .42s cubic-bezier(.2, 1.6, .4, 1) both; }
+  #atesSayac.vurus b { animation: atesSayiVur .42s ease-out both; }
+  #atesSayac.son { background: linear-gradient(180deg, #ff8a3d 0%, #ff2a00 55%, #b0003a 100%); }
+  #atesSayac.son b { color: #fff6c8; }
+  @keyframes sayacAlev { 0% { transform: scale(1, .92) rotate(-6deg); } 50% { transform: scale(.94, 1.08) rotate(3deg); } 100% { transform: scale(1.06, .96) rotate(7deg); } }
+  @keyframes atesSayacGir { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes atesSayacVur { 0% { transform: translate(-50%, -50%) scale(1); } 30% { transform: translate(-50%, -50%) scale(1.32); box-shadow: 0 0 34px rgba(255, 200, 80, 1), 0 0 70px rgba(255, 60, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .55); }
+    100% { transform: translate(-50%, -50%) scale(1); } }
+  @keyframes atesSayiVur { 0% { transform: translateY(-.35em) scale(1.5); color: #fffbe0; } 100% { transform: none; } }
   body.ates .hud-title { opacity: 0; }
+  /* Tetiklenme şoku: ortada alevli büyük yazı ve şok dalgası */
+  .ates-sok { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .1em; pointer-events: none; white-space: nowrap;
+    font: 400 calc(var(--cs, 40px) * 1.05)/1 var(--display); letter-spacing: .03em; animation: atesSok var(--sure, 1700ms) linear both; }
+  .ates-sok .as-satir { display: flex; align-items: center; gap: .14em; }
+  .ates-sok .as-alev { width: 1.15em; height: 1.15em; flex: none; transform-origin: 50% 90%; filter: drop-shadow(0 0 .14em rgba(255, 200, 60, .95)); animation: sayacAlev .26s ease-in-out infinite alternate; }
+  .ates-sok b { font-weight: 400; color: #ffd23a; background: linear-gradient(180deg, #fffbe0 0%, #ffe14d 32%, #ff9a1f 62%, #ff3d00 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 .05em 0 #7a1600) drop-shadow(0 0 .16em rgba(255, 90, 10, .95)); }
+  .ates-sok b i { font-style: normal; font-size: .9em; margin-left: .12em; }
+  .ates-sok span { font: 700 calc(var(--cs, 40px) * .34)/1.15 var(--ui); letter-spacing: .08em; color: #fff4dc; text-shadow: 0 0 .5em rgba(255, 90, 10, .95), 0 .1em 0 rgba(120, 20, 0, .8); }
+  .ates-sok .as-dalga { position: absolute; left: 50%; top: 50%; width: 2.2em; height: 2.2em; margin: -1.1em 0 0 -1.1em; border-radius: 50%; border: .08em solid rgba(255, 210, 90, .95);
+    box-shadow: 0 0 .3em rgba(255, 120, 20, .9), inset 0 0 .3em rgba(255, 120, 20, .7); animation: atesDalga .7s cubic-bezier(.1, .7, .3, 1) both; z-index: -1; }
+  .ates-sok .as-dalga.d2 { animation-delay: .12s; border-color: rgba(255, 120, 30, .8); }
+  @keyframes atesSok { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 5% { opacity: 1; } 12% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; } 22% { transform: translate(-50%, -50%) scale(.95); }
+    30% { transform: translate(-50%, -50%) scale(1.03); } 38%, 78% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -64%) scale(1.06); opacity: 0; } }
+  @keyframes atesDalga { from { transform: scale(.2); opacity: 1; } to { transform: scale(4.2); opacity: 0; } }
   .float-ates { color: #ffb300; text-shadow: 0 0 12px rgba(255, 120, 20, .9), 0 2px 0 #8a2a00; font-size: calc(var(--cs, 40px) * .6); }
   .float-buyuk.float-ates b { color: #ffcf33; text-shadow: 0 0 18px rgba(255, 110, 20, .95), 0 3px 0 #9a2300; }
   .float-buyuk.float-ates span { color: #fff3d6; }
@@ -2258,7 +2339,13 @@ document.documentElement.classList.add('arena');
   .sk-odul[hidden] { display: none; }
   #skAc { background: linear-gradient(180deg, #ffe680 0%, #fbbf24 48%, #f59e0b 100%) !important; color: #4a2700 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 8px 22px rgba(180, 110, 0, .35) !important; }
   @media (prefers-reduced-motion: reduce) {
-    #atesWrap .ates-kenar::before, #atesWrap .ates-isik, .sk-isin, .mc-dugum[data-d="sira"]::after, .mc-burada, .sk-sandik.salla { animation: none; }
+    #atesWrap .ates-kenar::before, #atesWrap .ates-hale, #atesWrap .ates-isik, .sk-isin, .mc-dugum[data-d="sira"]::after, .mc-burada, .sk-sandik.salla { animation: none; }
+    #atesZemin i, #atesVinyet, #atesWrap .ates-isi, #atesWrap .ates-cekirdek, #atesSayac svg, #atesSayac.vurus, #atesSayac.vurus b, .ates-sok .as-alev { animation: none; }
+    #atesVinyet { opacity: .8; }
+    #atesWrap .ates-isik { opacity: .5; }
+    #atesWrap .ates-kivilcim, .ates-sok .as-dalga { display: none; }
+    .ates-sok { animation: atesSokSade var(--sure, 1700ms) linear both; }
+    @keyframes atesSokSade { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
   }
 </style>
 </head>
@@ -2617,6 +2704,8 @@ document.documentElement.classList.add('arena');
 </script>
 <div id="themeBg" aria-hidden="true"></div>
 <div id="twinkle" aria-hidden="true"></div>
+<div id="atesZemin" aria-hidden="true"><i></i></div>
+<div id="atesVinyet" aria-hidden="true"></div>
 
 <div id="hud">
   <div class="hud-title" aria-hidden="true">
@@ -2648,7 +2737,7 @@ document.documentElement.classList.add('arena');
 
 <div id="stage">
   <canvas id="bg" class="layer" aria-hidden="true"></canvas>
-  <div id="atesWrap" aria-hidden="true"><div class="ates-isik"></div><div class="ates-kenar"></div></div>
+  <div id="atesWrap" aria-hidden="true"><div class="ates-hale"><div class="ates-isik i1"></div><div class="ates-isik i2"></div></div><div class="ates-isi"></div><div class="ates-kenar"></div><div class="ates-cekirdek"></div><div id="atesKivilcim" class="ates-kivilcim"></div></div>
   <div id="ringWrap" aria-hidden="true"><div id="ring"></div></div>
   <canvas id="cells" class="region" aria-hidden="true"></canvas>
   <canvas id="hl" class="region" aria-hidden="true"></canvas>
@@ -2661,6 +2750,7 @@ document.documentElement.classList.add('arena');
 <div id="floats" aria-hidden="true"></div>
 <div id="atesSayac" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.4c.5 3.1-1 4.9-2.6 6.6-1.6 1.7-3.3 3.5-3.3 6.4A5.3 5.3 0 0 0 12 20.6a5.3 5.3 0 0 0 5.3-5.2c0-2.3-1.1-3.7-2-4.9.1 1.5-.4 2.6-1.4 3.2.6-3.8-.4-8.1-1.3-11.3z" fill="#fff3c4"/><path d="M12.2 11.2c.2 1.6-.6 2.5-1.4 3.4-.7.8-1.3 1.6-1.3 2.8a2.6 2.6 0 0 0 5.2 0c0-1.2-.6-2-1.2-2.7 0 .7-.3 1.2-.8 1.5.2-1.9-.1-3.5-.5-5z" fill="#ff7a00"/></svg><b id="atesKalan">5</b><small data-t="atesHamle">HAMLE ×2</small></div>
 <div id="flash" aria-hidden="true"></div>
+<div id="atesFlas" aria-hidden="true"></div>
 <button id="notice" type="button" hidden></button>
 
 <footer id="credits">
@@ -3931,6 +4021,7 @@ document.documentElement.classList.add('arena');
     // v1.4: Ateşli Seri
     atesBaslik: 'ATEŞLİ SERİ!',
     atesAlt: '5 hamle · puan ×2',
+    atesSokAlt: '5 HAMLE BOYUNCA PUAN 2 KAT',
     atesCoinYazi: n => '+' + n + ' HERO COIN',
     atesBasladiDuyuru: n => 'Ateşli seri! 5 hamle boyunca yerleştirme puanı 2 kat' + (n > 0 ? '; ateşte patlattığın her çizgi +1 Hero Coin (oyun başına en çok ' + n + ').' : '.'),
     atesBittiDuyuru: 'Ateş modu bitti.',
@@ -4538,6 +4629,7 @@ document.documentElement.classList.add('arena');
     // v1.4: fire streak
     atesBaslik: 'ON FIRE!',
     atesAlt: '5 moves · points ×2',
+    atesSokAlt: 'DOUBLE POINTS FOR 5 MOVES',
     atesCoinYazi: n => '+' + n + ' HERO COIN',
     atesBasladiDuyuru: n => 'On fire! Placement points are doubled for 5 moves' + (n > 0 ? '; every line you clear while on fire gives +1 Hero Coin (up to ' + n + ' per game).' : '.'),
     atesBittiDuyuru: 'Fire mode ended.',
@@ -5515,6 +5607,8 @@ document.documentElement.classList.add('arena');
     ws.borderRadius = (L.fp * 1.5 + 3) + 'px';
     const ae = atesWrap.style;   // v1.4: ateş çerçevesi tahtanın çevresinde (kombo halesinin hemen dışında)
     ae.left = (L.bx - o - 2) + 'px'; ae.top = (L.by - o - 2) + 'px'; ae.width = (sz + 4) + 'px'; ae.height = (sz + 4) + 'px'; ae.borderRadius = (L.fp * 1.5 + 5) + 'px';
+    atesMaskeKur(sz + 4, o + 2 - L.fp, L.fp * 1.5);   // akan enerji halesi tahta panelinin kenar çizgisinin üstünde (maske yalnızca boyut değişince yeniden)
+    if (atesWrap.classList.contains('on') && atesKivilcimBoy !== Math.round(L.bs)) atesKivilcimKur();   // ateşteyken boyut değişti: kıvılcımlar yeniden
     atesSayac.style.left = (h.x + h.w / 2) + 'px';
     atesSayac.style.top = R.a + 'px';
     hint.style.left = (L.bx + L.bs / 2) + 'px';
@@ -5872,8 +5966,9 @@ document.documentElement.classList.add('arena');
     }
     g.globalAlpha = 1;
     const x0 = L.bx - fp, y0 = L.by - fp, outer = bs + 2 * fp, R = fp * 1.5;
-    // Arena: tahtanın çevresinde buzlu beyaz levha (dış çerçeve aydınlık, tahtanın içi koyu)
-    if (ARENA) {
+    // Arena: tahtanın çevresinde buzlu beyaz levha (dış çerçeve aydınlık, tahtanın içi koyu). v1.4: Ateşli Seri görselleri açıkken
+    // çizilmez (akan enerji çizgisi panelin kenarında; levhanın beyaz kenarı ikinci bir çizgi gibi görünürdü)
+    if (ARENA && !atesLevhaYok) {
       const pad = Math.max(6, fp * 0.95), px = x0 - pad, py = y0 - pad, ps = outer + 2 * pad, pr = R + pad;
       g.save();
       g.shadowColor = 'rgba(14, 34, 110, .38)';
@@ -5921,7 +6016,8 @@ document.documentElement.classList.add('arena');
         rr(g, x + 0.5, y + 0.5, s - 1, s - 1, cr); g.stroke();
       }
     }
-    // altın köşe braketleri
+    // altın köşe braketleri (v1.4: Ateşli Seri görselleri açıkken çizilmez; çizginin dışında kesik parçalar gibi dururdu)
+    if (!atesLevhaYok) {
     const bl = cs * 0.8, off = Math.max(3, fp * 0.5), br = Math.min(R + off, bl * 0.7);
     g.save();
     g.strokeStyle = T.light ? T.bracket : yumusatHex(T.bracket);
@@ -5939,6 +6035,7 @@ document.documentElement.classList.add('arena');
     };
     corner(xa, ya, 1, 1); corner(xb, ya, -1, 1); corner(xa, yb, 1, -1); corner(xb, yb, -1, -1);
     g.restore();
+    }
     // raf paneli
     const t = L.tray;
     rr(g, t.x, t.y, t.w, t.h, cs * 0.45);
@@ -6145,7 +6242,7 @@ document.documentElement.classList.add('arena');
   }
 
   function updateHint() { hint.hidden = !(moves === 0 && gameState === 'play' && !drag && !duel && kip === 'klasik'); }
-  function setModal() { document.body.classList.toggle('modal', !ovOver.hidden || !ovConfirm.hidden || !ovStart.hidden || !ovNick.hidden || !ovBoard.hidden || !ovRapor.hidden || !ovReklam.hidden || !ovGunluk.hidden || !ovSatin.hidden || !ovGorev.hidden || v12PencereAcik()); }
+  function setModal() { document.body.classList.toggle('modal', !ovOver.hidden || !ovConfirm.hidden || !ovStart.hidden || !ovNick.hidden || !ovBoard.hidden || !ovRapor.hidden || !ovReklam.hidden || !ovGunluk.hidden || !ovSatin.hidden || !ovGorev.hidden || v12PencereAcik()); atesLevhaGuncelle(); }
 
   // Uzun sayılar kutusuna sığsın diye yazı boyunu küçültür
   function fitText(el, text, maxPx, width) {
@@ -6704,6 +6801,10 @@ document.documentElement.classList.add('arena');
     Sound.clear(lines, combo, gec / 1000); // ses önce, efekt hazırlığı sonra (komboya göre tırmanan nota, çok çizgide akor)
     if (perfect) Sound.allClear(0.09 + gec / 1000); // tam temizlik: patlamanın hemen ardından zafer arpeji
     const big = perfect || lines >= 3;
+    // v1.4 Ateşli Seri (yalnızca görsel ve ses): bu patlatma ateşi başlatıyor mu (atesHamle ile aynı koşul), ateşte mi
+    const atesTetik = kip === 'klasik' && !duel && (lines >= ATES.cizgi || (combo >= ATES.kombo && combo % ATES.kombo === 0));
+    const atesYeniSok = atesTetik && ates.kalan <= 1, atesHucre = atesAktif() || atesTetik ? Array.from(set) : null;
+    if (atesAktif()) Sound.atesCatirti(gec / 1000 + 0.04);
     const bonus = perfect ? perfectBonus() : 0;
     if (perfect) temizlik++;
     pts += bonus;
@@ -6737,13 +6838,14 @@ document.documentElement.classList.add('arena');
     // Tam temizlikte büyük yazı tahtanın ortasında; kombo ve çizgi puanı onun altında
     const fx = perfect ? mx : mx + (bx + (sc / set.size + 0.5) * cs - mx) * 0.3;
     const fy = perfect ? by + bs * 0.85 : clamp(by + (sr / set.size + 0.5) * cs, by + bs * 0.25, by + bs * 0.75);
-    const items = perfect ? [] : [[pickPraise(lines, combo), 'praise']];
+    const items = perfect || atesYeniSok ? [] : [[pickPraise(lines, combo), 'praise']];   // ateşi başlatan patlatmada övgü yerine ATEŞLİ SERİ! şoku
     if (combo >= 2) items.push([yaz('komboX', fmt(combo)), 'combo']);
     items.push(['+' + fmt(pts - bonus), 'pts']);
     const gap = cs * 0.9, y0 = fy - ((items.length - 1) * gap) / 2, kombo = combo;
     // Yazılar, sarsıntı, parlama ve titreşim parça yerine oturunca (bırakınca gec ms'lik oturma)
     const sunum = () => {
       if (perfect) tamTemizlik(bonus);
+      if (atesHucre) atesKivilcimPatlat(atesHucre);
       items.forEach((it, k) => spawnFloat(it[0], fx, y0 + k * gap, it[1], k * 60));
       shake(perfect ? 12 : Math.min(9, 1.5 + lines * 1.8));
       // Büyük patlatmada (3+ çizgi ya da tüm tahta) ekran parlar
@@ -6942,40 +7044,166 @@ document.documentElement.classList.add('arena');
      Art arda 4 patlatma (kombo ×4, ×8 ...) ya da tek hamlede 3+ çizgi: tahta 5 hamle ATEŞ MODU'na geçer (ateşteyken yeniden
      tetiklenirse 5'e döner). Ateşte yerleştirme puanı 2 kat; ateşte patlatılan her satır ve sütun +1 Hero Coin (oyun başına en çok
      EKONOMI.ates.oyun; sunucu ayrıca günde en çok EKONOMI.ates.gun verir). Ödül cüzdan sırasına yazılır (internetsiz de; işlem
-     kimliğiyle bir kez). Tahtanın çevresinde dönen alev/neon çerçeve, üst bilgide kalan hamle; başlangıçta yükselen ses. Ateşte
+     kimliğiyle bir kez). Tahtanın çevresinde akan plazma/neon enerji halesi ve yükselen korlar, üst bilgide kalan hamle; başlangıçta yükselen ses. Ateşte
      yapılan hamle sayısı oyun kaydında tutulur ve skor doğrulaması için sunucuya gider (st.at). */
   const ATES = { hamle: 5, kombo: 4, cizgi: 3 };
   const atesAktif = () => ates.kalan > 0 && kip === 'klasik' && !duel;
   function yeniOyunKimlik() { return 'k' + (Date.now() % 1e10).toString(36) + Math.floor(Math.random() * 1e8).toString(36); }
-  let atesKey = '';
+  let atesKey = '', atesSonKalan = 0, atesKivilcimBoy = 0;
   function atesCiz() {
     const on = atesAktif() && (gameState === 'play' || gameState === 'wait'), k = on + '|' + ates.kalan + '|' + DIL;
     if (k === atesKey) return;
     atesKey = k;
+    const acildi = on && !atesWrap.classList.contains('on');
     atesWrap.classList.toggle('on', on);
     document.body.classList.toggle('ates', on);
     atesSayac.hidden = !on;
     if (on) {
+      if (acildi || atesKivilcimBoy !== Math.round(L.bs)) atesKivilcimKur();
       $('atesKalan').textContent = fmt(ates.kalan);
       atesSayac.classList.toggle('son', ates.kalan <= 1);
       atesSayac.setAttribute('aria-label', yaz('atesSayacAria', ates.kalan));
+      // Kalan hamle değişince (5 → 1, yeniden tetiklenince 5) sayaç darbeyle güncellenir
+      if (!acildi && atesSonKalan && atesSonKalan !== ates.kalan && !REDUCED) { atesSayac.classList.remove('vurus'); void atesSayac.offsetWidth; atesSayac.classList.add('vurus'); }
+    } else atesSayac.classList.remove('vurus');
+    atesSonKalan = on ? ates.kalan : 0;
+    atesLevhaGuncelle();
+  }
+  // Enerji çerçevesi görünürken (ateş açık, pencere yok) arena levhası çizilmez; durum değişince zemin bir kez yeniden çizilir.
+  // (setModal bu modülden önce de çağrılabilir: var ve işlev bildirimi yukarı taşınır, TDZ'ye düşmez)
+  var atesLevhaYok = false;
+  function atesLevhaGuncelle() {
+    const yok = document.body.classList.contains('ates') && !document.body.classList.contains('modal');
+    if (yok === atesLevhaYok) return;
+    atesLevhaYok = yok;
+    if (L.W > 0) drawBg();
+  }
+  // Akan enerji halesinin maskesi: yumuşak plazma halesi (bulanık geniş çizgi) ve keskin neon çizgi, tahta panelinin kendi kenar
+  // çizgisinin tam üstünde (aynı yol: panel kenarından lw/2 içeride, köşe yarıçapı Rp - lw/2). Tahtanın ölçüsüne göre bir kez çizilir
+  // (SVG), yalnızca boyut değişince yeniden. W: çerçeve kutusu, P: kutunun kenarından panele uzaklık, Rp: panelin köşe yarıçapı.
+  // (Yerleşim bu modülden önce de çalışabilir: anahtar var ile, TDZ'ye düşmez)
+  var atesMaskeKey = '';
+  function atesMaskeKur(W, P, Rp) {
+    const cs = L.cs, lw = Math.max(1.5, cs * 0.045), bw = Math.max(3, cs * 0.09), d = P + lw / 2, r0 = Math.max(0, Rp - lw / 2);
+    const hw = bw * 3.2, hb = Math.max(2.2, cs * 0.075), M = Math.ceil(Math.max(0, hw / 2 + 3 * hb - d)) + 1;
+    const f = v => +v.toFixed(2), key = [f(W), f(P), f(Rp), cs].join('|');
+    if (key === atesMaskeKey) return;
+    const ke = atesWrap.querySelector('.ates-kenar');
+    if (!ke) return;
+    atesMaskeKey = key;
+    const st = atesWrap.style, gi = Math.max(0, d - bw / 2), ic = W - 2 * (d + 0.6), sal = ic > 0 ? 2 * (bw / 2 + 0.3) / ic : 0;
+    st.setProperty('--ates-ii', f(d + 0.6 - gi) + 'px');   // uzak parlamalar: kenarları şeridin ortasının 0,6 px içinde,
+    st.setProperty('--ates-ir', f(Math.max(0, r0 - 0.6)) + 'px');   // ısı dalgasında dışa en çok bw/2 + 0,3 px açılır (şeridin altında kalır)
+    st.setProperty('--ates-sb', (1 + sal).toFixed(4));
+    st.setProperty('--ates-sa', (1 + sal * 0.35).toFixed(4));
+    st.setProperty('--ates-m', M + 'px');
+    st.setProperty('--ates-d', f(d) + 'px');
+    st.setProperty('--ates-cr', f(r0 + 0.65) + 'px');
+    st.setProperty('--ates-gi', f(gi) + 'px');
+    st.setProperty('--ates-gr', f(r0 + d - gi) + 'px');
+    st.setProperty('--ates-p', f(P) + 'px');
+    st.setProperty('--ates-pr', f(Rp) + 'px');
+    const S = f(W + 2 * M), x = f(M + d), w = f(W - 2 * d), rx = f(r0);
+    const cizgi = (kal, ek) => '<rect x="' + x + '" y="' + x + '" width="' + w + '" height="' + w + '" rx="' + rx + '" fill="none" stroke="#fff" stroke-width="' + f(kal) + '"' + ek + '/>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '">'
+      + '<filter id="y" filterUnits="userSpaceOnUse" x="0" y="0" width="' + S + '" height="' + S + '"><feGaussianBlur stdDeviation="' + f(hb) + '"/></filter>'
+      + cizgi(hw, ' stroke-opacity=".5" filter="url(#y)"') + cizgi(bw, '') + '</svg>';
+    const u = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    ke.style.webkitMaskImage = u;
+    ke.style.maskImage = u;
+    atesWrap.setAttribute('data-maske', '1');
+  }
+  // Korlar: yalnızca tahtanın alt kenarından ve köşelerinden yükselen, farklı hız ve boyda (2–5 px) salınan ince kıvılcımlar. Alttakiler
+  // tahtanın alt kısmına süzülüp söner, alt köşedekiler yanlar boyunca yükselir, üst köşedekiler kısa ömürlü (yalnızca CSS; tahtanın boyuna göre)
+  const KOR_RENK = [['#fffbe6', 'rgba(255, 214, 96, .95)'], ['#fff1b8', 'rgba(255, 168, 40, .9)'], ['#ffd76e', 'rgba(255, 120, 24, .9)'], ['#ffc04a', 'rgba(255, 78, 16, .85)']];
+  function atesKivilcimKur() {
+    const k = $('atesKivilcim');
+    if (!k) return;
+    atesKivilcimBoy = Math.round(L.bs);
+    if (REDUCED) { k.textContent = ''; return; }
+    const W = parseFloat(atesWrap.style.width) || L.bs, d = parseFloat(atesWrap.style.getPropertyValue('--ates-d')) || 2;
+    const alt = Math.round(clamp(W / 22, 14, 28)), n = alt + 12, px = v => v.toFixed(1) + 'px';
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const j = i - alt, sol = i % 2 === 0, r = KOR_RENK[(Math.random() * KOR_RENK.length) | 0];
+      let z = 2 + 3 * Math.pow(Math.random(), 1.7), x, y, dx, dy, t, sal;
+      if (j < 0) {   // alt kenar: tahtanın alt kısmına doğru süzülür
+        x = rand(0.05, 0.95) * W; y = W - d + rand(-2, 3); dy = -rand(0.1, 0.4) * W; dx = rand(-0.05, 0.05) * W; t = rand(2, 3.4) + z * 0.15; sal = rand(0.012, 0.03) * W;
+      } else if (j < 8) {   // alt köşeler: yanlar boyunca yükselir, hafifçe dışa açılır
+        x = (sol ? rand(-0.01, 0.035) : rand(0.965, 1.01)) * W; y = rand(0.88, 1) * W - d; dy = -rand(0.3, 0.7) * W; dx = (sol ? -1 : 1) * rand(0.01, 0.05) * W;
+        t = rand(2.6, 4.2) + z * 0.15; sal = rand(0.01, 0.022) * W;
+      } else {   // üst köşeler: kısa ömürlü, küçük
+        x = (sol ? rand(0, 0.06) : rand(0.94, 1)) * W; y = rand(0, 0.04) * W + d; dy = -rand(0.05, 0.11) * W; dx = (sol ? -1 : 1) * rand(0.005, 0.03) * W;
+        t = rand(1.5, 2.3); sal = rand(0.006, 0.014) * W; z = Math.min(z, 3.4);
+      }
+      const yon = Math.random() < 0.5 ? -1 : 1;
+      h += '<i class="ak" style="left:' + px(x) + ';top:' + px(y) + ';--z:' + px(z) + ';--k:' + r[0] + ';--c:' + r[1] + ';--t:' + t.toFixed(2) + 's;--d:' + (-rand(0, t)).toFixed(2) + 's;--dx:' + px(dx)
+        + ';--dy:' + px(dy) + ';--s1:' + px(dx * 0.25 + yon * sal) + ';--s2:' + px(dx * 0.55 - yon * sal * 0.8) + ';--s3:' + px(dx * 0.8 + yon * sal * 0.6) + '"></i>';
     }
+    k.innerHTML = h;
+  }
+  // Ateşte patlayan karelerden yukarı süzülen alev kıvılcımları (oyunun parçacık sistemi; kendi yukarı çekimleriyle)
+  const ATES_RENK = ['#fff6c2', '#ffe066', '#ffb02e', '#ff7a1a', '#ff4a12'];
+  function atesKivilcimPatlat(hucreler) {
+    if (!hucreler || !hucreler.length) return;
+    const { bx, by, cs } = L, k = cs / 44, n = REDUCED ? 1 : hucreler.length > 24 ? 2 : 3;
+    for (const i of hucreler) {
+      const x = bx + ((i % N) + 0.5) * cs, y = by + (((i / N) | 0) + 0.5) * cs;
+      for (let j = 0; j < n; j++) {
+        const sp = rand(40, 150) * k, a = -Math.PI / 2 + rand(-0.9, 0.9);
+        particles.push({ x: x + rand(-0.3, 0.3) * cs, y: y + rand(-0.3, 0.3) * cs, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(70, 190) * k, g: -rand(60, 170) * k,
+          life: 0, max: rand(0.55, 1.05), size: rand(0.06, 0.14) * cs, color: ATES_RENK[(Math.random() * ATES_RENK.length) | 0] });
+      }
+    }
+    if (particles.length > 360) particles.splice(0, particles.length - 360);
+    fxDirty = true;
+    wake();
+  }
+  // Tetiklenme: ekran sıcak bir ışıkla parlar; ortada alevli ATEŞLİ SERİ! ×2 şoku ve şok dalgası, tahta titrer
+  const ALEV_SVG = '<svg class="as-alev" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.4c.5 3.1-1 4.9-2.6 6.6-1.6 1.7-3.3 3.5-3.3 6.4A5.3 5.3 0 0 0 12 20.6a5.3 5.3 0 0 0 5.3-5.2c0-2.3-1.1-3.7-2-4.9.1 1.5-.4 2.6-1.4 3.2.6-3.8-.4-8.1-1.3-11.3z" fill="#ffd84a"/>'
+    + '<path d="M12.2 11.2c.2 1.6-.6 2.5-1.4 3.4-.7.8-1.3 1.6-1.3 2.8a2.6 2.6 0 0 0 5.2 0c0-1.2-.6-2-1.2-2.7 0 .7-.3 1.2-.8 1.5.2-1.9-.1-3.5-.5-5z" fill="#ff5a00"/></svg>';
+  function atesFlas() {
+    const f = $('atesFlas');
+    if (!f || REDUCED || typeof f.animate !== 'function') return;
+    try { f.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' }); } catch (e) { /* desteklenmiyor */ }
+  }
+  function atesSok() {
+    const sure = 1700;
+    yaziMesgul = Math.max(yaziMesgul, performance.now() + sure * 0.8);
+    const el = document.createElement('div');
+    el.className = 'ates-sok';
+    el.style.setProperty('--sure', sure + 'ms');
+    el.innerHTML = '<i class="as-dalga" aria-hidden="true"></i><i class="as-dalga d2" aria-hidden="true"></i><div class="as-satir">' + ALEV_SVG + '<b>' + esc(yaz('atesBaslik')) + '<i>×2</i></b></div><span class="as-alt"></span>';
+    el.querySelector('.as-alt').textContent = yaz('atesSokAlt');
+    el.style.left = (L.bx + L.bs / 2) + 'px';
+    el.style.top = (L.by + L.bs * 0.46) + 'px';
+    const done = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+    el.addEventListener('animationend', e => { if (e.target === el) done(); });
+    setTimeout(done, sure + 400);
+    floatsEl.appendChild(el);
+    const max = L.bs * 0.94, w = el.offsetWidth;
+    if (w > max) el.style.fontSize = ((parseFloat(getComputedStyle(el).fontSize) * max) / w).toFixed(1) + 'px';
+    while (floatsEl.childElementCount > 10) floatsEl.removeChild(floatsEl.firstElementChild);
   }
   function atesBasla(gec) {
     const yeni = ates.kalan <= 0;
     ates.kalan = ATES.hamle;
     atesCiz();
     if (!yeni) return;
-    Sound.ates();
+    const g = gec || 0;
+    Sound.ates(g / 1000 + 0.1);
     buzz([18, 30, 26]);
-    // Büyük yazı patlatmanın yazıları sönerken; TAM TEMİZLİK! gibi başka bir büyük yazı sürüyorsa o bitince (üst üste binmez)
+    setTimeout(() => { if (atesAktif()) atesFlas(); }, g + 60);
+    // Şok yazısı patlatmanın hemen ardından; TAM TEMİZLİK! gibi başka bir büyük yazı sürüyorsa o bitince (üst üste binmez)
     const goster = () => {
       if (!atesAktif()) return;
       const bekle = yaziMesgul - performance.now();
       if (bekle > 40) { setTimeout(goster, bekle + 60); return; }
-      buyukYazi(yaz('atesBaslik'), yaz('atesAlt'), 'ates', 1500);
+      atesSok();
+      shake(7);
+      buzz([26, 40, 34]);
     };
-    setTimeout(goster, (gec || 0) + 800);
+    setTimeout(goster, g + 300);
     announce(yaz('atesBasladiDuyuru', EKONOMI.ates.oyun));
   }
   function atesBitir(sessiz) {
@@ -7670,6 +7898,35 @@ document.documentElement.classList.add('arena');
     sesKaydet(src, t + sure + 0.02);
   }
 
+  // v1.4: süzülmüş gürültü süpürmesi ("vuuş", hışırtı): sesCit'in gürültü kaydı döngüyle çalar, bant geçiren süzgeç f1'den f2'ye kayar
+  function sesHisirti(ac, out, t, a, f1, f2, kay, sure) {
+    let b = sesGurultuler.get(ac);
+    if (!b) {
+      const n = Math.round(ac.sampleRate * 0.3), d = (b = ac.createBuffer(1, n, ac.sampleRate)).getChannelData(0);
+      let s = 0x2545f491;
+      for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s / 2147483648 - 1; }
+      sesGurultuler.set(ac, b);
+    }
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = b;
+    src.loop = true;
+    bp.type = 'bandpass';
+    bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(f1, t);
+    bp.frequency.exponentialRampToValueAtTime(f2, t + kay);
+    const giris = Math.min(0.12, sure * 0.3), son = t + sure;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(a, t + giris);
+    g.gain.exponentialRampToValueAtTime(0.0001, son);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(out);
+    src.start(t);
+    src.stop(son + 0.02);
+    src.onended = () => { try { src.disconnect(); bp.disconnect(); g.disconnect(); } catch (e) { /* zaten ayrık */ } };
+    sesKaydet(src, son + 0.02);
+  }
+
   // Efekt tarifleri: (bağlam, çıkış, başlama zamanı, ...). Hem oyunda (canlı) hem testte (çevrimdışı bağlam) aynı tarif çalışır
   const SES = {
     // Parça seçme: 450 → 650 Hz, 35 ms, çok hafif temiz sinüs "tık" (k: perde çarpanı; düello geri sayımında tizleşir)
@@ -7728,11 +7985,21 @@ document.documentElement.classList.add('arena');
       });
     },
     // v1.4 Ateşli Seri başlangıcı: yükselen, parlayan süpürme (testere dalga, süzgeçle yumuşatılmış), üstte yükselen arpej, hava "vuuş"u
+    // v1.4 Ateşli Seri başlangıcı: alçak tutuşma gümlemesi, yükselen "vuuş" (süzülmüş gürültü), kükreyerek yükselen akor,
+    // parlak arpej ve alev çatırtıları (en çok ~15 ses; tam temizlikle üst üste gelse de ses sınırının altında kalır)
     ates(ac, out, t) {
-      sesTon(ac, out, { t, f: 196, f2: 784, kay: 0.42, a: 0.11, dalga: 'sawtooth', giris: 0.03, sure: 0.5, suzgec: 2200 });
-      sesTon(ac, out, { t, f: 392, f2: 1568, kay: 0.42, a: 0.06, dalga: 'triangle', giris: 0.03, sure: 0.46 });
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, j) => sesTon(ac, out, { t: t + 0.2 + j * 0.055, f, a: 0.085, giris: 0.003, sure: 0.2 + j * 0.03 }));
-      sesCit(ac, out, t, 0.05, 1600, 0.7, 0.42);
+      sesTon(ac, out, { t, f: 118, f2: 50, kay: 0.34, a: 0.26, giris: 0.008, sure: 0.42 });
+      sesHisirti(ac, out, t, 0.13, 360, 3600, 0.55, 0.78);
+      sesTon(ac, out, { t: t + 0.02, f: 174.61, f2: 698.46, kay: 0.5, a: 0.12, dalga: 'sawtooth', giris: 0.05, sure: 0.62, suzgec: 1900 });
+      sesTon(ac, out, { t: t + 0.02, f: 261.63, f2: 1046.5, kay: 0.5, a: 0.055, dalga: 'sawtooth', giris: 0.05, sure: 0.58, suzgec: 2600, det: 8 });
+      sesTon(ac, out, { t: t + 0.04, f: 349.23, f2: 1396.91, kay: 0.5, a: 0.05, dalga: 'triangle', giris: 0.04, sure: 0.55 });
+      [659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, j) => sesTon(ac, out, { t: t + 0.32 + j * 0.05, f, a: 0.08, giris: 0.003, sure: 0.22 + j * 0.035 }));
+      [0.07, 0.17, 0.31, 0.46, 0.63].forEach((d, j) => sesCit(ac, out, t + d, 0.05 + (j % 3) * 0.012, 2600 + (j * 811) % 2900, 1.6, 0.035));
+    },
+    // v1.4 Ateşteyken patlatma: kısa alev hışırtısı ve çatırtılar
+    atesCatirti(ac, out, t) {
+      sesHisirti(ac, out, t, 0.045, 1800, 800, 0.3, 0.36);
+      [0, 0.05, 0.11, 0.18, 0.26].forEach((d, j) => sesCit(ac, out, t + d, 0.045 - j * 0.004, 3000 + (j * 977) % 2600, 1.8, 0.03));
     },
     // v1.4 Buz çatlaması: kısa, camsı çıt
     catla(ac, out, t) {
@@ -7953,7 +8220,8 @@ document.documentElement.classList.add('arena');
     clear(cizgi, kombo, gecikme) { this.cal('clear', cizgi, kombo, gecikme); },
     allClear(gecikme) { this.cal('allClear', undefined, undefined, gecikme); },
     joker() { this.cal('joker'); },
-    ates() { this.cal('ates'); },
+    ates(gecikme) { this.cal('ates', undefined, undefined, gecikme); },
+    atesCatirti(gecikme) { this.cal('atesCatirti', undefined, undefined, gecikme); },
     catla(gecikme) { this.cal('catla', undefined, undefined, gecikme); },
     gameOver() { this.cal('gameOver'); },
     over() { this.gameOver(); },
@@ -8164,7 +8432,8 @@ document.documentElement.classList.add('arena');
     const col = colorIdx === CELIK ? CELIK_RENK : colorIdx === BUZ || colorIdx === BUZ_CATLAK ? BUZ_RENK : PALETTE[colorIdx], k = L.cs / 44;
     for (let i = 0; i < n; i++) {
       const ang = rand(0, Math.PI * 2), sp = rand(70, 280) * k;
-      const pc = LIGHT ? (Math.random() < 0.25 ? col.dark : col.base) : Math.random() < 0.1 ? '#ffffff' : col.spark;
+      const pc = atesAktif() ? ATES_RENK[(Math.random() * ATES_RENK.length) | 0]   // v1.4: ateşte patlayan kareler alev renginde saçılır
+        : LIGHT ? (Math.random() < 0.25 ? col.dark : col.base) : Math.random() < 0.1 ? '#ffffff' : col.spark;
       particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 110 * k, life: 0, max: rand(0.4, 0.75), size: rand(0.07, 0.17) * L.cs, color: pc });
     }
     if (particles.length > 360) particles.splice(0, particles.length - 360);
@@ -8177,7 +8446,7 @@ document.documentElement.classList.add('arena');
       const p = particles[j];
       p.life += dt;
       if (p.life >= p.max) continue;
-      p.vy += g * dt;
+      p.vy += (p.g === undefined ? g : p.g) * dt;   // v1.4: ateş kıvılcımı kendi (yukarı) çekimiyle süzülür
       p.vx *= damp;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -14076,6 +14345,22 @@ document.documentElement.classList.add('arena');
         return { i, r: sec.r0, c: sec.c0, moves, score, kip, state: gameState };
       },
       atesBasla: () => atesBasla(0),
+      atesGorsel: () => ({ govde: document.body.classList.contains('ates'), wrap: atesWrap.classList.contains('on'), kivilcim: $('atesKivilcim').childElementCount,
+        alev: atesWrap.querySelectorAll('.aa, .ates-alevler').length, hale: atesWrap.querySelectorAll('.ates-hale, .ates-isik').length,
+        maske: (atesWrap.querySelector('.ates-kenar').style.webkitMaskImage || '').indexOf('data:image/svg+xml') >= 0 && getComputedStyle(atesWrap.querySelector('.ates-kenar')).visibility === 'visible',
+        akis: getComputedStyle(atesWrap.querySelector('.ates-kenar'), '::before').animationName, akisSure: getComputedStyle(atesWrap.querySelector('.ates-kenar'), '::before').animationDuration,
+        nefes: getComputedStyle(atesWrap.querySelector('.ates-hale')).animationName, cekirdek: getComputedStyle(atesWrap.querySelector('.ates-cekirdek')).animationName,
+        korlar: Array.from(atesWrap.querySelectorAll('.ak')).map(e => [parseFloat(e.style.left) / parseFloat(atesWrap.style.width), parseFloat(e.style.top) / parseFloat(atesWrap.style.width),
+          parseFloat(e.style.getPropertyValue('--z')), parseFloat(e.style.getPropertyValue('--t'))]),
+        zemin: +getComputedStyle($('atesZemin')).opacity, vinyet: getComputedStyle($('atesVinyet')).animationName,
+        sok: document.querySelectorAll('.ates-sok').length, sayac: atesSayac.className, kivilcimParca: particles.filter(p => p.g !== undefined).length,
+        blokFiltre: getComputedStyle($('cells')).filter, levhaYok: atesLevhaYok }),
+      // Zemin tuvalinde arena levhasının ortası (sol kenar, yarı yükseklik) ve sol üst köşe braketinin dikey kolu: RGBA
+      levhaPiksel: () => {
+        const p = (x, y) => Array.from(bctx.getImageData(Math.round(x * L.dpr), Math.round(y * L.dpr), 1, 1).data);
+        const pad = Math.max(6, L.fp * 0.95), off = Math.max(3, L.fp * 0.5);
+        return { levha: p(L.bx - L.fp - pad / 2, L.by + L.bs / 2), braket: p(L.bx - L.fp - off, L.by - L.fp - off + L.cs * 0.8 * 0.75) };
+      },
       tema: () => ({ sabit: TEMA.sabit, satin: Array.from(TEMA.satin), fiyat: EKONOMI.tema.slice(), aktif: themeIdx, gorulen: TEMA.gorulen, secili: temaSabit() }),
       temaAc: () => temaAc(),
       haftaKimlik: ms => haftaKimlik(ms),
