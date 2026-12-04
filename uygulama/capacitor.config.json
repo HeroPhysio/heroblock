@@ -10,7 +10,7 @@
     "webContentsDebuggingEnabled": false
   },
   "ios": {
-    "backgroundColor": "#1D4ED8",
+    "backgroundColor": "#0B0A1D",
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,

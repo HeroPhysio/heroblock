@@ -2,7 +2,7 @@
 
 Bu klasör, Hero Block oyununun telefon uygulamasıdır. Oyun aynı oyun; [Capacitor](https://capacitorjs.com) ile Android ve iOS uygulamasına sarılır.
 
-- Paket / Bundle ID: `tr.com.herouygulama.heroblock`
+- Android paket kimliği: `tr.com.herouygulama.heroblock` · iOS Bundle ID: `tr.com.herouygulama.heropuzzle` (App Store kaydı ayrı)
 - Uygulama adı (telefonda): **Hero Block**
 - Android: en düşük Android 7 (API 24), hedef API 36 · iOS: en düşük iOS 15
 
@@ -17,8 +17,29 @@ Bu klasör, Hero Block oyununun telefon uygulamasıdır. Oyun aynı oyun; [Capac
 | `ios/` | Xcode projesi (App Store için) |
 | `assets/` | Simge ve açılış ekranı kaynakları |
 | `scripts/admob-ayarla.mjs` | `npx cap sync` sonrası reklam kimliklerini denetleyip iOS'a ve oyuna dağıtır |
+| `www-ios/index.html` | Oyunun **App Store** sürümü (iOS kimliği; aşağıya bak). iOS derlemesinde `www/index.html` yerine kullanılır |
+| `scripts/ios-kimlik/` | `yama_ios.py` ve `ios_css.css`: `www/index.html`'den `www-ios/index.html`'i üretir |
 
-Oyun güncellenince `www/index.html` yenilenir, sonra paketlenir.
+Oyun güncellenince `www/index.html` yenilenir, sonra paketlenir. Ardından iOS dosyası da yeniden üretilir (iOS derlemesi bunu denetler;
+eskiyse durur):
+
+```bash
+python3 scripts/ios-kimlik/yama_ios.py www/index.html www-ios/index.html
+```
+
+### iOS kimliği (yalnızca App Store paketi)
+
+Android paketi değişmez. App Store paketi aynı oyunun kendi görünümüyle çıkar:
+
+- **Varsayılan tema GECE İNDİGOSU:** obsidyen tahta, altın çerçeve, indigo zemin; menüler, pencere perdesi ve açılış da bu renklerde
+  (açılış görseli ve WebView zemini `#0B0A1D`). Eski mavi görünüm Tema Vitrini'nde **KLASİK MAVİ** kartıyla seçilir (tema 0'ın ikinci zemini;
+  sunucudaki tema numaraları aynı).
+- **Üst panel:** lig rozeti ve oyuncu adı, Hero Coin, solda skor, ortada rekor, sağda kombo; altta ateş/kombo çubuğu (klasikte Ateşli
+  Seri'ye ilerleme ve kalan ateş hamlesi; macera, günlük bulmaca ve düelloda kombonun bozulmasına kalan hamle).
+- **Kristal bloklar:** bloğun yüzünde çapraz ışık şeridi ve iç kenar parıltısı.
+- **×2 Bonus Hücresi (klasik):** oyunun ilk patlatmasında ve kombo ×2, ×5, ×8...'de boş bir karede belirir, 6 hamle durur; bu kareden
+  geçen çizgi patlarsa o patlatmanın çizgi puanı 2 kat olur (sunucunun skor doğrulama sınırını aşmayacak kadar).
+- **Ana menü:** en büyük düğme MACERA (BÖLÜM n/50); altında yan yana DÜELLO ve KLASİK.
 
 ## Derleme (bilgisayar gerekmez)
 
@@ -169,7 +190,7 @@ Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit
 - **Ana menüde REKLAMLARI KALDIR** düğmesi (mağazanın fiyatıyla) ve **oyun her açıldığında** (ve uygulamaya 30 dakikadan uzun aradan sonra dönülünce) bir kez küçük bir pencere: başlık, açıklama, **SATIN AL ₺100,00**, **ŞİMDİ DEĞİL**, **SATIN ALIMI GERİ YÜKLE**. Pencere ana menü açıkken çıkar; takma ad, izin (UMP) ya da başka bir pencere varken bekler, oyuncu o arada oyuna başladıysa çıkmaz.
 - **Düğme her zaman görünür:** REKLAMLARI KALDIR, mağaza ürünü göndermese de (internet yok, ürün mağazada henüz hazır değil) fiyatsız durur. Pencere ürünün durumunu yazar (**Fiyat mağazadan alınıyor…** / **şu an mağazadan yüklenemedi**); **SATIN AL** ürünü hemen yeniden ister, fiyat gelince ödeme ekranı açılır; **SATIN ALIMI GERİ YÜKLE** her zaman çalışır. Açılış penceresi ise yalnızca ürün (fiyat) gelince çıkar. Düğmenin görünmediği durumlar: satış panelden kapalı, oyuncu zaten satın almış, sitede (tarayıcı).
 - **Fiyat mağazada belirlenir** (Google, uygulama içi ödemede fiyatın mağazadan gelmesini şart koşar). Oyun fiyatı mağazadan okur ve oyuncunun para biriminde gösterir; kodda fiyat yoktur.
-- **Yönetim paneli** (skor sunucusu sürüm 6 › Uzaktan ayar › **REKLAMSIZ PAKET**): satışı aç / kapat, açılış penceresini aç / kapat, ürün kimliği (`reklamsiz` ile başlar), Türkçe / İngilizce ad ve açıklama. Uygulama bunları açılışta `?a=config` adresinden okur (birkaç dakikada yayılır).
+- **Yönetim paneli** (skor sunucusu sürüm 6 › Uzaktan ayar › **REKLAMSIZ PAKET**): satışı aç / kapat, açılış penceresini aç / kapat, ürün kimliği (`reklamsiz` ile başlar; **yalnızca Google Play** — iOS ürün kimliği sabittir, aşağıya bak), Türkçe / İngilizce ad ve açıklama. Uygulama bunları açılışta `?a=config` adresinden okur (birkaç dakikada yayılır).
 - **Fiyatı değiştirmek:** Play Console › Para kazanma › Ürünler › Uygulama içi ürünler › `reklamsiz` › fiyatı düzenle. Ya da farklı fiyatlı ikinci bir ürün aç (ör. `reklamsiz_150`) ve kimliğini panele yaz: `reklamsiz` ile başlayan **herhangi bir** ürünü almış oyuncu reklamsızdır, eski fiyattan alanlar etkilenmez.
 - **Doğrulama:** satın alma cihazda saklanır (açılışta banner hiç görünmez); mağaza her açılışta ve uygulamaya dönünce yeniden sorulur. İade edilen satın alma geri alınır (reklamlar geri gelir); sonradan tamamlanan (bekleyen, ör. nakit) ödeme onaylanır (`acknowledgePurchase`; onaylanmayan satın almayı Google 3 gün içinde iade eder). Mağaza sorulamazsa (internet yok) bilinen durum kalır.
 
@@ -182,12 +203,15 @@ Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit
 
 ### App Store Connect (iOS)
 
-Uygulama › **Uygulama İçi Satın Almalar** › **Tüketilmeyen** (Non-Consumable): ürün kimliği **`reklamsiz`**, fiyat 100 TRY'ye en yakın basamak, görünen ad ve açıklama (mağaza metinleri dosyasında). İlk ürün, uygulamanın bir sürümüyle birlikte incelemeye gönderilir (sürüm sayfası › **Uygulama İçi Satın Almalar ve Abonelikler** bölümünde ürünü seç). iOS'ta **SATIN ALIMI GERİ YÜKLE** zorunludur, pencerede var.
+Uygulama › **Uygulama İçi Satın Almalar** › **Tüketilmeyen** (Non-Consumable): ürün kimliği **`reklamsiz.heropuzzle`**, fiyat 100 TRY'ye en yakın basamak, görünen ad ve açıklama (mağaza metinleri dosyasında). İlk ürün, uygulamanın bir sürümüyle birlikte incelemeye gönderilir (sürüm sayfası › **Uygulama İçi Satın Almalar ve Abonelikler** bölümünde ürünü seç). iOS'ta **SATIN ALIMI GERİ YÜKLE** zorunludur, pencerede var.
+
+- **iOS ürün kimliği `reklamsiz.heropuzzle`** (yeni App Store kaydı `tr.com.herouygulama.heropuzzle` için; Apple bir kimliği aynı uygulamada silinse bile yeniden kullandırmaz, eski kayıtla çakışmasın diye ayrı). Kimlik `www-ios/index.html` içinde sabittir (`scripts/ios-kimlik/yama_ios.py` › 9. bölüm); yönetim panelindeki ürün alanı iOS'ta okunmaz. Satın alma denetimi `reklamsiz` ile başlayan her ürünü tanır, geri yükleme de bu ürünle çalışır.
+- **Hero Coin paketleri iOS'ta satılmaz** (sunucu yalnızca Google Play satın almasını doğrular): iOS'ta Market, coin kazanma yollarını gösterir. App Store Connect'te `hero_coin_*` ürünü açma; açılırsa incelemeye gönderme.
 
 StoreKit ürünü (TestFlight'ta ve App Review'da da) ancak şunlar tamamsa döndürür; biri eksikse pencere "şu an mağazadan yüklenemedi" yazar (Apple TN3186):
-- Ürün kimliği tam olarak `reklamsiz`, fiyatı ve en az bir dil için görünen adı / açıklaması girilmiş (durum: **Gönderilmeye Hazır**, "Eksik Meta Veri" değil).
+- Ürün kimliği tam olarak `reklamsiz.heropuzzle`, fiyatı ve en az bir dil için görünen adı / açıklaması girilmiş (durum: **Gönderilmeye Hazır**, "Eksik Meta Veri" değil).
 - **İş › Sözleşmeler:** Ücretli Uygulamalar sözleşmesi **Etkin**; banka hesabı ve vergi formları da **Etkin**.
-- Uygulamanın paket kimliği `tr.com.herouygulama.heroblock` ve bu kimlikte In-App Purchase yeteneği açık (açık kimliklerde varsayılan olarak açıktır).
+- Uygulamanın paket kimliği `tr.com.herouygulama.heropuzzle` ve bu kimlikte In-App Purchase yeteneği açık (açık kimliklerde varsayılan olarak açıktır).
 - Ürün ayarındaki değişikliklerin deneme ortamına yansıması 1 saati bulabilir.
 
 ## Mağaza bağlantıları

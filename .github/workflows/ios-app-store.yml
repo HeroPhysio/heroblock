@@ -15,6 +15,11 @@
 #   Erişim: Admin (bulut imzası için gerekli). .p8 dosyası yalnızca bir kez indirilebilir.
 #
 # Reklam: uygulama/admob.config.json › ios bölümünde Google'ın test kimlikleri varken yükleme yapılmaz.
+#
+# iOS kimliği (yalnızca App Store paketi): paket kimliği tr.com.herouygulama.heropuzzle (Android'deki tr.com.herouygulama.heroblock
+# değişmez). Oyun dosyası uygulama/www-ios/index.html: Android oyun dosyasından (www/index.html) scripts/ios-kimlik/yama_ios.py ile
+# üretilir (Gece İndigosu & Altın teması, yeni üst panel, kristal bloklar, ×2 bonus hücresi, MACERA öncelikli ana menü). Derlemede
+# www/index.html yerine o kullanılır; Android dosyası güncellenip iOS dosyası yeniden üretilmediyse derleme durur.
 name: iOS · App Store Connect'e yükle
 
 on:
@@ -101,6 +106,18 @@ jobs:
           console.log('::warning::' + m);
           JS
 
+      - name: iOS oyun dosyasını kullan (www-ios)
+        run: |
+          python3 scripts/ios-kimlik/yama_ios.py www/index.html "$RUNNER_TEMP/ios-kontrol.html"
+          if ! cmp -s "$RUNNER_TEMP/ios-kontrol.html" www-ios/index.html; then
+            echo "::error::www-ios/index.html güncel değil (Android oyun dosyası değişmiş). Yeniden üret: cd uygulama && python3 scripts/ios-kimlik/yama_ios.py www/index.html www-ios/index.html"
+            exit 1
+          fi
+          cp www-ios/index.html www/index.html
+          grep -q 'id="iosPanel"' www/index.html
+          grep -q "const IOS_REKLAMSIZ = 'reklamsiz.heropuzzle'" www/index.html || { echo "::error::iOS oyun dosyasında App Store ürün kimliği (reklamsiz.heropuzzle) yok"; exit 1; }
+          echo "iOS oyun dosyası hazır (Gece İndigosu kimliği, App Store ürünü reklamsiz.heropuzzle)"
+
       - name: Oyun dosyalarını ve reklam ayarını iOS projesine kopyala
         run: npx cap sync ios
 
@@ -167,6 +184,9 @@ jobs:
         run: |
           A="$RUNNER_TEMP/HeroBlock.xcarchive/Products/Applications/App.app"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" "$A/Info.plist"
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$A/Info.plist")
+          if [ "$BID" != "tr.com.herouygulama.heropuzzle" ]; then echo "::error::Paket kimliği $BID (beklenen tr.com.herouygulama.heropuzzle)"; exit 1; fi
+          grep -q 'id="iosPanel"' "$A/public/index.html" || { echo "::error::Pakette iOS oyun dosyası (www-ios) yok"; exit 1; }
           test -f "$A/en.lproj/InfoPlist.strings" && test -f "$A/tr.lproj/InfoPlist.strings"
           test -f "$A/PrivacyInfo.xcprivacy" && test -f "$A/public/index.html" && test -f "$A/public/admob.config.json"
           ls "$A/Frameworks"
