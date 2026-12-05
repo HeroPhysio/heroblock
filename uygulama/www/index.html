@@ -5,7 +5,7 @@
 <script src="capacitor.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hero Block</title>
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#0b0a1d">
 <meta name="author" content="Baran Yavuz, Hero Uygulama Yazılım Teknolojileri Limited Şirketi">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -86,6 +86,9 @@
   yonlen(ESKI);
 })();
 document.documentElement.classList.add('arena');
+// iOS kimliği: varsayılan zemin Gece İndigosu; yalnızca Tema Vitrini'nde KLASİK MAVİ sabitlendiyse eski mavi arena
+(function () { var z = ''; try { z = localStorage.getItem('blokKahramani.iosZemin') || ''; } catch (e) { /* depolama kapalı */ }
+  if (z.indexOf('mavi') < 0) document.documentElement.classList.add('gece'); })();
 </script>
 <style>
   /* Yerleşim: dikey ekranda tek sütun (HUD → 8x8 tahta → 3'lü raf), yatay ekranda tahta solda, HUD + raf sağda.
@@ -1205,6 +1208,12 @@ document.documentElement.classList.add('arena');
   .dv-card { width: min(360px, 100%); }
   .dv-kim { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0 10px; }
   .btn-row .btn[hidden] { display: none; }
+  /* v1.5: oyun sonunda ANA MENÜ ve TEKRAR OYNA yan yana; macera sonuç kartında TEKRAR ve ANA MENÜ */
+  .go-sira, .mkk-sira { margin-top: 10px; }
+  .go-sira .btn, .mkk-sira .btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding-left: 8px; padding-right: 8px; font-size: clamp(13px, 4vw, 16px); letter-spacing: .06em; }
+  .go-sira .btn-ico svg, .mkk-sira .btn-ico svg { width: 19px; height: 19px; flex: none; }
+  .mkk-sira[hidden] { display: none; }
+  .mkk-sira .mkk-ikinci { margin-top: 0; }
   /* ================= Reklamsız oyun (uygulama içi satın alma) ================= */
   .btn-reklamsiz { padding-top: 12px; padding-bottom: 11px; color: #d4ffe6; background: linear-gradient(180deg, rgba(8, 58, 42, .92), rgba(20, 24, 62, .92)); box-shadow: inset 0 0 0 1px rgba(64, 232, 150, .5), 0 0 18px rgba(64, 232, 150, .14); font-size: clamp(13px, 4.2vw, 17px); letter-spacing: clamp(.03em, .3vw, .1em); white-space: nowrap; }
   .btn-reklamsiz[hidden] { display: none; }
@@ -2141,7 +2150,8 @@ document.documentElement.classList.add('arena');
     100% { transform: translate(var(--dx), var(--dy)) scale(.25); opacity: 0; } }
   /* Sıcak parlayan bloklar: tahtadaki, raftaki ve sürüklenen parça */
   #cells, #trayCv, #dragEl { transition: filter .45s ease; }
-  body.ates:not(.modal) #cells, body.ates:not(.modal) #trayCv, body.ates:not(.modal) #dragEl { filter: drop-shadow(0 0 calc(var(--cs, 40px) * .1) rgba(255, 168, 40, .9)) drop-shadow(0 0 calc(var(--cs, 40px) * .26) rgba(255, 80, 10, .5)); }
+  /* v1.5: göz almasın diye tek, ince ve yarı saydam sıcak ışık (v1.4: iki katlı, %90 opak turuncu hale); raftaki parçalar parlamaz */
+  body.ates:not(.modal) #cells, body.ates:not(.modal) #dragEl { filter: drop-shadow(0 0 calc(var(--cs, 40px) * .05) rgba(255, 150, 50, .34)); }
   /* Tetiklenme: ekran sıcak bir ışıkla parlar */
   #atesFlas { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 46%, rgba(255, 230, 140, .75), rgba(255, 110, 20, .45) 40%, rgba(255, 40, 0, .2) 70%, transparent 90%); }
   /* Üst sayaç: büyük, titreyen alev, her hamlede darbe */
@@ -2346,6 +2356,216 @@ document.documentElement.classList.add('arena');
     #atesWrap .ates-kivilcim, .ates-sok .as-dalga { display: none; }
     .ates-sok { animation: atesSokSade var(--sure, 1700ms) linear both; }
     @keyframes atesSokSade { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
+  }
+</style>
+<style id="ios">
+  /* ================= iOS kimliği (yalnızca App Store paketi): Gece İndigosu & Altın =================
+     html.gece: Tema Vitrini'nde KLASİK MAVİ seçilip sabitlenmediyse (varsayılan) koyu obsidyen-indigo zemin, altın vurgular.
+     KLASİK MAVİ eski mavi arena görünümünü geri getirir; yeni üst panel, menü sırası, kristal bloklar ve ×2 bonus hücresi
+     iki görünümde de aynıdır. Bütün kurallar bu dosyadadır; Android paketi bu bloğu içermez. */
+  html.arena.gece { --bg: #0b0a1d; --muted: #b9b3d9; --line: rgba(232, 190, 110, .3); color-scheme: dark; }
+  html.arena.gece, html.arena.gece body { background: #0b0a1d; }
+
+  /* ---- Ana menü: derin gece indigosu, altın ışık ---- */
+  html.arena.gece #ovStart { background: radial-gradient(110% 60% at 50% -12%, rgba(124, 96, 255, .42), transparent 62%), radial-gradient(90% 50% at 50% 112%, rgba(214, 160, 60, .2), transparent 66%),
+    linear-gradient(170deg, #17123a 0%, #0e0b25 46%, #07060f 100%) #0b0a1d; }
+  html.arena.gece #ovStart::before { background: radial-gradient(60% 34% at 90% 6%, rgba(160, 140, 255, .16), transparent 70%), radial-gradient(60% 40% at -6% 96%, rgba(232, 182, 84, .14), transparent 70%),
+    radial-gradient(40% 26% at 100% 70%, rgba(124, 96, 255, .12), transparent 70%); }
+  html.arena.gece .ana-sahne .as-izgara { opacity: .045; }
+  html.arena.gece .ana-sahne .as-hale { background: radial-gradient(closest-side, rgba(232, 190, 110, .2), rgba(124, 96, 255, .12) 55%, transparent); }
+  html.arena.gece .ana-sahne .as-isin { background: repeating-conic-gradient(from 0deg, rgba(255, 226, 150, .06) 0deg 6deg, rgba(255, 226, 150, 0) 6deg 16deg); }
+  html.arena.gece .ana-sahne .as-bulut { background: radial-gradient(28% 60% at 12% 0%, rgba(124, 96, 255, .2), transparent 70%), radial-gradient(24% 55% at 38% 4%, rgba(92, 70, 220, .14), transparent 70%),
+    radial-gradient(30% 65% at 66% -4%, rgba(124, 96, 255, .18), transparent 70%), radial-gradient(22% 50% at 92% 6%, rgba(232, 182, 84, .1), transparent 70%); }
+  html.arena.gece .ana-sahne .as-alt { background: linear-gradient(0deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .14) 45%, transparent); }
+  html.arena.gece .ana-sahne .as-blok { background: linear-gradient(150deg, rgba(255, 226, 150, .34), rgba(124, 96, 255, .1)); box-shadow: inset 0 0 0 1.5px rgba(232, 190, 110, .5); }
+  html.arena.gece .ana-sahne .as-zerre { background: #d9cfff; box-shadow: 0 0 8px 2px rgba(160, 140, 255, .7); }
+  html.arena.gece .ana-sahne .as-zerre.altin { background: #ffe7a6; box-shadow: 0 0 9px 2px rgba(232, 182, 84, .85); }
+  html.arena.gece .ust-lig, html.arena.gece .coin-hap, html.arena.gece .ust-ayar { border-color: rgba(232, 190, 110, .42); color: #fff3d6;
+    background: linear-gradient(180deg, rgba(44, 37, 94, .88), rgba(18, 15, 41, .88)); box-shadow: 0 6px 16px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .08); }
+  html.arena.gece .ust-kupa, html.arena.gece .coin-hap b { text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  html.arena.gece .coin-hap b { color: #ffe7a6; }
+  html.arena.gece #stCard.st-ana { --muted: rgba(217, 207, 255, .85); }
+  html.arena.gece #stCard.st-ana #stTitle { color: #f3cc72; text-shadow: 0 2px 0 #6b4a0e, 0 0 24px rgba(232, 182, 84, .38); }
+  html.arena.gece #stCard.st-ana #stSub { color: rgba(217, 207, 255, .82); }
+  html.arena.gece #stCard.st-ana .profil.lig-kart { background: linear-gradient(180deg, rgba(38, 32, 82, .94), rgba(17, 14, 38, .94)); border-color: rgba(232, 190, 110, .38);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07); --text: #f4f1ff; color: #f4f1ff; }
+  html.arena.gece #stCard.st-ana .lig-kart .pr-ad { color: #fff3d6; }
+  html.arena.gece #stCard.st-ana .lig-kart .pr-kupa b { color: #f3cc72; }
+  html.arena.gece #stCard.st-ana .lig-kart .pr-cubuk { background: rgba(255, 255, 255, .1); }
+  html.arena.gece #stCard.st-ana .lig-kart .pr-gorev { color: #f3cc72; background: rgba(232, 190, 110, .1); border-color: rgba(232, 190, 110, .38); }
+  html.arena.gece #stCard.st-ana .lig-kart .pr-gorev[data-durum="alindi"] { color: #6ee7b7; background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .4); }
+  /* Lig renkleri koyu zeminde açık tonlarda (menü kartı ve üst panel; beyaz pencerelerdekiler değişmez) */
+  html.arena.gece #stCard.st-ana [data-lig="0"], html.arena.gece #hud [data-lig="0"] { --lg-renk: #e6a46a; }
+  html.arena.gece #stCard.st-ana [data-lig="1"], html.arena.gece #hud [data-lig="1"] { --lg-renk: #c9d2e6; }
+  html.arena.gece #stCard.st-ana [data-lig="2"], html.arena.gece #hud [data-lig="2"] { --lg-renk: #f3cc72; }
+  html.arena.gece #stCard.st-ana [data-lig="3"], html.arena.gece #hud [data-lig="3"] { --lg-renk: #86c8ff; }
+  html.arena.gece #stCard.st-ana [data-lig="4"], html.arena.gece #hud [data-lig="4"] { --lg-renk: #cfa6ff; }
+  /* Ana düğmeler: MACERA altın (birincil), DÜELLO kraliyet indigosu, KLASİK obsidyen cam ve altın kenar */
+  html.arena.gece #btnMacera { color: #2b1a00; text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+    background: linear-gradient(180deg, #fff1c4 0%, #f5d27c 34%, #e0ad4c 70%, #b9832a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -3px 0 rgba(110, 70, 8, .35), 0 12px 28px rgba(214, 160, 60, .3), 0 0 0 1px rgba(255, 231, 166, .35); }
+  html.arena.gece #btnMacera .mc-rozet { color: #fff3d6; background: rgba(43, 26, 0, .82); }
+  html.arena.gece #btnMacera .mc-rozet.bitti { color: #6ee7b7; }
+  html.arena.gece #btnDuello { color: #fff; text-shadow: 0 1px 2px rgba(20, 10, 70, .5);
+    background: linear-gradient(180deg, #9a8cff 0%, #6c56f0 48%, #4330c4 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(30, 16, 110, .4), 0 10px 24px rgba(76, 56, 220, .38); }
+  html.arena.gece #btnDuello svg { color: #ffe7a6; }
+  html.arena.gece #btnStart { color: #f3cc72; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    background: linear-gradient(180deg, rgba(48, 41, 100, .96), rgba(22, 18, 48, .96));
+    box-shadow: inset 0 0 0 1.5px rgba(232, 190, 110, .62), inset 0 1px 0 rgba(255, 255, 255, .1), 0 10px 24px rgba(0, 0, 0, .38); }
+  html.arena.gece #btnStart svg { color: #fff3d6; }
+  html.arena.gece #stCard.st-ana .menu-cift > .btn { color: #f4f1ff; background: linear-gradient(180deg, rgba(40, 34, 86, .92), rgba(19, 16, 43, .92));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 20px rgba(0, 0, 0, .32); }
+  html.arena.gece #stCard.st-ana #btnGunluk svg { color: #f3cc72; }
+  html.arena.gece #anaReklamCoin b { color: #6ee7b7; }
+  html.arena.gece #anaReklamCoin[data-durum="bitti"] b { color: #a29bc9; }
+  html.arena.gece .badge.st-duraklat { background: #17132f; color: #f3cc72; border-color: rgba(232, 190, 110, .6); box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+  html.arena.gece .kural-btn { background: #17132f; color: #f3cc72; border-color: #e8be64; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+  html.arena.gece .duyuru { background: linear-gradient(135deg, rgba(60, 46, 130, .92), rgba(24, 20, 52, .92)); border-color: rgba(232, 190, 110, .4); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
+  html.arena.gece .dy-rozet { color: #f3cc72; }
+  html.arena.gece .dy-metin { color: #f4f1ff; }
+  html.arena.gece .dy-git { color: #ffe7a6; background: rgba(232, 190, 110, .1); border-color: rgba(232, 190, 110, .4); }
+  html.arena.gece .dy-kapat { color: #b9b3d9; }
+  /* Alt gezinme */
+  html.arena.gece .alt-nav { background: linear-gradient(180deg, rgba(34, 29, 74, .97), rgba(14, 12, 31, .97)); border-color: rgba(232, 190, 110, .3);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  html.arena.gece .nav-btn { color: #a9a2cf; }
+  html.arena.gece .nav-btn[aria-current="page"] { color: #f3cc72; background: linear-gradient(180deg, rgba(243, 204, 114, .17), rgba(243, 204, 114, .05)); box-shadow: inset 0 0 0 1px rgba(243, 204, 114, .26); }
+  html.arena.gece .nav-btn:focus-visible { outline-color: #f3cc72; }
+  html.arena.gece #navMarket { color: #f3cc72; }
+  html.arena.gece #navTema svg { color: #b7a5ff; }
+  html.arena.gece .nav-yeni { box-shadow: 0 0 0 2px #17132f; }
+  /* Pencereler: koyu indigo perde; kartlar aydınlık kalır, kenarı altın; birincil düğme altın */
+  html.arena.gece .overlay { background: radial-gradient(80% 60% at 50% 42%, rgba(64, 48, 150, .42), rgba(5, 4, 14, .8)); }
+  html.arena.gece .card { border-color: rgba(232, 190, 110, .55); box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 #fff; }
+  html.arena.gece .btn-primary { color: #2b1a00; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); background: linear-gradient(180deg, #fff0c2 0%, #f1c76a 52%, #c99232 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 8px 22px rgba(201, 146, 50, .32); }
+  /* Oyun alanının düğmeleri: obsidyen cam, altın ince kenar */
+  html.arena.gece .icon-btn { background: linear-gradient(180deg, rgba(46, 39, 98, .88), rgba(20, 17, 44, .88)); border-color: rgba(232, 190, 110, .45); color: #fff3d6;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .1); }
+  html.arena.gece .icon-btn:hover { border-color: #f3cc72; }
+  html.arena.gece .jk { background: linear-gradient(180deg, rgba(46, 39, 98, .88), rgba(20, 17, 44, .88)); border-color: rgba(232, 190, 110, .45); color: #fff3d6;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .1); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  html.arena.gece .jk:hover, html.arena.gece .jk.on { border-color: #f3cc72; }
+  html.arena.gece .jk-n { box-shadow: 0 2px 6px rgba(0, 0, 0, .4), 0 0 0 1.5px #17132f; }
+  html.arena.gece .jk[data-durum="reklam"] .jk-n, html.arena.gece .jk[data-durum="reklamBekle"] .jk-n { box-shadow: 0 2px 6px rgba(5, 150, 105, .4), 0 0 0 1.5px #17132f; }
+  html.arena.gece .jk[data-durum="bos"] .jk-n { color: #b9b3d9; background: #2c2754; box-shadow: 0 0 0 1.5px #17132f; }
+  html.arena.gece #credits, html.arena.gece #credits a { color: rgba(217, 207, 255, .55); }
+  html.arena.gece .hud-label { color: #b9b3d9; }
+  html.arena.gece .hud-combo.on .hud-label { color: #ffe7a6; }
+  /* Açılış: gece indigosu ve altın yükleme çubuğu (iOS açılış görseli de #0B0A1D) */
+  html.gece #intro { background-color: #0b0a1d; }
+  html.gece #intro::before { background: radial-gradient(62% 36% at 50% 45%, rgba(124, 96, 255, .3), transparent 72%), radial-gradient(95% 42% at 50% 112%, rgba(232, 182, 84, .16), transparent 70%),
+    radial-gradient(70% 30% at 50% -10%, rgba(92, 70, 220, .2), transparent 70%), linear-gradient(180deg, #0b0a1d 0%, #16113a 58%, #2a1f66 100%); }
+  html.gece #introCubuk { background: rgba(232, 190, 110, .14); box-shadow: inset 0 0 0 1px rgba(232, 190, 110, .12); }
+  html.gece #introCubukDolu { background: linear-gradient(90deg, #b9832a, #fff3d6 58%, #f3cc72); box-shadow: 0 0 10px rgba(243, 204, 114, .8), 0 0 22px rgba(232, 182, 84, .35); }
+
+  /* ---- Ana menü sırası (iOS): MACERA en büyük birincil düğme; hemen altında yan yana DÜELLO ve KLASİK ---- */
+  html.arena #btnMacera { min-height: 76px; border-radius: 24px; gap: 12px; font-size: clamp(21px, 6.8vw, 26px); letter-spacing: .16em; }
+  html.arena #btnMacera svg { width: 28px; height: 28px; }
+  html.arena #btnMacera .mc-rozet { padding: 6px 10px 5px; font-size: 12.5px; }
+  .ios-ikili { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .ios-ikili > .dl-sira { display: flex; min-width: 0; }
+  html.arena .ios-ikili #btnDuello, html.arena .ios-ikili #btnStart { width: 100%; min-width: 0; min-height: 58px; padding: 0 8px; gap: 8px; border-radius: 20px;
+    font-size: clamp(14px, 4.4vw, 17px); letter-spacing: .1em; white-space: nowrap; }
+  .ios-ikili #btnDuello svg, .ios-ikili #btnStart svg { width: 20px; height: 20px; }
+  .ios-ikili .dl-kupa { display: none; }
+  @media (max-height: 700px) {
+    html.arena #btnMacera { min-height: 62px; }
+    html.arena .ios-ikili #btnDuello, html.arena .ios-ikili #btnStart { min-height: 50px; }
+  }
+
+  /* ---- Üst panel (iOS): solda skor, ortada rekor, sağda kombo; üstte lig rozeti ve Hero Coin; altta ateş/kombo çubuğu ---- */
+  #iosPanel { position: absolute; pointer-events: none; border: 1px solid rgba(232, 190, 110, .42);
+    background: linear-gradient(180deg, rgba(38, 32, 82, .9) 0%, rgba(19, 16, 43, .92) 58%, rgba(11, 9, 26, .94) 100%);
+    box-shadow: 0 calc(var(--u, 340px) * .025) calc(var(--u, 340px) * .07) rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(232, 190, 110, .12);
+    transition: border-color .4s ease, box-shadow .4s ease; }
+  #iosPanel::before { content: ""; position: absolute; left: 14%; right: 14%; top: -1px; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, transparent, rgba(255, 236, 180, .95), transparent); }
+  #iosPanel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(70% 100% at 10% 0%, rgba(124, 96, 255, .2), transparent 70%); }
+  body.ates:not(.modal) #iosPanel { border-color: rgba(255, 150, 50, .78);
+    box-shadow: 0 calc(var(--u, 340px) * .025) calc(var(--u, 340px) * .07) rgba(0, 0, 0, .45), 0 0 calc(var(--u, 340px) * .05) rgba(255, 110, 20, .45), inset 0 1px 0 rgba(255, 220, 160, .16); }
+  .ios-profil { position: absolute; top: var(--ya); transform: translateY(-50%); display: flex; align-items: center; gap: calc(var(--bsz, 36px) * .16); height: calc(var(--bsz, 36px) * .9);
+    min-width: 0; box-sizing: border-box; padding: 0 calc(var(--bsz, 36px) * .32) 0 calc(var(--bsz, 36px) * .12); border-radius: 999px;
+    background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: opacity .3s ease; }
+  .ios-profil.dar { padding: 0 calc(var(--bsz, 36px) * .14); }
+  .ios-profil.dar .ios-kim { display: none; }
+  .ios-profil .lig-rozet { width: calc(var(--bsz, 36px) * .62); height: calc(var(--bsz, 36px) * .68); }
+  .ios-kim { display: flex; flex-direction: column; gap: 0; min-width: 0; text-align: left; }
+  .ios-kim b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 max(11px, calc(var(--bsz, 36px) * .32))/1.3 var(--ui); letter-spacing: .03em; color: #fff6dc; }
+  .ios-kim small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 max(8.5px, calc(var(--bsz, 36px) * .24))/1.3 var(--ui); letter-spacing: .14em; color: var(--lg-renk, #e8be64); }
+  .ios-coin { position: absolute; top: var(--ya); transform: translateY(-50%); display: flex; align-items: center; gap: calc(var(--bsz, 36px) * .12); height: calc(var(--bsz, 36px) * .8);
+    box-sizing: border-box; padding: 0 calc(var(--bsz, 36px) * .28) 0 calc(var(--bsz, 36px) * .1); border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(255, 226, 150, .16), rgba(232, 190, 100, .05)); box-shadow: inset 0 0 0 1px rgba(232, 190, 110, .5); transition: opacity .3s ease; }
+  .ios-coin .coin-ikon { width: calc(var(--bsz, 36px) * .6); height: calc(var(--bsz, 36px) * .6); }
+  .ios-coin b { font: 400 max(14px, calc(var(--bsz, 36px) * .44))/1 var(--display); letter-spacing: .02em; color: #ffe7a6; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  body.ates:not(.modal) .ios-profil, body.ates:not(.modal) .ios-coin, #hud.duello .ios-profil, #hud.duello .ios-coin { opacity: 0; }
+  #hud .hud-title { left: var(--pad); right: auto; top: var(--ye, 48px); max-width: 48%; justify-content: flex-start; gap: 0;
+    font: 800 max(9.5px, calc(var(--u) * .029))/1 var(--ui); letter-spacing: .18em; color: #e8be64; text-shadow: none; }
+  #hud .hud-title svg { display: none; }
+  #hud .hud-title span { overflow: hidden; text-overflow: ellipsis; padding-top: .22em; }   /* Ö, Ü, İ noktaları kırpılmasın */
+  body.ates #hud .hud-title, #hud.duello .hud-title { opacity: 1; visibility: visible; }
+  #hud .hud-score { left: var(--pad); top: var(--yv, 70px); transform: translateY(-50%); color: #fff8e6; text-shadow: 0 0 .32em rgba(232, 182, 84, .42), 0 .045em 0 rgba(110, 72, 10, .95); }
+  #hud .hud-best { left: 50%; transform: translate(-50%, -50%); align-items: center; }
+  #hud .hud-best .hud-label, #hud .hud-combo .hud-label { letter-spacing: .14em; }
+  #hud .hud-combo .pips { display: none !important; }
+  #hud #hudCombo { color: rgba(217, 207, 255, .5); }
+  #hud .hud-combo.on #hudCombo { color: #7cf3ff; text-shadow: 0 0 .35em rgba(80, 230, 255, .55); }
+  .ios-cubuk { position: absolute; left: var(--pad); right: var(--pad); top: var(--yc, 94px); transform: translateY(-50%); display: flex; align-items: center; gap: calc(var(--u) * .016); }
+  .ios-alev { flex: none; width: max(12px, calc(var(--u) * .036)); height: max(12px, calc(var(--u) * .036)); color: #8f86b8; transition: color .3s ease; }
+  .ios-etiket { flex: none; font: 800 max(9px, calc(var(--u) * .026))/1 var(--ui); letter-spacing: .16em; color: #b9b3d9; }
+  .ios-iz { flex: 1 1 auto; display: flex; gap: max(2px, calc(var(--u) * .008)); height: max(6px, calc(var(--u) * .02)); padding: max(1.5px, calc(var(--u) * .004)); box-sizing: border-box;
+    border-radius: 999px; background: rgba(0, 0, 0, .38); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06); }
+  .ios-iz i { flex: 1 1 0; border-radius: 999px; background: rgba(255, 255, 255, .07); transition: background .3s ease, box-shadow .3s ease; }
+  .ios-iz i.on { background: linear-gradient(90deg, #f3cc72, #ffb347); box-shadow: 0 0 6px rgba(255, 190, 80, .65); }
+  .ios-sayi { flex: none; min-width: 2.4em; text-align: right; font: 400 max(11px, calc(var(--u) * .034))/1 var(--display); letter-spacing: .03em; color: #fff3d6; }
+  .ios-cubuk[data-tur="sarj"] .ios-alev { color: #e8be64; }
+  .ios-cubuk[data-tur="ates"] .ios-alev { color: #ff9a2e; filter: drop-shadow(0 0 4px rgba(255, 140, 30, .9)); transform-origin: 50% 90%; animation: sayacAlev .32s ease-in-out infinite alternate; }
+  .ios-cubuk[data-tur="ates"] .ios-etiket { color: #ffb36b; }
+  .ios-cubuk[data-tur="ates"] .ios-iz i.on { background: linear-gradient(90deg, #ffe066, #ff8a1a 55%, #ff3d00); box-shadow: 0 0 8px rgba(255, 110, 20, .85); }
+  .ios-cubuk[data-tur="kombo"] .ios-alev { display: none; }
+  .ios-cubuk[data-tur="soguma"] .ios-alev { color: #7f8bd6; }
+  .ios-cubuk[data-tur="soguma"] .ios-etiket { color: #9aa6e6; }
+  .ios-cubuk[data-tur="soguma"] .ios-iz i.on { background: linear-gradient(90deg, #5b67b8, #93a2f0); box-shadow: none; }
+  .ios-cubuk[data-tur="kombo"] .ios-iz i.on { background: linear-gradient(90deg, #8f7bff, #7cf3ff); box-shadow: 0 0 6px rgba(124, 243, 255, .55); }
+  body.modal .ios-cubuk .ios-alev { animation-play-state: paused; }
+  /* Klasik Mavi: üst panel buzlu beyaz cam */
+  html.arena:not(.gece) #iosPanel { border-color: rgba(255, 255, 255, .6); background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .1));
+    box-shadow: 0 10px 26px rgba(10, 30, 110, .28), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  html.arena:not(.gece) #iosPanel::after { display: none; }
+  html.arena:not(.gece) #hud .hud-title { color: #ffe27a; }
+  html.arena:not(.gece) #hud .hud-score { color: #fff; text-shadow: 0 .05em 0 rgba(20, 50, 150, .6), 0 0 .3em rgba(10, 30, 110, .35); }
+  html.arena:not(.gece) .ios-profil { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+  html.arena:not(.gece) .ios-kim b, html.arena:not(.gece) .ios-coin b, html.arena:not(.gece) .ios-sayi { color: #fff; }
+  html.arena:not(.gece) .ios-kim small { color: #ffe27a; }
+  html.arena:not(.gece) .ios-coin { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+  html.arena:not(.gece) .ios-iz { background: rgba(10, 30, 110, .32); }
+  html.arena:not(.gece) .ios-etiket { color: #d6e4ff; }
+  html.arena:not(.gece) #hud #hudCombo { color: rgba(255, 255, 255, .6); }
+
+  /* ---- ×2 Bonus Hücresi (klasik): altın çerçeveli, nabız gibi parlayan kare; altında kalan hamle çizgisi ---- */
+  #x2Hucre, .x2-patla { position: absolute; left: 0; top: 0; width: 40px; height: 40px; pointer-events: none; opacity: 0; transform: scale(.4);
+    transition: opacity .3s ease, transform .4s cubic-bezier(.2, 1.5, .4, 1); }
+  #x2Hucre.on { opacity: 1; transform: scale(1); }
+  #x2Hucre::before, .x2-patla::before { content: ""; position: absolute; inset: 7%; border-radius: 24%; box-sizing: border-box;
+    border: max(1.5px, calc(var(--cs, 40px) * .055)) solid #f3cc72;
+    background: radial-gradient(circle at 50% 38%, rgba(255, 236, 170, .42), rgba(232, 182, 84, .14) 62%, rgba(232, 182, 84, .05));
+    box-shadow: 0 0 calc(var(--cs, 40px) * .32) rgba(255, 200, 80, .75), inset 0 0 calc(var(--cs, 40px) * .2) rgba(255, 220, 120, .5);
+    animation: x2Nabiz 1.4s ease-in-out infinite alternate; }
+  #x2Hucre.dolu::before { background: radial-gradient(circle at 50% 38%, rgba(40, 22, 0, .28), rgba(40, 22, 0, .42)); }
+  #x2Hucre.az::before { animation-duration: .5s; }
+  #x2Hucre b, .x2-patla b { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 6%; font: 400 calc(var(--cs, 40px) * .42)/1 var(--display); color: #fff6d8;
+    text-shadow: 0 0 .3em rgba(255, 170, 40, .95), 0 .06em 0 #7a4a00; letter-spacing: .01em; }
+  #x2Hucre i, .x2-patla i { position: absolute; left: 26%; right: 26%; bottom: 17%; height: max(2px, calc(var(--cs, 40px) * .05)); border-radius: 99px; background: #ffe7a6;
+    transform-origin: 0 50%; transform: scaleX(var(--x2k, 1)); transition: transform .3s ease; box-shadow: 0 0 4px rgba(255, 210, 110, .9); }
+  .x2-patla { opacity: 1; transform: none; animation: x2Patla .6s ease-out forwards; }
+  .x2-patla::before { animation: none; }
+  @keyframes x2Nabiz { from { opacity: .8; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
+  @keyframes x2Patla { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 1; transform: scale(1.45); } 100% { opacity: 0; transform: scale(2.2); } }
+  body.modal #x2Hucre::before { animation-play-state: paused; }
+  .float-bonus { font-size: calc(var(--cs, 40px) * .64); color: #ffe7a6; text-shadow: 0 .06em 0 #7a4a00, 0 0 .07em rgba(4, 8, 26, .95), 0 0 .3em rgba(255, 180, 40, .8); }
+  @media (prefers-reduced-motion: reduce) {
+    #x2Hucre::before, .ios-cubuk[data-tur="ates"] .ios-alev { animation: none; }
+    #x2Hucre, #x2Hucre i { transition: none; }
   }
 </style>
 </head>
@@ -2708,13 +2928,17 @@ document.documentElement.classList.add('arena');
 <div id="atesVinyet" aria-hidden="true"></div>
 
 <div id="hud">
+  <div id="iosPanel" aria-hidden="true"></div>
+  <div id="iosProfil" class="ios-profil" data-lig="0" aria-hidden="true"><span id="iosRozet" class="lig-rozet" data-lig="0"><svg viewBox="0 0 24 26" aria-hidden="true"><path class="lr-dis" d="M12 1.2 2.6 4.6v7c0 5.8 3.9 10.8 9.4 12.2 5.5-1.4 9.4-6.4 9.4-12.2v-7z"/><path class="lr-ic" d="M12 4 5.4 6.4v5.3c0 4.3 2.8 8.1 6.6 9.3 3.8-1.2 6.6-5 6.6-9.3V6.4z"/><path class="lr-yildiz" d="m12 7.6 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/></svg></span><span class="ios-kim"><b id="iosAd">OYUNCU</b><small id="iosLig">BRONZ</small></span></div>
+  <div id="iosCoin" class="ios-coin" aria-hidden="true"><i class="coin-ikon"></i><b id="iosCoinSayi">—</b></div>
+  <div id="iosCubuk" class="ios-cubuk" data-tur="sarj" aria-hidden="true"><svg class="ios-alev" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.4c.5 3.1-1 4.9-2.6 6.6-1.6 1.7-3.3 3.5-3.3 6.4A5.3 5.3 0 0 0 12 20.6a5.3 5.3 0 0 0 5.3-5.2c0-2.3-1.1-3.7-2-4.9.1 1.5-.4 2.6-1.4 3.2.6-3.8-.4-8.1-1.3-11.3z" fill="currentColor"/><path d="M12.2 11.2c.2 1.6-.6 2.5-1.4 3.4-.7.8-1.3 1.6-1.3 2.8a2.6 2.6 0 0 0 5.2 0c0-1.2-.6-2-1.2-2.7 0 .7-.3 1.2-.8 1.5.2-1.9-.1-3.5-.5-5z" fill="#fff3c4" opacity=".6"/></svg><span id="iosCubukEtiket" class="ios-etiket">ATEŞ</span><span class="ios-iz"></span><b id="iosCubukSayi" class="ios-sayi">0/4</b></div>
   <div class="hud-title" aria-hidden="true">
     <svg viewBox="-12 -12 24 24"><path d="M3 -12L-7 2H-1L-3 12L7 -3H1Z"/></svg>
     <span>HERO BLOCK</span>
     <svg viewBox="-12 -12 24 24"><path d="M3 -12L-7 2H-1L-3 12L7 -3H1Z"/></svg>
   </div>
   <div class="hud-side hud-best">
-    <div class="hud-label"><svg viewBox="-11 -9 22 16" aria-hidden="true"><path d="M-9 6L-10 -5L-4 0L0 -8L4 0L10 -5L9 6Z"/></svg><span data-t="rekor">REKOR</span></div>
+    <div class="hud-label"><span data-t="rekor">REKOR</span></div>
     <div id="hudBest" class="hud-val">0</div>
   </div>
   <div id="hudScoreBox" class="hud-score"><span id="hudScore">0</span></div>
@@ -2740,6 +2964,7 @@ document.documentElement.classList.add('arena');
   <div id="atesWrap" aria-hidden="true"><div class="ates-hale"><div class="ates-isik i1"></div><div class="ates-isik i2"></div></div><div class="ates-isi"></div><div class="ates-kenar"></div><div class="ates-cekirdek"></div><div id="atesKivilcim" class="ates-kivilcim"></div></div>
   <div id="ringWrap" aria-hidden="true"><div id="ring"></div></div>
   <canvas id="cells" class="region" aria-hidden="true"></canvas>
+  <div id="x2Hucre" aria-hidden="true"><b>×2</b><i></i></div>
   <canvas id="hl" class="region" aria-hidden="true"></canvas>
   <canvas id="trayCv" class="region" aria-hidden="true"></canvas>
   <canvas id="game" class="layer" role="img" data-ta="oyunAlani" aria-label="Hero Block oyun alanı. Alttaki parçaları sürükleyip 8x8 ızgaraya bırak; dolan satır ve sütunlar patlar."></canvas>
@@ -2791,7 +3016,7 @@ document.documentElement.classList.add('arena');
     </div>
     <button id="goWeek" class="go-week" type="button" hidden></button>
     <button id="goDevam" class="btn btn-devam" type="button" data-ta="ikinciSansAria" aria-label="Reklam izle — tahtayı temizle ve devam et" hidden><span class="bd-ust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4v16l13-8z" fill="currentColor"/></svg><span data-t="ikinciSans">REKLAM İZLE</span><span class="bd-bekle" data-t="ikinciSansBekle">REKLAM HAZIRLANIYOR…</span></span><span class="bd-alt" data-t="ikinciSansAlt">TAHTAYI TEMİZLE VE DEVAM ET</span></button>
-    <button id="btnAgain" class="btn btn-primary" type="button" data-t="tekrarOyna">TEKRAR OYNA</button>
+    <div class="btn-row go-sira"><button id="goMenu" class="btn btn-ghost btn-ico" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.2h12.4V9"/><path d="M10 19.2v-5.4h4v5.4"/></svg><span data-t="anaMenu">ANA MENÜ</span></button><button id="btnAgain" class="btn btn-primary" type="button" data-t="tekrarOyna">TEKRAR OYNA</button></div>
     <button id="goCik" class="btn btn-ghost btn-gap btn-kucuk" type="button" data-t="tekKisilikDon" hidden>TEK KİŞİLİK OYUNA DÖN</button>
     <p class="card-foot">Hero Uygulama Yazılım Teknolojileri Limited Şirketi<br><a href="mailto:iletisim@herouygulama.com.tr">iletisim@herouygulama.com.tr</a><br><a href="https://herouygulama.com.tr" target="_blank" rel="noopener">herouygulama.com.tr</a> · <a href="https://heroblock.herouygulama.com.tr/gizlilik.html" data-t="gizlilik">Gizlilik</a> · <a href="https://heroblock.herouygulama.com.tr/kosullar.html" data-t="kosullar">Koşullar</a> · <a href="https://heroblock.herouygulama.com.tr/destek.html" data-t="destek">Destek</a></p>
   </div>
@@ -2825,13 +3050,15 @@ document.documentElement.classList.add('arena');
         <a id="dyGit" class="dy-git" href="https://heroblock.herouygulama.com.tr/" target="_blank" rel="noopener" hidden><span data-t="duyuruAc">AYRINTILAR</span> <span aria-hidden="true">→</span></a></div>
       <button id="dyKapat" class="dy-kapat" type="button" data-ta="duyuruKapatAria" aria-label="Duyuruyu kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     </aside>
-    <button id="btnStart" class="btn btn-primary btn-ico" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 4.6c0-.9 1-1.4 1.7-.9l10.3 6.9c.7.5.7 1.5 0 2l-10.3 6.9c-.7.5-1.7 0-1.7-.9z" fill="currentColor"/></svg><span id="btnStartYazi">KLASİK OYNA</span></button>
     <div class="mc-sira">
     <button id="btnMacera" class="btn btn-ico" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-13L15 6.6z"/><path d="M9 4.5v13M15 6.6v13"/></svg><span data-t="maceraBtn">MACERA</span><span id="mcRozet" class="mc-rozet">BÖLÜM 1</span></button>
     </div>
+    <div class="ios-ikili">
     <div class="dl-sira">
-    <button id="btnDuello" class="btn btn-duello btn-ico" type="button" data-lig="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span data-t="duelloBaslat">DÜELLO BAŞLAT</span><span class="dl-kupa" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="kupa-ikon"><path d="M6.5 5.5H3.6v1.6a4 4 0 0 0 3.6 4M17.5 5.5h2.9v1.6a4 4 0 0 1-3.6 4" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M6 3h12v5.6a6 6 0 0 1-12 0z" fill="#ffc531"/><path d="M12 3h6v5.6a6 6 0 0 1-6 6z" fill="#f0a818"/><path d="M10.4 14.2h3.2v3.3h-3.2z" fill="#d98a00"/><rect x="7" y="17.5" width="10" height="3.3" rx="1.2" fill="#ffc531"/></svg><b id="dlKupa">0</b></span></button>
+    <button id="btnDuello" class="btn btn-duello btn-ico" type="button" data-lig="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg><span data-t="iosDuello">DÜELLO</span><span class="dl-kupa" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="kupa-ikon"><path d="M6.5 5.5H3.6v1.6a4 4 0 0 0 3.6 4M17.5 5.5h2.9v1.6a4 4 0 0 1-3.6 4" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M6 3h12v5.6a6 6 0 0 1-12 0z" fill="#ffc531"/><path d="M12 3h6v5.6a6 6 0 0 1-6 6z" fill="#f0a818"/><path d="M10.4 14.2h3.2v3.3h-3.2z" fill="#d98a00"/><rect x="7" y="17.5" width="10" height="3.3" rx="1.2" fill="#ffc531"/></svg><b id="dlKupa">0</b></span></button>
     <button id="dlKuralBtn" class="kural-btn kural-menu" type="button" data-ta="krAc" aria-label="Düello kuralları" title="Düello kuralları">?</button>
+    </div>
+    <button id="btnStart" class="btn btn-primary btn-ico" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 4.6c0-.9 1-1.4 1.7-.9l10.3 6.9c.7.5.7 1.5 0 2l-10.3 6.9c-.7.5-1.7 0-1.7-.9z" fill="currentColor"/></svg><span id="btnStartYazi">KLASİK</span></button>
     </div>
     <div class="menu-cift">
     <button id="btnGunluk" class="btn btn-ghost btn-ico btn-gunluk" type="button" aria-label="Günlük bulmaca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15.2 2 2 4-4"/></svg><span data-t="gunlukBtn">GÜNLÜK BULMACA</span><b id="gunlukCip" class="gn-cip" aria-hidden="true" hidden></b></button>
@@ -3067,7 +3294,7 @@ document.documentElement.classList.add('arena');
     <ul id="mkkKurallar" class="mkk-kurallar"></ul>
     <p id="mkkOdul" class="mkk-odul" role="status"></p>
     <button id="mkkAna" class="btn btn-primary" type="button"></button>
-    <button id="mkkIkinci" class="btn btn-ghost mkk-ikinci" type="button" hidden></button>
+    <div class="btn-row mkk-sira" hidden><button id="mkkIkinci" class="btn btn-ghost mkk-ikinci" type="button" hidden></button><button id="mkkMenu" class="btn btn-ghost btn-ico mkk-menu" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.2h12.4V9"/><path d="M10 19.2v-5.4h4v5.4"/></svg><span data-t="anaMenu">ANA MENÜ</span></button></div>
     <button id="mkkHarita" class="link-btn" type="button" data-t="mcHarita">HARİTA</button>
   </div>
 </div>
@@ -3191,12 +3418,15 @@ document.documentElement.classList.add('arena');
   const Haptik = eklenti('Haptics');
 
   // Neon kahraman paleti: elektrik mavisi, camgöbeği, altın, kehribar, kraliyet mavisi
+  // v1.5: bloklar birbirinden belirgin ayrılsın diye mavi, nane yeşili, altın, yakut kırmızısı ve orkide pembesi (v1.4: mavi, camgöbeği,
+  // altın, turuncu, çivit; mavi ile çivit, altın ile turuncu birbirine çok benziyordu). Algısal fark (CIEDE2000, yumuşatılmış renklerle)
+  // en yakın çiftte 15,3'ten 34,1'e; döteranopi benzetiminde 6,7'den 18,1'e çıktı
   const PALETTE = [
     { rgb: '43,140,255',  light: '#a8d4ff', base: '#2b8cff', dark: '#0b3c9e', face1: '#64aeff', face2: '#1d6bec', rim: 'rgba(196,228,255,.95)', spark: '#8cc8ff' },
-    { rgb: '24,212,242',  light: '#c0f9ff', base: '#18d4f2', dark: '#05708c', face1: '#62e7fb', face2: '#0caed4', rim: 'rgba(210,252,255,.95)', spark: '#96f4ff' },
+    { rgb: '59,227,162',  light: '#b9f6dc', base: '#3be3a2', dark: '#0f7a55', face1: '#72edbd', face2: '#1fc98a', rim: 'rgba(206,250,232,.95)', spark: '#93f0cc' },
     { rgb: '255,197,49',  light: '#fff4bd', base: '#ffc531', dark: '#a86504', face1: '#ffda70', face2: '#f2a414', rim: 'rgba(255,246,206,.98)', spark: '#ffe38f' },
-    { rgb: '255,150,40',  light: '#ffdcab', base: '#ff9628', dark: '#9a3f04', face1: '#ffb45e', face2: '#ec7811', rim: 'rgba(255,229,196,.95)', spark: '#ffc480' },
-    { rgb: '110,112,255', light: '#d3d4ff', base: '#6e70ff', dark: '#29269c', face1: '#9496ff', face2: '#5254ea', rim: 'rgba(224,225,255,.95)', spark: '#b3b4ff' }
+    { rgb: '255,52,72',   light: '#ffb3bb', base: '#ff3448', dark: '#96101f', face1: '#ff6a78', face2: '#e8253a', rim: 'rgba(255,212,216,.95)', spark: '#ff8f9a' },
+    { rgb: '245,160,242', light: '#fde0fc', base: '#f5a0f2', dark: '#8f3a8c', face1: '#f9bff7', face2: '#e57ee2', rim: 'rgba(253,233,252,.95)', spark: '#facbf8' }
   ];
   const GREY  = { rgb: '120,135,170', light: '#6c7795', base: '#3b4566', dark: '#1a2137', face1: '#4a5577', face2: '#323b5a', rim: 'rgba(150,166,205,.35)', spark: '#8090b0', noGlow: true, gloss: 0.14 };
   const GREY_L = { rgb: '150,160,185', light: '#d3d9e6', base: '#a4adc2', dark: '#7d879e', face1: '#bcc4d4', face2: '#98a2b8', rim: 'rgba(255,255,255,.55)', spark: '#c4cbda', noGlow: true, gloss: 0.3 };
@@ -3233,11 +3463,12 @@ document.documentElement.classList.add('arena');
     };
   }
   const THEMES = [
-    { name: 'NEON KAHRAMAN', blocks: null,
-      bg: { base: '#050817', top: '#070b22', bottom: '#03050e', glowTop: '43,110,255', glowBottom: '255,165,40', glowL: '24,212,242', glowR: '110,112,255' },
-      halo: '43,120,255', fill: '#0a1335', panel: ['#0f1c4b', '#070d28'], frame: ['95,215,255', '50,110,255', '255,197,49'],
-      cell: [['#13224f', '#0c1738'], ['#111e4a', '#0a1433']], cellLine: '120,175,255', bracket: '#ffc531',
-      stars: ['#a6cdff', '#ffd76a'], tray: ['16,30,80', '8,14,40'], trayLine: '92,160,255' },
+    // iOS varsayılanı: GECE İNDİGOSU (obsidyen tahta, altın çerçeve; bloklar oyunun özgün parlak renkleri)
+    { name: 'GECE İNDİGOSU', blocks: null, gece: true,
+      bg: { base: '#0b0a1d', top: '#15112f', bottom: '#06050f', glowTop: '124,96,255', glowBottom: '232,182,84', glowL: '92,70,220', glowR: '232,182,84' },
+      halo: '232,182,84', haloA: 0.34, fill: '#0e0c22', panel: ['#1a1636', '#0c0a1d'], frame: ['255,226,150', '214,160,60', '150,104,24'],
+      cell: [['#1d1a3d', '#151231'], ['#1a1737', '#12102b']], cellLine: '232,190,110', cellLineA: 0.08, bracket: '#e8be64', bracketA: 0.7,
+      stars: ['#d9cfff', '#ffe7a6'], tray: ['32,28,66', '14,12,30'], trayA: [0.62, 0.48], trayLine: '232,190,110', trayLineA: [0.34, 0.16] },
     { name: 'OKYANUS', blocks: ['#00c2c7', '#2f7bff', '#3ee6a8', '#ff7a6b', '#ffd166'],
       bg: { base: '#03141c', top: '#05202b', bottom: '#020b10', glowTop: '0,170,200', glowBottom: '255,122,107', glowL: '62,230,168', glowR: '47,123,255' },
       halo: '0,190,210', fill: '#062430', panel: ['#0a2f3d', '#051820'], frame: ['120,255,230', '0,150,200', '255,209,102'],
@@ -3321,7 +3552,7 @@ document.documentElement.classList.add('arena');
   ];
   // (Gri tonlu RETRO ATARİ, NEON ŞEHİR ve GÜMÜŞ temaları çıkarıldı; 17 tema kaldı)
   // İngilizce tema adları (sıra THEMES ile aynı)
-  const TEMA_EN = ['NEON HERO', 'OCEAN', 'SUNSET', 'FOREST', 'CANDY', 'LAVA', 'GLACIER', 'GALAXY', 'GOLDEN PALACE', 'CYBER', 'SAKURA', 'DESERT', 'NORTHERN LIGHTS', 'CORAL', 'RAINBOW', 'COFFEE', 'TROPICAL'];
+  const TEMA_EN = ['NIGHT INDIGO', 'OCEAN', 'SUNSET', 'FOREST', 'CANDY', 'LAVA', 'GLACIER', 'GALAXY', 'GOLDEN PALACE', 'CYBER', 'SAKURA', 'DESERT', 'NORTHERN LIGHTS', 'CORAL', 'RAINBOW', 'COFFEE', 'TROPICAL'];
   const temaAdi = i => (DIL === 'en' && TEMA_EN[i]) || THEMES[i].name;
 
   /* Renk yumuşatma: neon tonlar göz yormasın diye bütün blok renkleri biraz koyulaşır ve doygunluğu azalır;
@@ -3343,7 +3574,17 @@ document.documentElement.classList.add('arena');
   // İlk tema oyunun özgün, elle ayarlanmış renklerini kullanır; diğerleri ana renklerden türetilir (hepsi yumuşatılır)
   const PALETTE0 = PALETTE.map(yumusat);
   for (let i = 0; i < PALETTE.length; i++) PALETTE[i] = PALETTE0[i];
+  // iOS: KLASİK MAVİ = Android'deki varsayılan görünüm (NEON KAHRAMAN tahtası, mavi arena zemini). Tema Vitrini'nde tema 0'ın
+  // ikinci zemini olarak seçilir (sunucudaki tema numaraları değişmez). iosMavi: KLASİK MAVİ sabitli mi; geceAktif: gece kimliği
+  const THEME_MAVI = Object.assign({ name: 'KLASİK MAVİ', blocks: null, mavi: true,
+      onizle: { top: '#1d4ed8', base: '#2563eb', bottom: '#3b82f6', glowTop: '191,219,254' } },
+    { bg: { base: '#050817', top: '#070b22', bottom: '#03050e', glowTop: '43,110,255', glowBottom: '255,165,40', glowL: '24,212,242', glowR: '110,112,255' },
+      halo: '43,120,255', fill: '#0a1335', panel: ['#0f1c4b', '#070d28'], frame: ['95,215,255', '50,110,255', '255,197,49'],
+      cell: [['#13224f', '#0c1738'], ['#111e4a', '#0a1433']], cellLine: '120,175,255', bracket: '#ffc531',
+      stars: ['#a6cdff', '#ffd76a'], tray: ['16,30,80', '8,14,40'], trayLine: '92,160,255' });
+  var iosMavi, geceAktif = true;
   THEMES.forEach(t => { t.palette = t.blocks ? t.blocks.map(h => yumusat(deriveColor(h))) : PALETTE0; });
+  THEME_MAVI.palette = PALETTE0;
   // v1.4: oyuncu bir tahta temasını sabitlediyse hep o; yoksa her 50.000 puanda bir sonraki tema (TEMALAR penceresi)
   const themeFor = sc => { const k = temaSabit(); return k >= 0 ? k : Math.floor(sc / THEME_STEP) % THEMES.length; };
 
@@ -3397,10 +3638,16 @@ document.documentElement.classList.add('arena');
   // Arena zemini: kraliyet mavisinden gökyüzü mavisine, üstte ve altta yumuşak ışık
   const ARENA_ZEMIN = 'radial-gradient(120% 55% at 50% -8%, rgba(255, 255, 255, .2), transparent 62%), radial-gradient(90% 45% at 50% 112%, rgba(147, 197, 253, .45), transparent 66%),'
     + ' radial-gradient(60% 40% at -8% 52%, rgba(59, 130, 246, .5), transparent 70%), linear-gradient(165deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%) #1d4ed8';
-  const TH = k => (LIGHT ? THEMES_LIGHT : THEMES)[k];
+  // iOS gece zemini: üstte indigo, altta altın ışık
+  const GECE_ZEMIN = 'radial-gradient(120% 60% at 50% -10%, rgba(124, 96, 255, .34), transparent 62%), radial-gradient(90% 45% at 50% 112%, rgba(214, 160, 60, .22), transparent 64%),'
+    + ' radial-gradient(60% 40% at -10% 50%, rgba(88, 64, 210, .22), transparent 70%), radial-gradient(60% 40% at 110% 46%, rgba(214, 160, 60, .12), transparent 70%),'
+    + ' linear-gradient(170deg, #15112f 0%, #0d0b22 48%, #07060f 100%) #0b0a1d';
+  const TH = k => (k === 0 && iosMavi ? THEME_MAVI : (LIGHT ? THEMES_LIGHT : THEMES)[k]);
+  function temaAdiEtkin(k) { return k === 0 && iosMavi ? yaz('iosMaviAd') : temaAdi(k); }
 
   function themeCss(t) {
-    if (ARENA) return ARENA_ZEMIN;
+    if (ARENA && t === THEME_MAVI) return ARENA_ZEMIN;
+    if (ARENA && t === THEMES[0]) return GECE_ZEMIN;   // iOS: diğer temalar kendi koyu zeminleriyle
     const b = t.bg, A = (t.glowA || [0.3, 0.13, 0.08, 0.08]).map(a => (a * ISIK.zemin).toFixed(3));
     return 'radial-gradient(120% 65% at 50% -12%, rgba(' + b.glowTop + ',' + A[0] + '), transparent 62%),' +
       'radial-gradient(90% 45% at 50% 112%, rgba(' + b.glowBottom + ',' + A[1] + '), transparent 62%),' +
@@ -3531,7 +3778,13 @@ document.documentElement.classList.add('arena');
     return { sabit: Number.isInteger(v.sabit) && v.sabit >= 0 && v.sabit < 17 ? v.sabit : -1, satin: new Set((Array.isArray(v.satin) ? v.satin : []).filter(sayi)),
       gorulen: Number.isInteger(v.gorulen) ? v.gorulen : -1 };
   })();
-  const temaKaydet = () => store.set(K_TEMA, { sabit: TEMA.sabit, satin: Array.from(TEMA.satin).sort((a, b) => a - b), gorulen: TEMA.gorulen });
+  const K_IOS_ZEMIN = 'blokKahramani.iosZemin';   // iOS: 'mavi' yalnızca KLASİK MAVİ sabitliyken (açılıştaki ilk boyama da buna bakar)
+  const temaKaydet = () => {
+    store.set(K_TEMA, { sabit: TEMA.sabit, satin: Array.from(TEMA.satin).sort((a, b) => a - b), gorulen: TEMA.gorulen });
+    if (TEMA.sabit !== 0 && iosMavi) { iosMavi = false; themeIdx = -1; }   // KLASİK MAVİ bırakıldı: zemin (aynı numara olsa da) yeniden uygulanır
+    store.set(K_IOS_ZEMIN, iosMavi ? 'mavi' : 'gece');
+  };
+  iosMavi = TEMA.sabit === 0 && store.get(K_IOS_ZEMIN, 'gece') === 'mavi';
   const blokAcik = id => id === 'neon' || kilitler.has(id);
   let blokTema = store.get(K_BLOK, 'neon');
   if (BLOK_SIRA.indexOf(blokTema) < 0 || !blokAcik(blokTema)) blokTema = 'neon';
@@ -3568,7 +3821,19 @@ document.documentElement.classList.add('arena');
     sesDurdu: 'SES DURDU · AÇMAK İÇİN DOKUN',
     devamEt: 'DEVAM ET',
     oyna: 'OYNA',
-    klasikOyna: 'KLASİK OYNA',
+    klasikOyna: 'KLASİK',
+    iosSkor: 'SKOR',
+    iosBolum: n => 'BÖLÜM ' + n + '/' + MACERA.sayi,
+    iosAtes: 'ATEŞ',
+    iosAtesSeri: 'ATEŞLİ SERİ',
+    iosSoguma: 'SOĞUYOR',
+    iosKombo: 'KOMBO',
+    iosHamle: n => n + ' HAMLE',
+    iosMaviAd: 'KLASİK MAVİ',
+    bonusBelirdi: '×2 BONUS!',
+    bonusKazandi: '×2 BONUS',
+    bonusDuyuru: 'Tahtada ×2 bonus hücresi belirdi. Bu kareden geçen satırı ya da sütunu 6 hamle içinde patlatırsan o patlatmanın puanı 2 kat olur.',
+    bonusKazandiDuyuru: n => '×2 bonus: bu patlatmaya ' + n + ' puan eklendi.',
     devamAlt: 'Kaldığın yerden devam et.',
     oyunDuraklatildi: 'Oyun duraklatıldı.',
     oynaAlt: 'Parçaları sürükle, satır ve sütunları patlat!',
@@ -3973,17 +4238,19 @@ document.documentElement.classList.add('arena');
     maceraBtnAria: (n, bitti) => 'Macera modu, ' + (bitti ? 'bütün bölümler tamamlandı' : n + '. bölüm sırada'),
     mcBolum: n => 'BÖLÜM ' + n,
     mcIlerleme: (n, t) => n + '/' + t,
-    mcBolgeler: ['BAŞLANGIÇ VADİSİ', 'BUZ OVASI', 'ÇELİK KALESİ', 'KRİSTAL MAĞARASI', 'ZİRVE'],
+    mcBolgeler: ['BAŞLANGIÇ VADİSİ', 'BUZ OVASI', 'ÇELİK KALESİ', 'KRİSTAL MAĞARASI', 'ALEV KANYONU', 'ZÜMRÜT ORMANI', 'FIRTINA ADASI', 'ALTIN ÇÖL',
+      'YILDIZ GEÇİDİ', 'ZİRVE'],
     mcHedefPuan: p => p + ' PUAN TOPLA',
-    mcHedefTemiz: 'TAHTAYI TEMİZLE',
+    mcHedefTemiz: 'YILDIZLI BLOKLARI PATLAT',
     mcHedefEngel: 'ENGELLERİ KIR',
     mcAltPuan: p => 'Hedef puana ulaş: ' + p + '. Parçalar her denemede aynı sırayla gelir.',
-    mcAltTemiz: n => 'Tahtadaki ' + n + ' bloğun hepsini patlat: tahta tamamen boşalınca bölüm biter.',
+    mcAltTemiz: n => 'Yıldızlı ' + n + ' bloğun hepsini patlat. Senin koyduğun bloklar tahtada kalabilir.',
+    mcHamleSiniri: n => n + ' hamle hakkın var.',
     mcAltEngel: (b, c, h) => [b ? b + ' buz' : '', c ? c + ' çelik' : ''].filter(Boolean).join(' ve ') + ' engeli ' + h + ' hamlede kır.',
     mcKuralBuz: 'Buz iki patlatmada kırılır: ilkinde çatlar.',
     mcKuralCelik: 'Çelik, aynı hamlede 2 ya da daha çok çizgi patlatınca kırılır.',
     mcKuralJoker: 'KARE SİL jokeri buzu ve çeliği tek dokunuşta kırar.',
-    mcKuralTemiz: 'İpucu: ilk üç parça, doğru yer ve sırayla konunca tahtayı tamamen boşaltır.',
+    mcKuralTemiz: 'İpucu: parçalar doğru yere konunca yıldızlı bloklar tek seferde patlar.',
     mcOdul: n => '+' + n + ' HERO COIN · ilk tamamlamada',
     mcOdulAlindi: 'Bu bölümün ödülü alındı ✓',
     mcOdulKazandi: n => '+' + n + ' HERO COIN kazandın!',
@@ -3997,7 +4264,7 @@ document.documentElement.classList.add('arena');
     mcNedenHamle: 'Hamlelerin bitti.',
     mcNedenYer: 'Yer kalmadı.',
     mcKalanEngel: n => n + ' engel kaldı. Bir daha dene!',
-    mcKalanBlok: n => n + ' blok kaldı. Bir daha dene!',
+    mcKalanBlok: n => n + ' yıldızlı blok kaldı. Bir daha dene!',
     mcKalanPuan: (p, h) => p + ' / ' + h + ' puan. Bir daha dene!',
     mcHepsiBitti: 'Bütün bölümleri bitirdin. Efsanesin!',
     mcBasariAlt: s => 'Skorun: ' + s,
@@ -4123,6 +4390,19 @@ document.documentElement.classList.add('arena');
     devamEt: 'CONTINUE',
     oyna: 'PLAY',
     klasikOyna: 'CLASSIC',
+    iosSkor: 'SCORE',
+    iosBolum: n => 'LEVEL ' + n + '/' + MACERA.sayi,
+    iosAtes: 'FIRE',
+    iosAtesSeri: 'ON FIRE',
+    iosSoguma: 'COOLING',
+    iosKombo: 'COMBO',
+    iosHamle: n => n + coklu(n, ' MOVE', ' MOVES'),
+    iosMaviAd: 'CLASSIC BLUE',
+    iosDuello: 'DUEL',
+    bonusBelirdi: '×2 BONUS!',
+    bonusKazandi: '×2 BONUS',
+    bonusDuyuru: 'A ×2 bonus cell appeared on the board. Clear a row or column through it within 6 moves to double that clear\'s points.',
+    bonusKazandiDuyuru: n => '×2 bonus: ' + n + ' points added to this clear.',
     devamAlt: 'Pick up where you left off.',
     duraklatildi: 'PAUSED',
     oyunDuraklatildi: 'Game paused.',
@@ -4581,17 +4861,19 @@ document.documentElement.classList.add('arena');
     maceraBtnAria: (n, bitti) => 'Adventure mode, ' + (bitti ? 'all levels complete' : 'level ' + n + ' is next'),
     mcBolum: n => 'LEVEL ' + n,
     mcIlerleme: (n, t) => n + '/' + t,
-    mcBolgeler: ['STARTER VALLEY', 'ICE PLAINS', 'STEEL FORTRESS', 'CRYSTAL CAVES', 'THE SUMMIT'],
+    mcBolgeler: ['STARTER VALLEY', 'ICE PLAINS', 'STEEL FORTRESS', 'CRYSTAL CAVES', 'FLAME CANYON', 'EMERALD FOREST', 'STORM ISLAND', 'GOLDEN DESERT',
+      'STAR PASS', 'THE SUMMIT'],
     mcHedefPuan: p => 'SCORE ' + p + ' POINTS',
-    mcHedefTemiz: 'CLEAR THE BOARD',
+    mcHedefTemiz: 'CLEAR THE STAR BLOCKS',
     mcHedefEngel: 'BREAK THE BLOCKERS',
     mcAltPuan: p => 'Reach ' + p + ' points. Pieces come in the same order on every try.',
-    mcAltTemiz: n => 'Clear all ' + n + ' blocks: the level ends when the board is completely empty.',
+    mcAltTemiz: n => 'Clear all ' + n + ' star blocks. Your own blocks may stay on the board.',
+    mcHamleSiniri: n => 'You have ' + n + coklu(n, ' move.', ' moves.'),
     mcAltEngel: (b, c, h) => 'Break ' + [b ? b + ' ice' : '', c ? c + ' steel' : ''].filter(Boolean).join(' and ') + ' ' + coklu(b + c, 'blocker', 'blockers') + ' in ' + h + ' moves.',
     mcKuralBuz: 'Ice breaks after two clears: it cracks on the first.',
     mcKuralCelik: 'Steel breaks when you clear 2 or more lines in one move.',
     mcKuralJoker: 'The CLEAR CELL joker breaks ice and steel with one tap.',
-    mcKuralTemiz: 'Hint: placed in the right spots and order, the first three pieces clear the whole board.',
+    mcKuralTemiz: 'Hint: placed in the right spots, your pieces clear the star blocks in one go.',
     mcOdul: n => '+' + n + ' HERO COIN · first clear',
     mcOdulAlindi: 'Reward for this level collected ✓',
     mcOdulKazandi: n => 'You earned +' + n + ' HERO COIN!',
@@ -4605,7 +4887,7 @@ document.documentElement.classList.add('arena');
     mcNedenHamle: 'You ran out of moves.',
     mcNedenYer: 'No room left.',
     mcKalanEngel: n => n + coklu(n, ' blocker', ' blockers') + ' left. Try again!',
-    mcKalanBlok: n => n + coklu(n, ' block', ' blocks') + ' left. Try again!',
+    mcKalanBlok: n => n + coklu(n, ' star block', ' star blocks') + ' left. Try again!',
     mcKalanPuan: (p, h) => p + ' / ' + h + ' points. Try again!',
     mcHepsiBitti: 'You finished every level. Legendary!',
     mcBasariAlt: s => 'Your score: ' + s,
@@ -5093,11 +5375,10 @@ document.documentElement.classList.add('arena');
       (android ? Promise.race([yukleme, new Promise((_, red) => setTimeout(() => red(new Error('zaman')), V11.yukleSiniri))]) : yukleme)
         .then(() => {
           D.gecisHazir = true;
-          if (android) {
-            const z = D.gecisZaman = Date.now();
-            D.gecisDeneme = 0;
-            setTimeout(() => { if (D.gecisHazir && D.gecisZaman === z) { D.gecisHazir = false; gecisYukle(); } }, V11.omur);   // ömrü dolmadan yenisi
-          }
+          // Yüklenme zamanı her platformda tutulur (v1.5: iOS da aynı kuralla gösterir; gecisAndroid reklamın eskiyip eskimediğine bakar)
+          const z = D.gecisZaman = Date.now();
+          if (android) D.gecisDeneme = 0;
+          setTimeout(() => { if (D.gecisHazir && D.gecisZaman === z) { D.gecisHazir = false; gecisYukle(); } }, V11.omur);   // ömrü dolmadan yenisi
         }, () => {
           if (!android) gecisT = setTimeout(gecisYukle, 60000);
           else if (D.gecisDeneme < V11.deneme) { gecisBekliyor = true; gecisT = setTimeout(gecisYukle, geriCekil(D.gecisDeneme++)); }
@@ -5140,8 +5421,8 @@ document.documentElement.classList.add('arena');
         if (android) { D.odulluYuklu = false; gecOdul = null; cagir('odullu'); }
         tamEkran('odullu', () => yap('showRewardVideoAd'), (kazandi, neden) => {
           const odul = () => {
-            // Android: sonuna kadar izlenen ödüllü reklamın hemen ardından geçiş reklamı yok: sayaç baştan (en az 2 oyun ve 90 sn)
-            if (android) { sayac.tekrar = 0; sayac.sonBiten = sayac.biten; sayac.son = Date.now(); kaydet(); }
+            // Sonuna kadar izlenen ödüllü reklamın hemen ardından geçiş reklamı yok: sayaç baştan (en az 2 oyun ve 90 sn; v1.5: iOS'ta da)
+            if (android || ios) { sayac.tekrar = 0; sayac.sonBiten = sayac.biten; sayac.son = Date.now(); kaydet(); }
             ok();
           };
           if (android) {
@@ -5171,7 +5452,7 @@ document.documentElement.classList.add('arena');
       if (reklamsizMi) { son(false); return; }                            // reklamsız oyun satın alındı
       if (!REKLAM_AYAR.herKac) { son(false); return; }                    // uzaktan ayarla kapatıldı
       if (sayac.biten <= REKLAM_AYAR.ilkOyunlar) { son(false); return; } // ilk oyunlar reklamsız
-      if (android) { gecisAndroid(son); return; }
+      if (android || ios) { gecisAndroid(son); return; }   // v1.5: iOS'ta da aynı kural (en az 2 oyun VE 90 sn)
       sayac.tekrar++;
       kaydet();
       if (sayac.tekrar < REKLAM_AYAR.herKac) { son(false); return; }
@@ -5187,7 +5468,7 @@ document.documentElement.classList.add('arena');
       tamEkran('gecis', () => yap('showInterstitial'), () => { setTimeout(gecisYukle, 1500); son(true); });
     }
 
-    // Android v1.1: son geçiş (ya da sonuna kadar izlenen ödüllü) reklamından bu yana en az V11.gecisOyun oyun VE en az V11.gecisSn
+    // Android v1.1 (v1.5'ten beri iOS'ta da): son geçiş (ya da sonuna kadar izlenen ödüllü) reklamından bu yana en az V11.gecisOyun oyun VE en az V11.gecisSn
     // saniye (uzaktan araSn daha büyükse o) geçtiyse geçiş reklamı. Reklam hazır değilse beklenmez: oyun hemen başlar, sayaçlar
     // sıfırlanmaz (sonraki oyun sonunda yine denenir); reklam kapanır kapanmaz yenisi yüklenir
     function gecisAndroid(son) {
@@ -5399,13 +5680,15 @@ document.documentElement.classList.add('arena');
   let duel = null;                                 // düello (gerçek zamanlı, kupalı) sürüyorsa durumu (v12_duello_yama.py)
   let kip = 'klasik';                              // klasik (tek kişilik, kayıtlı) | gunluk (günlük bulmaca)
   let gunluk = null;                               // günlük bulmacanın durumu
-  let macera = null;                               // v1.4: macera bölümünün durumu { n, t, b, sira, sonuc, neden }
+  let macera = null, yildizli = null;   // yildizli (v1.5): temizle bölümünde patlatılacak başlangıç bloklarının kareleri                               // v1.4: macera bölümünün durumu { n, t, b, sira, sonuc, neden }
   // v1.4 Ateşli Seri (klasik): kalan ateş hamlesi, bu oyunda kazanılan coin, ateşte yapılan hamle (skor doğrulaması için)
-  let ates = { kalan: 0, coin: 0, hamle: 0 };
+  let ates = { kalan: 0, coin: 0, hamle: 0, sarj: 0, sayi: 0, soguma: 0 };   // v1.5: şarj, bu oyundaki ateş sayısı, soğuma
   let oyunKimlik = '';                             // klasik oyunun kimliği (ateş ödülünün oyun başına sınırı; kayıtla taşınır)
   let menuZiyaret = 0;                             // ana menünün kaçıncı açılışı (SONRA denen pencere bir sonraki açılışta yeniden sorulur)
   let oyunTohum = 0;                               // bu oyunun tohumu
   let overT0 = 0, overTimer = 0, overSoundTimer = 0;
+  // v1.5 oyun sonu: bekleme 650 → 300 ms, satırlar 75 → 40 ms arayla griye döner, sonra 250 ms: pencere ~1,7 sn yerine ~0,87 sn
+  const BITIS = { bas: 300, satir: 40, son: 250 };
   let drag = null, hoverSlot = -1;
   let pops = [], ghosts = [], beams = [], particles = [];
   let konfeti = [];                                // kutlama konfetisi (tam temizlik, günlük bulmaca, düello zaferi)
@@ -5426,7 +5709,7 @@ document.documentElement.classList.add('arena');
   const L = { W: 0, H: 0, dpr: 1, fxDpr: 1, cs: 40, bs: 320, fp: 8, bx: 0, by: 0, mode: 'col', hud: { x: 0, y: 0, w: 0, h: 0 }, tray: { x: 0, y: 0, w: 0, h: 0 }, jk: { x: 0, y: 0, w: 0, h: 0 }, slotW: 0, footY: 0 };
   const REG = { x: 0, y: 0, w: 0, h: 0 };          // tahta bölgesi: bloklar ve önizleme katmanları yalnızca burayı kaplar
   const TRG = { x: 0, y: 0, w: 0, h: 0 };          // raf bölgesi
-  const FP = 0.026, HUD_K = 0.255, G1 = 0.045, G2 = 0.055, TRAY_K = 0.4, PANEL_K = 0.95, GX = 0.06, MAX_B = 600;
+  const FP = 0.026, HUD_K = 0.31, G1 = 0.06, G2 = 0.055, TRAY_K = 0.4, PANEL_K = 0.95, GX = 0.06, MAX_B = 600;
   const FOOT_H = UYGULAMA ? 0 : 30; // ekranın altındaki bilgi şeridi (şirket, kurucu, iletişim, bağlantılar): tahta ve raf bunun üstünde kalır; uygulamada şerit yok
   // Joker sırası (rafın altında): yüksekliği tahta boyuna oranlı ama dokunulabilir boyda (JK_MIN-JK_MAX piksel); JK_G raf ile arası
   const JK_K = 0.115, JK_G = 0.06, JK_MIN = 36, JK_MAX = 50;
@@ -5437,10 +5720,22 @@ document.documentElement.classList.add('arena');
     return { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
   }
 
+  // iOS üst paneli için gereken yükseklik (tahta boyu b): düğme sırası, skor etiketi, skor (en az b × 0,078) ve çubuk
+  function hudGerek(b) {
+    const bsz = Math.round(clamp(b * 0.105, 36, 50)), fe = Math.max(9.5, b * 0.029), ch = Math.max(6, b * 0.02);
+    return 3 + bsz + Math.max(4, b * 0.016) + fe + 3 + Math.max(3.5, b * 0.012) + ch + 2 + b * 0.078;
+  }
+  function hudKat(b) { return Math.max(HUD_K, hudGerek(b) / Math.max(1, b)); }
   function hudRows() {
-    const u = L.bs, h = L.hud;
-    const off = Math.max(0, (h.h - u * HUD_K) / 2);
-    return { a: h.y + off + u * 0.06, b: h.y + off + u * 0.18 };
+    const u = L.bs, h = L.hud, bsz = Math.round(clamp(u * 0.105, 36, 50));
+    // iOS üst paneli: a düğmeler, lig rozeti ve coin; altında solda skor etiketi (e) ve skor (v), ortada rekor ve sağda kombo (b);
+    // en altta ateş/kombo çubuğu (c). İçerik panelin yüksekliğine ortalanır; skor yazısı sığacak kadar (b × 0,078-0,092)
+    const H = L.mode === 'col' ? h.h : Math.min(h.h, Math.max(u * HUD_K, hudGerek(u)));
+    const off = Math.max(0, (h.h - H) / 2), ust = h.y + off;
+    const fe = Math.max(9.5, u * 0.029), ch = Math.max(6, u * 0.02), g1 = Math.max(4, u * 0.016), g2 = Math.max(3.5, u * 0.012);
+    const sabit = 3 + bsz + g1 + fe + 3 + g2 + ch + 2, fs = clamp(H - sabit, u * 0.078, u * 0.092), bos = Math.max(0, H - sabit - fs) / 2;
+    const a = ust + bos + 3 + bsz / 2, e = a + bsz / 2 + g1 + fe / 2, v = e + fe / 2 + 3 + fs / 2, c = v + fs / 2 + g2 + ch / 2;
+    return { a, b: (e - fe / 2 + v + fs / 2) / 2, e, v, c, fs, ust, alt: Math.max(ust + H, c + ch / 2 + 2 + bos) };
   }
 
   function placeBtn(el, x, y, s) {
@@ -5516,9 +5811,16 @@ document.documentElement.classList.add('arena');
     fitCredits();
     const outerK = 1 + 2 * FP;
     // Sütun düzeni: üst bilgi, tahta, raf ve joker sırası alt alta (joker sırası en az JK_MIN piksel)
-    const KOL = HUD_K + G1 + outerK + G2 + TRAY_K + JK_G;
-    const jkPx = Math.round(clamp(Math.min(aw / outerK, ah / (KOL + JK_K), MAX_B) * JK_K, JK_MIN, JK_MAX));
-    const Bcol = Math.min(aw / outerK, (ah - jkPx) / KOL, MAX_B);
+    // iOS: küçük tahtada üst panel en az gereken yükseklikte (tahta o kadar küçülür; birkaç adımda oturur)
+    let hk = HUD_K, KOL, jkPx, Bcol;
+    for (let i = 0; i < 4; i++) {
+      KOL = hk + G1 + outerK + G2 + TRAY_K + JK_G;
+      jkPx = Math.round(clamp(Math.min(aw / outerK, ah / (KOL + JK_K), MAX_B) * JK_K, JK_MIN, JK_MAX));
+      Bcol = Math.min(aw / outerK, (ah - jkPx) / KOL, MAX_B);
+      const k2 = hudKat(Math.max(12, Math.floor(Bcol / N)) * N);
+      if (k2 <= hk + 1e-6) break;
+      hk = k2;
+    }
     const Bside = Math.min(ah / outerK, aw / (outerK + GX + PANEL_K), MAX_B);
     const side = Bside > Bcol * 1.2;
     const cs = Math.max(12, Math.floor((side ? Bside : Bcol) / N));
@@ -5527,7 +5829,7 @@ document.documentElement.classList.add('arena');
     const outer = bs + 2 * fp;
     L.cs = cs; L.bs = bs; L.fp = fp; L.mode = side ? 'side' : 'col';
     if (!side) {
-      const hudH = bs * HUD_K, g1 = bs * G1, g2 = bs * G2, trayH = bs * TRAY_K, jg = bs * JK_G;
+      const hudH = Math.max(bs * HUD_K, hudGerek(bs)), g1 = bs * G1, g2 = bs * G2, trayH = bs * TRAY_K, jg = bs * JK_G;
       const extra = Math.max(0, ah - (hudH + g1 + outer + g2 + trayH + jg + jkPx));
       const top = ins.t + m + extra * 0.4;
       const left = ins.l + m + (aw - outer) / 2;
@@ -5611,6 +5913,7 @@ document.documentElement.classList.add('arena');
     if (atesWrap.classList.contains('on') && atesKivilcimBoy !== Math.round(L.bs)) atesKivilcimKur();   // ateşteyken boyut değişti: kıvılcımlar yeniden
     atesSayac.style.left = (h.x + h.w / 2) + 'px';
     atesSayac.style.top = R.a + 'px';
+    iosPanelYerlestir();
     hint.style.left = (L.bx + L.bs / 2) + 'px';
     hint.style.top = (L.by + L.bs / 2) + 'px';
     placeNotice();
@@ -5922,6 +6225,28 @@ document.documentElement.classList.add('arena');
     gr.addColorStop(0, 'rgba(255,255,255,' + (col.gloss == null ? 0.32 : col.gloss) + ')');
     gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; rr(g, fx, fy, fs, fs * 0.55, fr); g.fill();
+    // iOS: kristal kalkan yansıması: yüzün üstünde çapraz ince çift ışık şeridi ve sol üstten sönen iç kenar parıltısı
+    if (!col.noGlow) {
+      g.save();
+      rr(g, fx, fy, fs, fs, fr); g.clip();
+      gr = g.createLinearGradient(fx, fy, fx + fs, fy + fs);
+      gr.addColorStop(0, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.17, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.23, 'rgba(255,255,255,0.22)');
+      gr.addColorStop(0.33, 'rgba(255,255,255,0.22)');
+      gr.addColorStop(0.39, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.44, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.465, 'rgba(255,255,255,0.32)');
+      gr.addColorStop(0.49, 'rgba(255,255,255,0)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(fx, fy, fs, fs);
+      g.restore();
+      const kl = Math.max(0.8, cs * 0.022);
+      gr = g.createLinearGradient(fx, fy, fx + fs, fy + fs);
+      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.lineWidth = kl; g.strokeStyle = gr;
+      rr(g, fx + kl / 2, fy + kl / 2, fs - kl, fs - kl, Math.max(0, fr - kl / 2)); g.stroke();
+    }
     if (!col.noGlow) {
       g.fillStyle = 'rgba(255,255,255,0.6)';
       g.beginPath(); g.arc(fx + fs * 0.17, fy + fs * 0.17, Math.max(0.8, s * 0.045), 0, Math.PI * 2); g.fill();
@@ -5953,7 +6278,7 @@ document.documentElement.classList.add('arena');
     const g = bctx, { cs, bs, fp, dpr } = L, T = TH(Math.max(0, themeIdx));
     g.clearRect(0, 0, L.W, L.H);
     // yıldızlar (üst bilgi alanına düşenler atlanır; aydınlık modda yıldız yok)
-    const n = T.light || ARENA ? 0 : Math.round(clamp((L.W * L.H) / 9000, 40, 140)), hd = L.hud;
+    const n = T.light || (ARENA && !geceAktif) ? 0 : Math.round(clamp((L.W * L.H) / 9000, 40, 140) * (ARENA ? 0.5 : 1)), hd = L.hud;
     for (let i = 0; i < n; i++) {
       const x = Math.random() * L.W, y = Math.random() * L.H;
       if (x > hd.x - 4 && x < hd.x + hd.w + 4 && y > hd.y - 4 && y < hd.y + hd.h + 4) continue;
@@ -5971,16 +6296,16 @@ document.documentElement.classList.add('arena');
     if (ARENA && !atesLevhaYok) {
       const pad = Math.max(6, fp * 0.95), px = x0 - pad, py = y0 - pad, ps = outer + 2 * pad, pr = R + pad;
       g.save();
-      g.shadowColor = 'rgba(14, 34, 110, .38)';
+      g.shadowColor = geceAktif ? 'rgba(0, 0, 0, .55)' : 'rgba(14, 34, 110, .38)';
       g.shadowBlur = cs * 0.7 * dpr;
       g.shadowOffsetY = cs * 0.12 * dpr;
-      g.fillStyle = 'rgba(255, 255, 255, .22)';
+      g.fillStyle = geceAktif ? 'rgba(9, 8, 24, .6)' : 'rgba(255, 255, 255, .22)';
       rr(g, px, py, ps, ps, pr); g.fill();
       g.restore();
       const pg = g.createLinearGradient(0, py, 0, py + ps);
-      pg.addColorStop(0, 'rgba(255, 255, 255, .34)'); pg.addColorStop(1, 'rgba(255, 255, 255, .14)');
+      pg.addColorStop(0, geceAktif ? 'rgba(255, 255, 255, .08)' : 'rgba(255, 255, 255, .34)'); pg.addColorStop(1, geceAktif ? 'rgba(255, 255, 255, .015)' : 'rgba(255, 255, 255, .14)');
       g.fillStyle = pg; rr(g, px, py, ps, ps, pr); g.fill();
-      g.lineWidth = Math.max(1.5, cs * 0.04); g.strokeStyle = 'rgba(255, 255, 255, .7)';
+      g.lineWidth = Math.max(1.5, cs * 0.04); g.strokeStyle = geceAktif ? rgbaOf(T.bracket, 0.38) : 'rgba(255, 255, 255, .7)';
       rr(g, px + g.lineWidth / 2, py + g.lineWidth / 2, ps - g.lineWidth, ps - g.lineWidth, pr); g.stroke();
     }
     // dış mavi hale
@@ -6040,9 +6365,10 @@ document.documentElement.classList.add('arena');
     const t = L.tray;
     rr(g, t.x, t.y, t.w, t.h, cs * 0.45);
     gr = g.createLinearGradient(0, t.y, 0, t.y + t.h);
-    const tA = T.trayA || [0.42, 0.25], tL = ARENA ? [0.6, 0.35] : T.trayLineA || [0.14, 0.08], tC = ARENA ? ['255,255,255', '255,255,255'] : T.tray, tLn = ARENA ? '255,255,255' : T.trayLine;
-    gr.addColorStop(0, 'rgba(' + tC[0] + ',' + (ARENA ? 0.24 : tA[0]) + ')');
-    gr.addColorStop(1, 'rgba(' + tC[1] + ',' + (ARENA ? 0.1 : tA[1]) + ')');
+    const AR = ARENA && !geceAktif;   // iOS: gecede raf temanın koyu tonlarında
+    const tA = T.trayA || [0.42, 0.25], tL = AR ? [0.6, 0.35] : T.trayLineA || [0.14, 0.08], tC = AR ? ['255,255,255', '255,255,255'] : T.tray, tLn = AR ? '255,255,255' : T.trayLine;
+    gr.addColorStop(0, 'rgba(' + tC[0] + ',' + (AR ? 0.24 : tA[0]) + ')');
+    gr.addColorStop(1, 'rgba(' + tC[1] + ',' + (AR ? 0.1 : tA[1]) + ')');
     g.fillStyle = gr;
     g.fill();
     g.strokeStyle = 'rgba(' + tLn + ',' + tL[0] + ')';
@@ -6091,10 +6417,10 @@ document.documentElement.classList.add('arena');
 
   // Skor, iki yandaki REKOR ve KOMBO bloklarının arasına sığacak boya küçülür (yalnızca uzunluk değişince ölçülür)
   function fitScore() {
-    const base = L.bs * 0.13;
+    // iOS: skor solda, ortadaki rekor kutusuna kadar sığar (yazı boyu üst panelin satırlarıyla aynı)
+    const base = hudRows().fs;
     hudScoreBox.style.fontSize = base + 'px';
-    const side = Math.max(hudBestBox.offsetWidth, hudComboBox.offsetWidth);
-    const avail = L.hud.w - 2 * (L.bs * 0.015) - 2 * side - 16;
+    const avail = L.hud.w / 2 - hudBestBox.offsetWidth / 2 - L.bs * 0.015 - 12;
     const w = hudScore.offsetWidth;
     if (avail > 0 && w > avail) hudScoreBox.style.fontSize = Math.max(10, Math.floor((base * avail) / w)) + 'px';
   }
@@ -6105,9 +6431,9 @@ document.documentElement.classList.add('arena');
     let sidesChanged = false;
     // Günlük bulmacada REKOR kutusu HEDEF'i gösterir; düelloda kalan süreyi. Başlık kipin adı olur
     const mt = !duel && kip === 'macera' && macera ? macera.t : null;
-    const hedefV = duel ? -1 : kip === 'gunluk' && gunluk ? gunluk.hedef : mt ? (mt.tur === 'puan' ? mt.hedef : mt.tur === 'temiz' ? doluSay(board) : engelSay(board)) : -1;
+    const hedefV = duel ? -1 : kip === 'gunluk' && gunluk ? gunluk.hedef : mt ? (mt.tur === 'puan' ? mt.hedef : mt.tur === 'temiz' ? (yildizli ? yildizli.size : 0) : engelSay(board)) : -1;
     const bt = duel ? fmtClock(duelloKalan()) : hedefV >= 0 ? fmt(hedefV) : fmt(best);
-    const tt = duel ? yaz('duelloBaslik') : kip === 'gunluk' ? yaz('gunlukBaslik') : mt ? yaz('mcHudBaslik', macera.n) : 'HERO BLOCK';
+    const tt = duel ? yaz('duelloBaslik') : kip === 'gunluk' ? yaz('gunlukBaslik') : mt ? yaz('mcHudBaslik', macera.n) : yaz('iosSkor');
     if (tt !== titleText) { titleText = tt; hudTitleText.textContent = tt; baslikSigdir(); }
     if (!duel) {
       const gecti = false, ek = kip + '|' + DIL + '|' + gecti + '|' + (mt ? mt.tur : '');
@@ -6135,7 +6461,7 @@ document.documentElement.classList.add('arena');
       hudBest.style.fontSize = (Math.max(13, L.bs * 0.054) * Math.min(1, 8 / bt.length)) + 'px';
     }
     // v1.4: engel bölümünde KOMBO kutusu kalan hamleyi gösterir
-    const hamleKalan = mt && mt.tur === 'engel' ? Math.max(0, macera.b.hamle - moves) : -1;
+    const hamleKalan = mt && macera.b.hamle > 0 ? Math.max(0, macera.b.hamle - moves) : -1;
     const key = combo + '|' + comboMoves + '|' + gameState + '|' + hamleKalan + '|' + DIL;
     if (key !== comboKey && hamleKalan >= 0) {
       sidesChanged = true;
@@ -6164,12 +6490,164 @@ document.documentElement.classList.add('arena');
     }
     if (sidesChanged && scoreText) fitScore();
     atesCiz();
+    iosCubukCiz();
+    x2Ciz();
+  }
+
+  /* ================= iOS: üst panel (lig rozeti ve adı, Hero Coin, ateş/kombo çubuğu) =================
+     Panel tahta levhasıyla aynı genişlikte (levhanın taşma payı kadar dışa taşar). Klasik oyunda çubuk Ateşli Seri'ye ilerlemeyi
+     gösterir (kombo ×4'te ateş: dört dilim); ateşteyken kalan ateş hamlesi (beş dilim, alev renginde); macera, günlük bulmaca ve
+     düelloda kombonun bozulmasına kalan hamle. Ateşte ve düelloda lig rozeti ile coin gizlenir (yerlerinde ateş sayacı ya da rakip). */
+  var iosProfilKey = '', iosCubukKey = '';
+  function iosPanelYerlestir() {
+    const h = L.hud, R = hudRows(), bsz = Math.round(clamp(L.bs * 0.105, 36, 50)), ara = Math.round(bsz * 0.22);
+    const pad = Math.max(6, L.fp * 0.95), pv = Math.max(4, pad * 0.5), hs = hud.style, ps = $('iosPanel').style;
+    hs.setProperty('--bsz', bsz + 'px');
+    hs.setProperty('--ye', (R.e - h.y) + 'px');
+    hs.setProperty('--yv', (R.v - h.y) + 'px');
+    hs.setProperty('--yc', (R.c - h.y) + 'px');
+    ps.left = -pad + 'px';
+    ps.width = (h.w + 2 * pad) + 'px';
+    ps.top = (R.ust - h.y - pv) + 'px';
+    ps.height = (R.alt - R.ust + 2 * pv) + 'px';
+    ps.borderRadius = Math.round(L.fp * 1.5 + pad) + 'px';   // tahta levhasının köşesiyle aynı
+    $('iosProfil').style.left = (2 * bsz + 2 * ara) + 'px';
+    $('iosCoin').style.right = (bsz + ara) + 'px';
+    iosProfilSigdir();
+  }
+  // Lig kapsülü, yeniden başlat düğmesi ile coin arasına sığar (uzun ad üç noktayla kısalır)
+  function iosProfilSigdir() {
+    const h = L.hud;
+    if (!h || !h.w) return;
+    const bsz = Math.round(clamp(L.bs * 0.105, 36, 50)), ara = Math.round(bsz * 0.22);
+    const bos = Math.max(0, h.w - 3 * bsz - 4 * ara - $('iosCoin').offsetWidth), p = $('iosProfil');
+    p.style.maxWidth = bos + 'px';
+    p.classList.toggle('dar', bos < bsz * 2.4);   // çok dar ekranda yalnızca lig rozeti (ad ve lig yazısı sığmaz)
+  }
+  function iosProfilCiz(l, ad) {
+    const k = l.no + '|' + ad + '|' + DIL;
+    if (k === iosProfilKey) return;
+    iosProfilKey = k;
+    $('iosRozet').dataset.lig = l.no;
+    $('iosProfil').dataset.lig = l.no;
+    $('iosAd').textContent = upTR(ad);
+    $('iosLig').textContent = ligAdi(l.no);
+  }
+  function iosCoinCiz(metin) {
+    const b = $('iosCoinSayi');
+    if (b.textContent === metin) return;
+    b.textContent = metin;
+    iosProfilSigdir();
+  }
+  function iosCubukCiz() {
+    const oyunda = gameState === 'play' || gameState === 'wait', ateste = atesAktif() && oyunda, klasik = kip === 'klasik' && !duel;
+    let tur, n, dolu, etiket, sayi;
+    if (ateste) { tur = 'ates'; n = ATES.hamle; dolu = ates.kalan; etiket = yaz('iosAtesSeri'); sayi = yaz('iosHamle', ates.kalan); }
+    else if (klasik && ates.soguma > 0) { tur = 'soguma'; n = ATES.soguma; dolu = ATES.soguma - ates.soguma; etiket = yaz('iosSoguma'); sayi = yaz('iosHamle', ates.soguma); }
+    else if (klasik) { tur = 'sarj'; n = atesEsik(); dolu = Math.min(ates.sarj, n); etiket = yaz('iosAtes'); sayi = dolu + '/' + n; }
+    else { tur = 'kombo'; n = MODE.combo; dolu = combo > 0 ? comboMoves : 0; etiket = yaz('iosKombo'); sayi = combo > 0 ? yaz('iosHamle', comboMoves) : '—'; }
+    const k = [tur, n, dolu, etiket, sayi].join('|');
+    if (k === iosCubukKey) return;
+    iosCubukKey = k;
+    const c = $('iosCubuk'), iz = c.querySelector('.ios-iz');
+    c.dataset.tur = tur;
+    if (iz.childElementCount !== n) iz.innerHTML = '<i></i>'.repeat(n);
+    for (let i = 0; i < n; i++) iz.children[i].classList.toggle('on', i < dolu);
+    $('iosCubukEtiket').textContent = etiket;
+    $('iosCubukSayi').textContent = sayi;
+  }
+
+  /* ================= iOS: ×2 Bonus Hücresi (yalnızca klasik oyun) =================
+     Oyunun ilk patlatmasında ve kombo ×2, ×5, ×8...'de boş bir karede altın ×2 hücresi belirir (satırı ya da sütunu dolmaya yakın
+     kareler daha olası). 6 hamle durur; bu kareden geçen bir satır ya da sütun patlatılırsa o patlatmanın çizgi puanı 2 kat olur.
+     Ek puan, sunucunun skor doğrulamasındaki üst sınırı (480 × en iyi kombo × çizgi; oyun ölçeğinde × PUAN_KAT) aşmayacak şekilde
+     sınırlanır (1-3 çizgide tam 2 kat). Aynı anda tek hücre; oyun kaydıyla saklanır. Hücrenin yeri Math.random ile seçilir: tohumlu
+     parça sırası (meydan okuma bağlantısı) değişmez. */
+  var x2Hucre, x2Key = '';   // { i: kare, kalan: hamle, yeni: bu hamlede belirdi, t0: görüneceği an }
+  function x2Uygun() { return kip === 'klasik' && !duel; }
+  // Otomatik testlerde (#test) kendiliğinden belirmez: puan denetimleri rastgele bonusla bozulmasın; #test&x2 ile açılır
+  function x2OtoAcik() { return !HASHQ.has('test') || HASHQ.has('x2'); }
+  function x2Dogur(gec) {
+    if (x2Hucre || !x2Uygun()) return false;
+    const bos = [], w = [];
+    let top = 0;
+    for (let i = 0; i < N * N; i++) {
+      if (board[i] >= 0) continue;
+      const r = (i / N) | 0, c = i % N;
+      let a = 0, b = 0;
+      for (let k = 0; k < N; k++) { if (board[r * N + k] >= 0) a++; if (board[k * N + c] >= 0) b++; }
+      const v = 1 + a * a + b * b;
+      bos.push(i); w.push(v); top += v;
+    }
+    if (!bos.length) return false;
+    let x = Math.random() * top, sec = bos[bos.length - 1];
+    for (let k = 0; k < bos.length; k++) { x -= w[k]; if (x <= 0) { sec = bos[k]; break; } }
+    const gecikme = (gec || 0) + 420;   // patlama efekti bitince belirir
+    x2Hucre = { i: sec, kalan: 6, yeni: true, t0: performance.now() + gecikme };
+    setTimeout(() => {
+      x2Key = '';
+      x2Ciz();
+      if (!x2Hucre || x2Hucre.i !== sec) return;
+      const r = (sec / N) | 0, c = sec % N;
+      spawnFloat(yaz('bonusBelirdi'), L.bx + (c + 0.5) * L.cs, L.by + (r + 0.5) * L.cs - L.cs * 0.85, 'bonus', 0, 1200);
+      Sound.joker();
+    }, gecikme);
+    return true;
+  }
+  // Patlayan çizgide bonus hücresi var mı: varsa ek puan (sunucu sınırında) ve kutlama
+  function x2Tuket(set, lines, pts, gec) {
+    const h = x2Hucre;
+    if (!h || !x2Uygun() || !set.has(h.i)) return 0;
+    x2Hucre = null;
+    const tavan = 480 * PUAN_KAT * maxCombo * lines;
+    const ek = Math.max(0, Math.min(pts, tavan - pts));
+    // Kutlama hücrede: altın kare patlar; ×2 BONUS yazısı hücrenin bir sıra altında (alt iki sırada üstünde), patlayan çizgideki
+    // övgü ve puan yazılarıyla üst üste binmesin
+    const r = (h.i / N) | 0, c = h.i % N, yy = r >= N - 2 ? r - 0.6 : r + 1.6;
+    const yazi = () => spawnFloat(yaz('bonusKazandi'), L.bx + (c + 0.5) * L.cs, L.by + yy * L.cs, 'bonus', 60, 1100);
+    if (gec > 0) setTimeout(yazi, gec); else yazi();
+    const el = $('x2Hucre');
+    if (el && !REDUCED) {
+      const p = el.cloneNode(true);
+      p.removeAttribute('id');
+      p.className = 'x2-patla';
+      const goster = () => { el.parentNode.insertBefore(p, el.nextSibling); setTimeout(() => p.remove(), 700); };
+      if (gec > 0) setTimeout(goster, gec); else goster();
+    }
+    buzz([12, 30, 12]);
+    return ek;
+  }
+  function x2Hamle() {
+    const h = x2Hucre;
+    if (!h) return;
+    if (!x2Uygun()) { x2Hucre = null; return; }
+    if (h.yeni) { h.yeni = false; return; }
+    if (--h.kalan <= 0) x2Hucre = null;
+  }
+  function x2Ciz() {
+    const el = $('x2Hucre');
+    if (!el) return;
+    const h = x2Hucre;
+    const gor = !!h && x2Uygun() && (gameState === 'play' || gameState === 'wait') && performance.now() >= (h.t0 || 0) && L.cs > 0;
+    const key = gor ? [h.i, h.kalan, L.bx, L.by, L.cs, board[h.i] >= 0].join('|') : '';
+    if (key === x2Key) return;
+    x2Key = key;
+    el.classList.toggle('on', gor);
+    if (!gor) return;
+    const r = (h.i / N) | 0, c = h.i % N, st = el.style;
+    st.left = (L.bx + c * L.cs) + 'px';
+    st.top = (L.by + r * L.cs) + 'px';
+    st.width = st.height = L.cs + 'px';
+    st.setProperty('--x2k', (h.kalan / 6).toFixed(3));
+    el.classList.toggle('az', h.kalan <= 2);
+    el.classList.toggle('dolu', board[h.i] >= 0);
   }
 
   function baslikSigdir() {
     const el = hudTitleText.parentElement;
     el.style.fontSize = '';
     el.classList.remove('dar');
+    if (el) return;   // iOS: başlık skorun küçük etiketi; uzunsa üç noktayla kısalır (CSS)
     if (!L.hud || !L.hud.w || !hudTitleText.offsetWidth) return;
     const bsz = Math.round(clamp(L.bs * 0.105, 36, 50)), bos = L.hud.w - 2 * (2 * bsz + Math.round(bsz * 0.22)) - 16;
     const fs = parseFloat(getComputedStyle(el).fontSize);
@@ -6578,13 +7056,13 @@ document.documentElement.classList.add('arena');
     return { uid: ++pieceUid, shape, cells: shape.cells, w: shape.w, h: shape.h, color, fits: true, enter: null, ret: null, hv: 0, don: null };
   }
 
-  // Yeni üçlünün girişi: parçalar soldan sağa GIRIS.ara (45 ms) arayla, her biri 0,2 boyundan büyüyüp 1,08'e taşar ve 1'e oturur:
-  // cubic-bezier(0.34, 1.56, 0.64, 1), GIRIS.ms (220 ms). Her parçanın çevresinde 3-4 minik parıltı yanıp söner.
+  // Yeni üçlünün girişi: parçalar soldan sağa GIRIS.ara (v1.5: 20 ms) arayla, her biri 0,35 boyundan büyüyüp taşar ve 1'e oturur:
+  // cubic-bezier(0.34, 1.56, 0.64, 1), GIRIS.ms (v1.5: 140 ms). Her parçanın çevresinde 3-4 minik parıltı yanıp söner.
   // gec: parça bırakınca yerine oturduktan sonra başlasın diye (ms). "Hareketi azalt" açıksa büyüme ve parıltı yok, yalnızca belirir.
-  const GIRIS = { ara: 45, ms: 220, bas: 0.2 };
+  const GIRIS = { ara: 20, ms: 140, bas: 0.35 };   // v1.5: 45 ms ara, 220 ms, 0,2'den → 20 ms, 140 ms, 0,35'ten
   const girisEgri = kubikBezier(0.34, 1.56, 0.64, 1);
   const girisOlcek = q => lerp(GIRIS.bas, 1, girisEgri(q));
-  const PARILTI = { ms: 380, ilk: 45, ara: 35 };      // parıltının ömrü, büyüme başlayınca ilk parıltı, parıltılar arası
+  const PARILTI = { ms: 260, ilk: 25, ara: 20 };   // v1.5: 380/45/35 → 260/25/20      // parıltının ömrü, büyüme başlayınca ilk parıltı, parıltılar arası
   const PARILTI_SON = PARILTI.ilk + 3 * PARILTI.ara + 30 + PARILTI.ms;
   let parilti = [];
   function startEnter(pieces, gec) {
@@ -6710,6 +7188,7 @@ document.documentElement.classList.add('arena');
       comboMoves--;
       if (comboMoves <= 0) { combo = 0; comboMoves = 0; }
     }
+    x2Hamle();   // iOS: bonus hücresinin kalan hamlesi (belirdiği hamle sayılmaz)
     if (kip === 'klasik' && !duel) atesHamle(atesli, cizgi, gec);
     if (!tray[0] && !tray[1] && !tray[2]) tray = generateTray(gec);
     refreshFits();
@@ -6720,7 +7199,7 @@ document.documentElement.classList.add('arena');
     animate(220 + gec);
     if (duel) duelloHamle();
     // Her 10.000 puanda tema değişir: patlatma animasyonu eski renklerle bitsin, sonra geçilsin
-    if (themeFor(score) !== themeIdx) queueTheme((ln.rows.length || ln.cols.length ? 520 : 80) + gec);
+    if (themeFor(score) !== themeIdx) queueTheme((ln.rows.length || ln.cols.length ? 330 : 60) + gec);
     if (kip === 'gunluk' && gunlukHedefKontrol()) return; // günlük bulmaca çözüldü
     if (kip === 'macera' && maceraHedefKontrol()) return; // v1.4: macera bölümü bitti (başardı ya da hamle bitti)
     if (!tray.some(t => t && t.fits)) oyunTikandi(); // elde işe yarar joker varsa oyun hemen bitmez
@@ -6741,6 +7220,8 @@ document.documentElement.classList.add('arena');
     if (k === themeIdx) return;
     themeIdx = k;
     const T = TH(k), anim = animated && !REDUCED;
+    geceAktif = T !== THEME_MAVI;   // iOS: KLASİK MAVİ dışındaki her zeminde gece kimliği (menüler, üst panel, levha)
+    document.documentElement.classList.toggle('gece', geceAktif);
     const pal = BLOK_PALET[blokTema] || T.palette;
     for (let i = 0; i < PALETTE.length; i++) PALETTE[i] = pal[i];
     const layer = document.createElement('div');
@@ -6760,7 +7241,7 @@ document.documentElement.classList.add('arena');
     rs.setProperty('--star2', mixHex(T.stars[1], '#ffffff', 0.5));
     rs.setProperty('--star2g', rgbaOf(T.stars[1], 0.5));
     rs.setProperty('--accent', rgbaOf(T.bracket, 0.65));
-    if (metaTheme) metaTheme.setAttribute('content', ARENA ? '#1d4ed8' : T.bg.base);
+    if (metaTheme) metaTheme.setAttribute('content', ARENA && !geceAktif ? '#1d4ed8' : T.bg.base);
     if (sprites.length) {
       for (let i = 0; i < PALETTE.length; i++) { freeCanvas(sprites[i].cv); sprites[i] = makeSprite(PALETTE[i]); }
       drawBg();
@@ -6791,6 +7272,8 @@ document.documentElement.classList.add('arena');
     comboMoves = MODE.combo;
     let pts = clearPoints(set.size, lines, combo);
     if (combo > maxCombo) maxCombo = combo;
+    const x2 = x2Tuket(set, lines, pts, gec);   // iOS ×2 Bonus Hücresi: patlayan çizgideyse çizgi puanı 2 kat (sunucu sınırında)
+    pts += x2;
     linesTotal += lines;
     patlatma++;
     gorevOlay('cizgi', lines);
@@ -6802,7 +7285,7 @@ document.documentElement.classList.add('arena');
     if (perfect) Sound.allClear(0.09 + gec / 1000); // tam temizlik: patlamanın hemen ardından zafer arpeji
     const big = perfect || lines >= 3;
     // v1.4 Ateşli Seri (yalnızca görsel ve ses): bu patlatma ateşi başlatıyor mu (atesHamle ile aynı koşul), ateşte mi
-    const atesTetik = kip === 'klasik' && !duel && (lines >= ATES.cizgi || (combo >= ATES.kombo && combo % ATES.kombo === 0));
+    const atesTetik = kip === 'klasik' && !duel && atesTetiklenir(lines);
     const atesYeniSok = atesTetik && ates.kalan <= 1, atesHucre = atesAktif() || atesTetik ? Array.from(set) : null;
     if (atesAktif()) Sound.atesCatirti(gec / 1000 + 0.04);
     const bonus = perfect ? perfectBonus() : 0;
@@ -6817,11 +7300,12 @@ document.documentElement.classList.add('arena');
       let d = 99;
       if (rows.indexOf(r) >= 0) d = Math.min(d, Math.abs(c - pcC));
       if (cols.indexOf(c) >= 0) d = Math.min(d, Math.abs(r - pcR));
-      ghosts.push({ r, c, color: engelMi(board[i]) ? board[i] : p.color, t0: now + 50 + d * 30, dur: 340, burst: false, s: 1, a: 1, fl: 0, n: big ? 8 : 5 });
+      ghosts.push({ r, c, color: engelMi(board[i]) ? board[i] : p.color, t0: now + 20 + d * 16, dur: 230, burst: false, s: 1, a: 1, fl: 0, n: big ? 8 : 5 });
       board[i] = -1;
       sr += r; sc += c;
     }
     if (pops.length) pops = pops.filter(q => !set.has(q.i));
+    if (yildizli) for (const i of set) yildizli.delete(i);
     const { bx, by, cs, bs } = L;
     if (catlayan.length) {
       Sound.catla(gec / 1000);
@@ -6829,8 +7313,9 @@ document.documentElement.classList.add('arena');
       if (gec > 0) setTimeout(cat, gec + 60); else cat();
     }
     const ox = bx + (pcC + 0.5) * cs, oy = by + (pcR + 0.5) * cs;
-    for (const r of rows) beams.push({ type: 'row', i: r, o: ox, t0: now + 30, dur: 440, color: p.color });
-    for (const c of cols) beams.push({ type: 'col', i: c, o: oy, t0: now + 30, dur: 440, color: p.color });
+    // v1.5: ışınlar 440 → 280 ms, dalga 340 → 230 ms (kare başına gecikme 30 → 16 ms): patlama ~0,5 sn yerine ~0,3 sn
+    for (const r of rows) beams.push({ type: 'row', i: r, o: ox, t0: now + 15, dur: 280, color: p.color });
+    for (const c of cols) beams.push({ type: 'col', i: c, o: oy, t0: now + 15, dur: 280, color: p.color });
     addScore(pts);
 
     // Yazılar patlayan bölgeye yakın ama tahtanın ortasına doğru çekilmiş durur
@@ -6847,17 +7332,20 @@ document.documentElement.classList.add('arena');
       if (perfect) tamTemizlik(bonus);
       if (atesHucre) atesKivilcimPatlat(atesHucre);
       items.forEach((it, k) => spawnFloat(it[0], fx, y0 + k * gap, it[1], k * 60));
-      shake(perfect ? 12 : Math.min(9, 1.5 + lines * 1.8));
+      shake(perfect ? 9 : Math.min(7, 1.2 + lines * 1.4));   // v1.5: daha kısa ve hafif sarsıntı
       // Büyük patlatmada (3+ çizgi ya da tüm tahta) ekran parlar
       if (big && !REDUCED && typeof flashEl.animate === 'function') {
-        try { flashEl.animate([{ opacity: 0 }, { opacity: perfect ? 1 : 0.7, offset: 0.15 }, { opacity: 0 }], { duration: perfect ? 750 : 520, easing: 'ease-out' }); } catch (e) { /* desteklenmiyor */ }
+        try { flashEl.animate([{ opacity: 0 }, { opacity: perfect ? 1 : 0.7, offset: 0.15 }, { opacity: 0 }], { duration: perfect ? 560 : 380, easing: 'ease-out' }); } catch (e) { /* desteklenmiyor */ }
       }
       if (kombo >= 2) bump(hudCombo, 1.3);
       buzz(lines > 1 ? [18, 40, 22] : 16);
       if (duel && lines >= 2) duelloEngelGonder(lines, ox, oy);   // rakibe çelik taş
     };
     if (gec > 0) setTimeout(sunum, gec); else sunum();
-    announce((perfect ? yaz('tamTemizlikDuyuru', fmt(bonus)) + ' ' : '') + yaz('patlamaDuyuru', lines, fmt(pts), combo, fmt(score)));
+    // iOS: oyunun ilk patlatmasında ve kombo ×2, ×5, ×8...'de yeni ×2 bonus hücresi
+    const x2Yeni = x2Uygun() && x2OtoAcik() && (patlatma === 1 || combo % 3 === 2) && x2Dogur(gec + (atesYeniSok ? 1500 : 0));   // ateş şoku sürerken beklenir
+    announce((perfect ? yaz('tamTemizlikDuyuru', fmt(bonus)) + ' ' : '') + yaz('patlamaDuyuru', lines, fmt(pts), combo, fmt(score))
+      + (x2 ? ' ' + yaz('bonusKazandiDuyuru', fmt(x2)) : '') + (x2Yeni ? ' ' + yaz('bonusDuyuru') : ''));
   }
 
   function triggerGameOver() {
@@ -6870,12 +7358,12 @@ document.documentElement.classList.add('arena');
     if (kip === 'klasik') { skorGonder(score, moves, 'bitti'); store.del(K_SAVE); } // günlük bulmaca tek kişilik kaydı silmez
     if (!ikinci) istatGonder(kip); // ikinci şanstan sonraki bitiş aynı oyun sayılır
     clearTimeout(themeTimer);
-    overT0 = performance.now() + 650;
+    overT0 = performance.now() + BITIS.bas;
     clearTimeout(overTimer);
     clearTimeout(overSoundTimer);
-    overSoundTimer = setTimeout(() => Sound.gameOver(), 650);
+    overSoundTimer = setTimeout(() => Sound.gameOver(), BITIS.bas);
     atesBitir(true);
-    overTimer = setTimeout(kip === 'gunluk' ? gunlukBasarisiz : kip === 'macera' ? () => maceraBasarisiz() : showOver, 650 + N * 75 + 450);
+    overTimer = setTimeout(kip === 'gunluk' ? gunlukBasarisiz : kip === 'macera' ? () => maceraBasarisiz() : showOver, BITIS.bas + N * BITIS.satir + BITIS.son);
     updateHud();
     updateHint();
     trayDirty = true;
@@ -6923,9 +7411,12 @@ document.documentElement.classList.add('arena');
     const bulmaca = kip === 'gunluk' && gunluk && !duel ? gunlukBulmaca(gunluk.gun) : null;
     const mb = kip === 'macera' && macera && !duel ? macera.b : null;
     if (bulmaca) board.set(bulmaca.tahta); else if (mb) board.set(mb.tahta); else board.fill(-1);
-    ates = { kalan: 0, coin: 0, hamle: 0 };
+    ates = { kalan: 0, coin: 0, hamle: 0, sarj: 0, sayi: 0, soguma: 0 };
+    x2Hucre = null;
     oyunKimlik = yeniOyunKimlik();
     if (macera) { macera.sonuc = null; macera.neden = ''; }
+    // v1.5 temizle: başlangıçtaki (yıldızlı) blokların kareleri; hepsi patlayınca bölüm biter
+    yildizli = mb && mb.t.tur === 'temiz' ? new Set(Array.from(mb.tahta.keys()).filter(i => mb.tahta[i] >= 0)) : null;
     score = 0; displayScore = 0;
     combo = 0; comboMoves = 0; maxCombo = 0; linesTotal = 0; moves = 0;
     oyunSure = 0; sonHamleT = performance.now(); patlatma = 0; temizlik = 0; istatTam = true; istatGitti = false;
@@ -6973,7 +7464,8 @@ document.documentElement.classList.add('arena');
       jk: { dondur: jk.dondur, yenile: jk.yenile, sil: jk.sil }, jkv: 13, ikinci,
       tohum: oyunTohum,
       sure: oyunSure, pt: patlatma, tt: temizlik, istat: istatTam,
-      ates: [ates.kalan, ates.coin, ates.hamle], ok: oyunKimlik
+      ates: [ates.kalan, ates.coin, ates.hamle, ates.sarj, ates.sayi, ates.soguma], ok: oyunKimlik,
+      x2: x2Hucre ? [x2Hucre.i, x2Hucre.kalan] : null
     };
   }
 
@@ -7019,7 +7511,11 @@ document.documentElement.classList.add('arena');
       istatGitti = false;
       // v1.4: ateş modu ve oyunun kimliği (eski kayıtta yok: ateş kapalı, yeni kimlik)
       const a = Array.isArray(s.ates) ? s.ates : [];
-      ates = { kalan: clamp(a[0] | 0, 0, ATES.hamle), coin: clamp(a[1] | 0, 0, 1000), hamle: clamp(a[2] | 0, 0, moves) };
+      ates = { kalan: clamp(a[0] | 0, 0, ATES.hamle), coin: clamp(a[1] | 0, 0, 1000), hamle: clamp(a[2] | 0, 0, moves),
+        sarj: clamp(a[3] | 0, 0, 20), sayi: clamp(a[4] | 0, 0, 1000), soguma: clamp(a[5] | 0, 0, ATES.soguma) };   // v1.4 kaydında yok: 0
+      const x2 = Array.isArray(s.x2) ? s.x2 : null;   // iOS ×2 bonus hücresi
+      x2Hucre = x2 && Number.isInteger(x2[0]) && x2[0] >= 0 && x2[0] < N * N && (x2[1] | 0) > 0 ? { i: x2[0], kalan: Math.min(6, x2[1] | 0), yeni: false, t0: 0 } : null;
+      x2Key = '';
       oyunKimlik = typeof s.ok === 'string' && /^[A-Za-z0-9_-]{6,24}$/.test(s.ok) ? s.ok : yeniOyunKimlik();
       atesCiz();
       jokerSifirla();
@@ -7041,12 +7537,17 @@ document.documentElement.classList.add('arena');
   }
 
   /* ================= v1.4: Ateşli Seri (yalnızca klasik oyun) =================
-     Art arda 4 patlatma (kombo ×4, ×8 ...) ya da tek hamlede 3+ çizgi: tahta 5 hamle ATEŞ MODU'na geçer (ateşteyken yeniden
-     tetiklenirse 5'e döner). Ateşte yerleştirme puanı 2 kat; ateşte patlatılan her satır ve sütun +1 Hero Coin (oyun başına en çok
+     v1.5 dengesi: ateş art arda patlatma serilerinin ödülüdür, her hamlede açılmaz. Şarj, kombo sürerken yapılan her patlatmayla
+     dolar (kombo bozulunca baştan). Oyunun ilk ateşi 5 patlatmada (ya da tek hamlede 4+ çizgide), sonrakiler 6, 7, en çok 8
+     patlatmada açılır. Ateş 5 hamle sürer; ateşteyken yeniden tetiklenmez, uzamaz. Sönünce 10 hamle soğuma: bu sürede şarj dolmaz
+     (üst paneldeki çubuk SOĞUYOR gösterir). (v1.4'te ×4, ×8 ... komboda ya da 3+ çizgide açılıyor, ateşteyken 5'e dönüyordu.) Ateşte yerleştirme puanı 2 kat; ateşte patlatılan her satır ve sütun +1 Hero Coin (oyun başına en çok
      EKONOMI.ates.oyun; sunucu ayrıca günde en çok EKONOMI.ates.gun verir). Ödül cüzdan sırasına yazılır (internetsiz de; işlem
      kimliğiyle bir kez). Tahtanın çevresinde akan plazma/neon enerji halesi ve yükselen korlar, üst bilgide kalan hamle; başlangıçta yükselen ses. Ateşte
      yapılan hamle sayısı oyun kaydında tutulur ve skor doğrulaması için sunucuya gider (st.at). */
-  const ATES = { hamle: 5, kombo: 4, cizgi: 3 };
+  const ATES = { hamle: 5, esik: [5, 6, 7, 8], cizgi: 4, soguma: 10 };
+  const atesEsik = () => ATES.esik[Math.min(ates.sayi | 0, ATES.esik.length - 1)];   // bu oyunda sıradaki ateş için gereken patlatma
+  // Bu patlatma (cizgi > 0) ateşi açar mı: ateş kapalı, soğuma bitmiş; 4+ çizgi ya da şarj eşiğe ulaşıyor (atesHamle ile aynı koşul)
+  const atesTetiklenir = cizgi => cizgi > 0 && ates.kalan <= 0 && ates.soguma <= 0 && (cizgi >= ATES.cizgi || ates.sarj + 1 >= atesEsik());
   const atesAktif = () => ates.kalan > 0 && kip === 'klasik' && !duel;
   function yeniOyunKimlik() { return 'k' + (Date.now() % 1e10).toString(36) + Math.floor(Math.random() * 1e8).toString(36); }
   let atesKey = '', atesSonKalan = 0, atesKivilcimBoy = 0;
@@ -7068,6 +7569,7 @@ document.documentElement.classList.add('arena');
     } else atesSayac.classList.remove('vurus');
     atesSonKalan = on ? ates.kalan : 0;
     atesLevhaGuncelle();
+    iosCubukCiz();
   }
   // Enerji çerçevesi görünürken (ateş açık, pencere yok) arena levhası çizilmez; durum değişince zemin bir kez yeniden çizilir.
   // (setModal bu modülden önce de çağrılabilir: var ve işlev bildirimi yukarı taşınır, TDZ'ye düşmez)
@@ -7165,7 +7667,7 @@ document.documentElement.classList.add('arena');
   function atesFlas() {
     const f = $('atesFlas');
     if (!f || REDUCED || typeof f.animate !== 'function') return;
-    try { f.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' }); } catch (e) { /* desteklenmiyor */ }
+    try { f.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.16 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }); } catch (e) { /* desteklenmiyor */ }   // v1.5: 1 → 0,5 opaklık
   }
   function atesSok() {
     const sure = 1700;
@@ -7212,13 +7714,20 @@ document.documentElement.classList.add('arena');
     atesCiz();
     if (!sessiz) announce(yaz('atesBittiDuyuru'));
   }
-  // Hamleden sonra (klasik): ateşteki hamlenin ödülü ve sayacı, sonra yeni tetikleme (3+ çizgi ya da kombo ×4, ×8 ...)
+  // Hamleden sonra (klasik): ateşteki hamlenin ödülü ve sayacı; ateş kapalıysa soğuma ya da şarj ve tetikleme (v1.5)
   function atesHamle(atesli, cizgi, gec) {
     if (atesli && cizgi) atesOdul(cizgi, gec);
-    if (atesli) ates.kalan = Math.max(0, ates.kalan - 1);
-    const tetik = cizgi >= ATES.cizgi || (cizgi > 0 && combo >= ATES.kombo && combo % ATES.kombo === 0);
-    if (tetik) atesBasla(gec);
-    else if (atesli && ates.kalan === 0) atesBitir(false);
+    if (atesli) {
+      ates.kalan = Math.max(0, ates.kalan - 1);     // ateşteyken yeniden tetiklenmez, süre uzamaz
+      if (ates.kalan === 0) { ates.soguma = ATES.soguma; ates.sarj = 0; atesBitir(false); }
+      else atesCiz();
+      return;
+    }
+    if (ates.soguma > 0) { ates.soguma--; ates.sarj = 0; atesCiz(); return; }
+    const tetik = atesTetiklenir(cizgi);
+    if (cizgi > 0) ates.sarj++;
+    else if (combo === 0) ates.sarj = 0;            // kombo bozuldu: şarj baştan
+    if (tetik) { ates.sayi++; ates.sarj = 0; atesBasla(gec); }
     else atesCiz();
   }
   // Bugün (Türkiye saatiyle, sunucunun günüyle aynı) Ateşli Seri'den kazanılan coin: sunucunun günlük sınırını oyun da uygular
@@ -7646,6 +8155,7 @@ document.documentElement.classList.add('arena');
     jokerHarca('sil');
     ghosts.push({ r, c, color: v, t0: performance.now(), dur: 380, burst: false, s: 1, a: 1, fl: 0, n: 10 });
     board[i] = -1;
+    if (yildizli) yildizli.delete(i);
     if (pops.length) pops = pops.filter(q => q.i !== i);
     cellsDirty = true;
     fxDirty = true;
@@ -8253,6 +8763,29 @@ document.documentElement.classList.add('arena');
     for (const [r, c] of p.cells) drawCell(g, spr, x0 + c * size, y0 + r * size, size, a, 1);
   }
 
+  // v1.5 temizle: yıldızlı (başlangıç) blokların üstündeki beyaz yıldız; kare boyuna göre bir kez çizilir
+  const yildizYolu = (g, m, n, R) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; g.lineTo(m + rr * Math.cos(a), n + rr * Math.sin(a)); } g.closePath(); };
+  let yildizOnb = null;
+  function yildizIsaret(cs) {
+    const k = Math.max(8, Math.round(cs * L.dpr));
+    if (yildizOnb && yildizOnb.k === k) return yildizOnb.cv;
+    if (yildizOnb) freeCanvas(yildizOnb.cv);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = k;
+    const g = cv.getContext('2d');
+    yildizYolu(g, k / 2, k / 2, k * 0.21);
+    g.lineJoin = 'round';
+    g.lineWidth = Math.max(1, k * 0.04);
+    g.strokeStyle = 'rgba(30, 16, 60, 0.55)';
+    g.shadowColor = 'rgba(255, 236, 160, 0.85)';
+    g.shadowBlur = k * 0.08;
+    g.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    g.stroke();
+    g.fill();
+    yildizOnb = { k, cv };
+    return cv;
+  }
+
   // Yerleşmiş bloklar katmanı: yalnızca tahta değiştiğinde yeniden çizilir
   function renderCells() {
     CIZIM.hucre++;
@@ -8265,6 +8798,7 @@ document.documentElement.classList.add('arena');
         const v = board[r * N + c];
         if (v < 0 || (gizle && gizle.has(r * N + c))) continue;
         drawCell(cctx, r < gr ? greySprite : sprites[v], bx + c * cs, by + r * cs, cs, 1, 1);
+        if (yildizli && r >= gr && yildizli.has(r * N + c)) cctx.drawImage(yildizIsaret(cs), bx + c * cs, by + r * cs, cs, cs);
       }
     }
   }
@@ -8531,11 +9065,11 @@ document.documentElement.classList.add('arena');
     }
   }
 
-  // Dokunma anı (touch lift): raftaki parçaya dokununca parça KALKIS_MS (80 ms) içinde tahta boyuna (1,0) büyür ve parmağın
+  // Dokunma anı (touch lift): raftaki parçaya dokununca parça KALKIS_MS (v1.5: 50 ms) içinde tahta boyuna (1,0) büyür ve parmağın
   // üstüne çıkar ki parmak kapatmasın: merkezi parmağın KALKIS_UST (1,9) kare yukarısında. Uzun parçalarda (4-5 kare boy) alt
   // kenar parmağın en az KALKIS_PAY (0,5) kare üstünde kalsın diye merkez biraz daha yukarıda. Yatayda raftaki parçanın neresine
   // dokunulduysa tahta boyunda da orantılı olarak orası parmağın hizasında. Farede kaldırma yok: tutulan nokta imlecin altında.
-  const KALKIS_MS = 80, KALKIS_UST = 1.9, KALKIS_PAY = 0.5;
+  const KALKIS_MS = 50, KALKIS_UST = 1.9, KALKIS_PAY = 0.5;   // v1.5: 80 → 50 ms
   function kalkisUst(p) { return Math.max(KALKIS_UST, p.h / 2 + KALKIS_PAY); }
   function liftCells(d, now) { // parça merkezinin parmağın ne kadar üstünde olduğu (kare biriminde)
     if (d.type === 'mouse') return d.gv;
@@ -8548,10 +9082,10 @@ document.documentElement.classList.add('arena');
     return { x: d.px - d.gu * cs, y: d.py - liftCells(d, now) * cs, cs };
   }
 
-  // Bırakınca oturma (INIS_MS, 60 ms): oyun hemen işlenir (tahta, puan, patlama, yeni üçlü); parça bıraktığı yerden gölge
+  // Bırakınca oturma (INIS_MS, v1.5: 30 ms): oyun hemen işlenir (tahta, puan, patlama, yeni üçlü); parça bıraktığı yerden gölge
   // hücrelere yumuşak ve hızlı kayar (yavaşlayarak). Bu sürede o hücreler tahtada çizilmez; yerleşme parıltısı, sesler, patlama ve
   // yeni üçlünün girişi parça oturunca başlar. Bir şey araya girerse (yeni dokunuş, pencere, menü) oturma hemen biter.
-  const INIS_MS = 60;
+  const INIS_MS = 30;   // v1.5: 60 → 30 ms
   function inisGizli() { return drag && drag.inis ? drag.inis.idx : null; }
   function inisBasla(d, now) {
     const { r, c } = d.preview, p = d.piece, { bx, by, cs } = L, h = dragSize / 2, k = L.dpr;
@@ -8606,7 +9140,7 @@ document.documentElement.classList.add('arena');
       setScoreText(displayScore);
     }
     if (gameState !== 'play') { // oyun sonu: satırlar sırayla griye döner
-      const g = clamp(Math.floor((now - overT0) / 75), -1, N);
+      const g = clamp(Math.floor((now - overT0) / BITIS.satir), -1, N);
       if (g !== greyRows) { greyRows = g; cellsDirty = true; }
     }
     // Sürükleme: bu karede gelen en son parmak konumu bir kez işlenir (hedef kare, önizleme), sonra parçanın katmanı yer
@@ -8653,7 +9187,7 @@ document.documentElement.classList.add('arena');
   // arasında gidip gelmez; değişmesi için parmağın ortayı ~0,1 kare geçmesi gerekir.
   // Parça yeni bir karenin bölgesine geçince (taban kare değişince) dört karede sığma denetlenir; patlayacak çizgiler yalnızca
   // hedef kare değişince hesaplanır. Aradaki her piksel harekette yalnızca dört uzaklık karşılaştırılır.
-  const SNAP_GIR = 0.8, SNAP_CIK = 0.9, SNAP_HIST = 0.2;
+  const SNAP_GIR = 0.9, SNAP_CIK = 1.0, SNAP_HIST = 0.2;   // v1.5: 0,8 / 0,9 → 0,9 / 1,0 kare
   function findSnap(p, cx, cy, d) {
     const { bx, by, cs } = L;
     const fc = (cx - (p.w * cs) / 2 - bx) / cs, fr = (cy - (p.h * cs) / 2 - by) / cs;
@@ -9054,6 +9588,18 @@ document.documentElement.classList.add('arena');
       newGame();
     });
   });
+  // v1.5: Oyun bitti ekranından ANA MENÜ. Geçiş reklamı kuralı TEKRAR OYNA ile aynı (sırası geldiyse önce reklam; ana menü
+  // üzerinden reklam atlanamaz), sonra ana menü: biten oyunun yerine yeni oyun hazırlanır (ana menüde OYNA)
+  $('goMenu').addEventListener('click', () => {
+    const b = $('goMenu');
+    if (b.dataset.bekle) return;
+    b.dataset.bekle = '1';
+    AdManager.showInterstitialAd(() => {
+      delete b.dataset.bekle;
+      if (updateReady && kip === 'klasik') { applyUpdate(); return; }
+      oyunSonuMenuye();
+    });
+  });
   ovConfirm.addEventListener('pointerdown', e => { if (e.target === ovConfirm) closeConfirm(); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -9382,7 +9928,11 @@ document.documentElement.classList.add('arena');
   const EKONOMI = { market: { sil: 30, yenile: 20, dondur: 25, paket: 60 }, isim: 50, reklamCoin: 10, reklamGun: 2, gorev: 5, mac: 5, katla: 5,
     duelloJoker: 2, paketler: { hero_coin_100: 100, hero_coin_300: 300, hero_coin_750: 750, hero_coin_2000: 2000 }, iap: false, acik: true,
     // v1.4 (sunucu sürüm 9): macera bölüm ödülü, Ateşli Seri sınırları, tema fiyatları, sandık ödülleri. v9: sunucu yeni işlemleri biliyor
-    macera: 10, ates: { oyun: 10, gun: 50 }, tema: [0].concat(Array.from({ length: 16 }, (_, i) => 150 + 10 * i)), sandik: { lig: [20, 35, 50, 75, 100], ust3: 50, mac: 3 }, v9: false };
+    macera: 10, ates: { oyun: 10, gun: 50 }, tema: [0].concat(Array.from({ length: 16 }, (_, i) => 150 + 10 * i)), sandik: { lig: [20, 35, 50, 75, 100], ust3: 50, mac: 3 }, v9: false,
+    // v1.5: sunucunun ödülünü kabul ettiği en yüksek macera bölümü (sunucu 9.1: 50; 9.2'den beri yönetim panelinden). Bunu aşan bölüm
+    // ödülleri sunucu güncellenene kadar cüzdan sırasında bekler (eski sunucu geçersiz bölümde bütün toplu isteği reddeder)
+    maceraBolum: 50 };
+  const MACERA_UST = 1000;   // cihazda saklanan bölüm numaralarının üst sınırı (bölüm sayısından bağımsız; ileride eklenecek bölümler için)
   // Uzaktan ayar: sunucunun fiyatları ve ödülleri (biçime uymayan değer varsayılanda kalır)
   function ekonomiAyarla(e) {
     if (!e || typeof e !== 'object') return;
@@ -9399,6 +9949,8 @@ document.documentElement.classList.add('arena');
     // v1.4: sunucu sürüm 9'un ekonomisi (yoksa sunucu henüz eski: macera ve ateş ödülleri sırada bekler)
     const v9 = Number.isInteger(e.macera) && e.macera >= 0 && e.macera <= 1000, v9once = EKONOMI.v9;
     if (v9) EKONOMI.macera = e.macera;
+    const mbOnce = EKONOMI.maceraBolum;
+    { const mb = n(e.macera_bolum, 1, MACERA_UST); if (mb !== null) EKONOMI.maceraBolum = mb; }
     if (e.ates && typeof e.ates === 'object') { const o = n(e.ates.oyun, 0, 1000), g = n(e.ates.gun, 0, 10000); if (o !== null) EKONOMI.ates.oyun = o; if (g !== null) EKONOMI.ates.gun = g; }
     if (Array.isArray(e.tema) && e.tema.length === 17 && e.tema.every((v, i) => n(v, 0, 1000000) !== null && (i === 0 || v > 0))) EKONOMI.tema = e.tema.slice();
     if (e.sandik && typeof e.sandik === 'object' && Array.isArray(e.sandik.lig) && e.sandik.lig.length === 5 && e.sandik.lig.every(v => n(v, 0, 100000) !== null)) {
@@ -9406,6 +9958,7 @@ document.documentElement.classList.add('arena');
     }
     EKONOMI.v9 = v9;
     if (v9 && !v9once && Cuzdan) Cuzdan.gonder();
+    else if (v9 && EKONOMI.maceraBolum > mbOnce && Cuzdan) Cuzdan.gonder();   // v1.5: sunucu yeni bölümleri kabul etmeye başladı
     const iapOnce = EKONOMI.iap;
     EKONOMI.iap = e.iap === true;
     EKONOMI.acik = e.acik !== false;
@@ -9421,15 +9974,15 @@ document.documentElement.classList.add('arena');
       ad_left: sayiAl(w.ad_left), day: typeof w.day === 'string' ? w.day.slice(0, 10) : '',
       tasks: Array.isArray(w.tasks) ? w.tasks.filter(x => typeof x === 'string' && x.length < 20).slice(0, 30) : [], transferred: w.transferred === true,
       themes: Array.isArray(w.themes) ? w.themes.filter(k => Number.isInteger(k) && k > 0 && k < 17) : [],
-      adventure: Array.isArray(w.adventure) ? w.adventure.filter(k => Number.isInteger(k) && k >= 1 && k <= 50) : [] };
+      adventure: Array.isArray(w.adventure) ? w.adventure.filter(k => Number.isInteger(k) && k >= 1 && k <= MACERA_UST) : [] };
   }
   var Cuzdan = (() => {
     const gecerli = x => !!x && typeof x === 'object' && typeof x.istek === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(x.istek)
       && (x.tur === 'reklam' || (x.tur === 'joker' && JOKER_ADLAR.indexOf(x.ad) >= 0) || (x.tur === 'gorev' && typeof x.gun === 'string' && x.sira >= 0 && x.sira <= 2)
-        || (x.tur === 'macera' && Number.isInteger(x.bolum) && x.bolum >= 1 && x.bolum <= 50)
+        || (x.tur === 'macera' && Number.isInteger(x.bolum) && x.bolum >= 1 && x.bolum <= MACERA_UST)
         || (x.tur === 'ates' && typeof x.oyun === 'string' && /^[A-Za-z0-9_-]{6,24}$/.test(x.oyun) && Number.isInteger(x.n) && x.n >= 1 && x.n <= 50));
     // v1.4: macera ve ateş ödülleri yalnızca sürüm 9 sunucusuna gider (eski sunucu bilmediği işlem türünde bütün toplu isteği reddeder)
-    const gidebilir = x => EKONOMI.v9 || (x.tur !== 'macera' && x.tur !== 'ates');
+    const gidebilir = x => (EKONOMI.v9 || (x.tur !== 'macera' && x.tur !== 'ates')) && (x.tur !== 'macera' || x.bolum <= EKONOMI.maceraBolum);
     const k0 = store.get(K_CUZDAN, null) || {}, s0 = store.get(K_CUZDAN_SIRA, null), r0 = store.get(K_GOREV_RED, null);
     const D = {
       tag: typeof k0.tag === 'string' ? k0.tag : '',
@@ -9650,6 +10203,7 @@ document.documentElement.classList.add('arena');
     $('prLig').textContent = ligAdi(l.no);
     $('prCubuk').style.width = (l.oran * 100).toFixed(1) + '%';
     b.setAttribute('aria-label', yaz('profilAria', ad, fmt(l.kupa), ligAdi(l.no)));
+    iosProfilCiz(l, ad);
     duelloDugmeCiz();
     arkRozetCiz();
   }
@@ -11729,6 +12283,7 @@ document.documentElement.classList.add('arena');
       const b = $('ustCoin');
       if (b) b.setAttribute('aria-label', yaz('ustCoinAria', metin));
     }
+    iosCoinCiz(metin);
     const ar = $('anaReklamCoin');
     if (ar) {
       const var_ = AdManager.odulluVar() && !!Cuzdan && Hesap.acik();
@@ -11745,6 +12300,7 @@ document.documentElement.classList.add('arena');
     if (!ovNick.hidden) adUcretCiz();
     if (typeof temaPencereCiz === 'function' && !$('ovTema').hidden) temaPencereCiz();
   }
+  v12Dinle('dil', () => { iosProfilKey = ''; iosCubukKey = ''; hesapCiz(); iosCubukCiz(); });   // iOS üst paneli
   v12Dinle('dil', () => cuzdanCiz());   // coin düğmelerinin erişilebilir adları ve sayı biçimi seçilen dilde
   function marketCiz() {
     const c = Cuzdan ? Cuzdan.coin() : null;
@@ -12027,6 +12583,7 @@ document.documentElement.classList.add('arena');
       if (UYGULAMA && (typeof CAP.isPluginAvailable !== 'function' || CAP.isPluginAvailable('NativePurchases'))) NP = eklenti('NativePurchases');
       ios = !!NP && typeof CAP.getPlatform === 'function' && CAP.getPlatform() === 'ios';
     } catch (e) { NP = null; }
+    const IOS_REKLAMSIZ = 'reklamsiz.heropuzzle';   // iOS: App Store Connect'teki ürün kimliği (panelin ürün alanı Android içindir)
     const k0 = store.get(K_REKLAMSIZ, null);
     const D = {
       ayar: satisAyari(null),
@@ -12041,12 +12598,12 @@ document.documentElement.classList.add('arena');
 
     // Sunucunun satış ayarı; biçime uymayan alan varsayılanda kalır (boş başlık / açıklama: oyunun kendi yazısı)
     function satisAyari(s) {
-      const a = { acik: true, pencere: true, urun: 'reklamsiz', ad: { tr: '', en: '' }, aciklama: { tr: '', en: '' } };
+      const a = { acik: true, pencere: true, urun: ios ? IOS_REKLAMSIZ : 'reklamsiz', ad: { tr: '', en: '' }, aciklama: { tr: '', en: '' } };
       if (!s || typeof s !== 'object') return a;
       const evet = v => (v === true || v === 1 ? true : v === false || v === 0 ? false : null);
       if (evet(s.acik) !== null) a.acik = evet(s.acik);
       if (evet(s.pencere) !== null) a.pencere = evet(s.pencere);
-      if (typeof s.urun === 'string' && /^reklamsiz[a-z0-9._]{0,30}$/.test(s.urun)) a.urun = s.urun;
+      if (!ios && typeof s.urun === 'string' && /^reklamsiz[a-z0-9._]{0,30}$/.test(s.urun)) a.urun = s.urun;
       const metin = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/ {2,}/g, ' ').trim().slice(0, n) : '');
       for (const d of ['tr', 'en']) {
         a.ad[d] = metin(s.ad && s.ad[d], 40);
@@ -13068,13 +13625,13 @@ document.documentElement.classList.add('arena');
     // Tahta tamamen boşaldıysa kutlama TAM TEMİZLİK yazısıyla olur; hedef puana ulaşınca BAŞARDIN!
     clearTimeout(overSoundTimer);
     overSoundTimer = setTimeout(() => {
-      if (!temiz) buyukYazi(yaz('basardinFloat'), yaz('hedefeUlastin', fmt(gunluk.hedef)), 'basari', 1900);
+      if (!temiz) buyukYazi(yaz('basardinFloat'), yaz('hedefeUlastin', fmt(gunluk.hedef)), 'basari', 1100);
       konfetiPatlat(L.bx + L.bs / 2, L.by + L.bs / 2, temiz ? 70 : 110, 1.1);
       Sound.play('clear5');
       buzz([24, 50, 24, 50, 34]);
-    }, temiz ? 900 : 250);
+    }, temiz ? 600 : 150);
     clearTimeout(overTimer);
-    overTimer = setTimeout(() => gunlukPencere('basari'), temiz ? 2300 : 1750);
+    overTimer = setTimeout(() => gunlukPencere('basari'), temiz ? 1450 : 1100);   // v1.5: kısaldı
     announce(yaz('gunlukTamamDuyuru', gunlukSeri()));
   }
   // Yer kalmadı (bloklar griye döndükten sonra): aynı bulmacayı yeniden deneme penceresi
@@ -13199,19 +13756,26 @@ document.documentElement.classList.add('arena');
     return { puan: d.puan, hamle: d.hamle, temizHamle: d.temiz, hedefHamle, hedef: b.hedef, sikisti: false };
   }
 
-  /* ================= v1.4: Macera modu (50 bölüm, harita) =================
-     Ana menüdeki MACERA düğmesi bölüm haritasını açar (alttan yukarı, beş bölge). Bölümler herkese aynı: bölüm numarası tohum olur;
-     başlangıç tahtası, engeller ve parça dizisi bundan üretilir (günlük bulmacanın altyapısı). Üç tür hedef sırayla gelir:
-       PUAN    (1, 4, 7 ... 49) : hedef puana ulaş (3.000'den 25.000'e)
-       TEMİZLE (2, 5, 8 ... 50) : başlangıçtaki blokların hepsini patlat (tahta tamamen boşalınca)
-       ENGEL   (3, 6, 9 ... 48) : buz (iki patlatmada kırılır) ve çelik (aynı hamlede 2+ çizgide kırılır) engellerini hamle sınırında kır
-     Dizi adil olsun diye her üçlü, örnek bir oyuncunun (açgözlü: çizgileri, boş tahtayı ve engelleri kollar) tahtasına sığacak
-     biçimde seçilir; örnek oyuncu hedefe ulaşamazsa bölüm başka bir tohum çeşitlemesiyle üretilir. Engel bölümünün hamle sınırı örnek
-     oyuncunun hamlesinin yaklaşık 1,5 katı. Joker kullanılabilir; ikinci şans ve merhamet yok; rekoru ve skor tablosunu etkilemez.
-     Bölüm ilk kez tamamlanınca +10 Hero Coin (bölüm başına bir kez; cüzdan sırası, internetsiz de). Tamamlanan bölümler cihazda ve
-     hesapta (cüzdan: adventure) tutulur. Klasik oyun macera boyunca kayıtlı bekler. Geçiş reklamı kuralları klasik oyunla aynı
-     (bölüm sonu bir oyun sayılır; TEKRAR / SONRAKİ BÖLÜM'de en az 2 oyun ve 90 sn). */
-  const MACERA = { sayi: 50, uclu: 50, satir: 88, ust: 110, alt: 64, kapi: 58 };
+  /* ================= Macera modu (v1.5: 100 bölüm, 10 bölge, harita) =================
+     Ana menüdeki MACERA düğmesi bölüm haritasını açar (alttan yukarı, her 10 bölüm bir bölge). Bölümler herkese aynı: bölüm numarası
+     tohum olur; başlangıç tahtası, engeller ve parça dizisi bundan üretilir (günlük bulmacanın altyapısı). Üç tür hedef:
+       PUAN    : hedef puana ulaş
+       TEMİZLE : başlangıçtaki yıldızlı blokların hepsini patlat (v1.5; v1.4'te tahtanın tamamen boşalması gerekiyordu, oyuncuların
+                 çoğu 2. bölümü geçemedi). Oyuncunun koyduğu bloklar kalabilir. İlk parçalar doğru yere konunca yıldızlılar birden patlar
+       ENGEL   : buz (iki patlatmada kırılır) ve çelik (aynı hamlede 2+ çizgide kırılır) engellerini hamle sınırında kır
+     Zorluk eğrisi (v1.5): 1-15 elle ayarlı alıştırma (MACERA_GIRIS: düşük puan hedefleri, tek çizgilik bulmacalar, bol hamleli buz);
+     16'dan sonra her onlu P T E P T E P T E ve bölge sonu (taçlı, engel). x zorluğu 16. bölümde 0'dan sona doğru 1'e çıkar (bölge
+     başı biraz kolay, bölge sonu biraz zor). İleride bölüm eklemek için MACERA.sayi büyütülür (yeni bölge adı ve rengi eklenir);
+     x eğrisi MACERA.egri bölümünde 1'e ulaşır, sonrası en zor ayarda sürer.
+     Dizi adil olsun diye her üçlü, örnek bir oyuncunun (açgözlü: çizgileri, boş tahtayı, engelleri ve yıldızlıları kollar) tahtasına
+     sığacak biçimde seçilir; örnek oyuncu hedefe ulaşamazsa bölüm başka bir tohum çeşitlemesiyle üretilir. Hamle sınırı örnek oyuncunun
+     hamlesine göre (bölümün çarpanı ve ek hamlesiyle; alıştırmada bol). Joker kullanılabilir; ikinci şans ve merhamet yok; rekoru ve
+     skor tablosunu etkilemez. Bölüm ilk kez tamamlanınca +10 Hero Coin (bölüm başına bir kez; cüzdan sırası, internetsiz de; sunucunun
+     kabul ettiği bölüm sınırını aşan ödül sunucu güncellenene kadar sırada bekler). Tamamlanan bölümler cihazda ve hesapta (cüzdan:
+     adventure) tutulur. Klasik oyun macera boyunca kayıtlı bekler. Geçiş reklamı kuralları klasik oyunla aynı (bölüm sonu bir oyun
+     sayılır; TEKRAR / SONRAKİ BÖLÜM / ANA MENÜ'de en az 2 oyun ve 90 sn). */
+  const MACERA = { sayi: 100, bolge: 10, egri: 100, uclu: 50, satir: 88, ust: 110, alt: 64, kapi: 58 };
+  const MACERA_BOLGE = () => Math.ceil(MACERA.sayi / MACERA.bolge);
   const K_MACERA = 'blokKahramani.macera';   // { tamam: [bölüm...] }
   const maceraTamam = new Set(((store.get(K_MACERA, null) || {}).tamam || []).filter(n => Number.isInteger(n) && n >= 1 && n <= MACERA.sayi));
   const maceraOnbellek = {};
@@ -13229,12 +13793,39 @@ document.documentElement.classList.add('arena');
   }
   const maceraSiradaki = () => { for (let n = 1; n <= MACERA.sayi; n++) if (!maceraTamam.has(n)) return n; return 0; };
   const maceraAcik = n => n >= 1 && n <= MACERA.sayi && (n === 1 || maceraTamam.has(n) || maceraTamam.has(n - 1));
-  // Bölümün türü ve zorluğu (k: türünün kaçıncı bölümü, 0-16)
+  // 1-15: alıştırma bölümleri (elle ayarlı). puan: hedef ve dolgu; temiz: bulmacanın satır/sütun sayısı ve kullandığı parça sayısı;
+  // engel: buz, çelik, dolgu, hamle sınırının çarpanı ve ek hamlesi (sınır = örnek oyuncunun hamlesi × çarpan + ek). enCok: örnek
+  // oyuncunun hedefe en geç kaçıncı hamlede ulaşması gerektiği (kolay bölümlerin gerçekten kolay olduğunu doğrular)
+  const MACERA_GIRIS = [
+    { tur: 'puan', hedef: 500, dolu: 4, enCok: 9 },
+    { tur: 'puan', hedef: 900, dolu: 5, enCok: 14 },
+    { tur: 'temiz', satir: 1, sutun: 0, parca: 1 },
+    { tur: 'puan', hedef: 1400, dolu: 6, enCok: 20 },
+    { tur: 'engel', buz: 2, celik: 0, dolu: 3, carpan: 2.6, ek: 10, enCok: 12 },
+    { tur: 'temiz', satir: 1, sutun: 0, parca: 2 },
+    { tur: 'puan', hedef: 2000, dolu: 6, enCok: 26 },
+    { tur: 'engel', buz: 3, celik: 0, dolu: 4, carpan: 2.4, ek: 10, enCok: 16 },
+    { tur: 'temiz', satir: 1, sutun: 1, parca: 2 },
+    { tur: 'engel', buz: 4, celik: 0, dolu: 5, carpan: 2.3, ek: 9, enCok: 20 },
+    { tur: 'puan', hedef: 2500, dolu: 7, enCok: 30 },
+    { tur: 'temiz', satir: 1, sutun: 1, parca: 3 },
+    { tur: 'engel', buz: 4, celik: 1, dolu: 5, carpan: 2.2, ek: 9, enCok: 24 },
+    { tur: 'puan', hedef: 3000, dolu: 8, enCok: 34 },
+    { tur: 'temiz', satir: 2, sutun: 1, parca: 3 }
+  ];
+  // Bölümün türü ve zorluğu. 16'dan sonra x (0-1) ile: puan hedefi 3.500 → 45.000; temizle 2+1 → 2+2 çizgi, x ≥ 0,45'te hamle sınırı;
+  // engel buz 3 → 11, çelik 1 → 3 (bölge sonunda 4), hamle çarpanı 2,0 → 1,3, ek hamle 8 → 4. Bölge sonu (n % 10 === 0) taçlı engel bölümü
   function maceraTanim(n) {
-    const tur = n % 3 === 1 ? 'puan' : n % 3 === 2 ? 'temiz' : 'engel', k = Math.floor((n - 1) / 3);
-    if (tur === 'puan') return { n, tur, k, hedef: Math.round((3000 + 22000 * Math.pow(k / 16, 1.25)) / 500) * 500, dolu: 6 + Math.floor(k * 0.5), buz: 0, celik: 0 };
-    if (tur === 'temiz') return { n, tur, k, satir: k <= 3 ? 1 : 2, sutun: k <= 9 ? 1 : 2, buz: 0, celik: 0 };
-    return { n, tur, k, dolu: 4 + Math.floor(k * 0.4), buz: 2 + Math.round(k * 0.4), celik: k >= 2 ? Math.min(3, 1 + Math.floor((k - 2) / 5)) : 0 };
+    const g = MACERA_GIRIS[n - 1];
+    if (g) return Object.assign({ n, x: 0, buz: 0, celik: 0, dolu: 0, boss: n % 10 === 0 }, g);
+    const m = n % 10, boss = m === 0;
+    const x = clamp((n - 16) / Math.max(1, MACERA.egri - 16) + (boss ? 0.08 : m === 1 ? -0.06 : 0), 0, 1);
+    const tur = boss ? 'engel' : ['puan', 'temiz', 'engel'][(m - 1) % 3];
+    if (tur === 'puan') return { n, tur, x, boss, hedef: Math.round((3500 + 41500 * Math.pow(x, 1.3)) / 500) * 500, dolu: 8 + Math.floor(x * 10), buz: 0, celik: 0 };
+    if (tur === 'temiz') return { n, tur, x, boss, satir: 2, sutun: x < 0.3 ? 1 : 2, parca: 3, buz: 0, celik: 0, dolu: 0,
+      carpan: x >= 0.45 ? 2.2 - 0.8 * x : 0, ek: x >= 0.45 ? Math.round(10 - 5 * x) : 0 };
+    return { n, tur, x, boss, dolu: 5 + Math.floor(x * 6), buz: 3 + Math.round(x * 8), celik: x < 0.12 ? 1 : Math.min(boss ? 4 : 3, 1 + Math.floor(x * 3)),
+      carpan: 2.0 - 0.7 * x, ek: Math.round(8 - 4 * x) };
   }
   // Başlangıç tahtası: engeller (tek kare), sonra küçük şekillerden dolgu; dolu satır ya da sütun yok
   function maceraTahta(t, r) {
@@ -13258,12 +13849,16 @@ document.documentElement.classList.add('arena');
     }
     return null;
   }
-  /* Temizleme bölümünün tahtası (bulmaca): bölümün ilk üçlüsü seçilen satır ve sütunların içine, birbirine değmeden yerleştirilir;
-     o çizgilerin kalan kareleri başlangıç blokları olur. Üç parça doğru yer ve sırayla konunca bütün çizgiler dolar ve tahta tamamen
-     boşalır (oyunun kurallarıyla altı sıranın hepsi denenip doğrulanır). Zorluk: 1 satır + 1 sütun, sonra 2 + 1, en son 2 + 2 çizgi */
+  /* Temizleme bölümünün tahtası (bulmaca): bölümün ilk üçlüsünden t.parca kadar parça (1-3) seçilen satır ve sütunların içine,
+     birbirine değmeden yerleştirilir; o çizgilerin kalan kareleri başlangıç (yıldızlı) blokları olur. Seçilen parçalar doğru yer ve
+     sırayla konunca bütün çizgiler dolar ve yıldızlı bloklar birden patlar (bütün sıralar denenip doğrulanır). Zorluk: tek satır ve
+     tek parça, sonra iki parça, 1 satır + 1 sütun, en son 2 + 2 çizgi ve üç parça */
   function maceraTemizKur(t, r, dizi) {
-    const SIRA = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
-    for (let a = 0; a < 40; a++) {
+    const P = clamp(t.parca || 3, 1, 3);
+    const ALT = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]].filter(x => x.length === P);
+    const siralar = l => (l.length === 1 ? [l] : l.length === 2 ? [l, [l[1], l[0]]]
+      : [[l[0], l[1], l[2]], [l[0], l[2], l[1]], [l[1], l[0], l[2]], [l[1], l[2], l[0]], [l[2], l[0], l[1]], [l[2], l[1], l[0]]]);
+    for (let a = 0; a < 60; a++) {
       const uclu = gunlukUcluAday(dizi, 0, a, false), sek = uclu.map(x => x[0]);
       for (let d = 0; d < 50; d++) {
         let ns = t.satir, nc = t.sutun;
@@ -13271,22 +13866,23 @@ document.documentElement.classList.add('arena');
         const U = new Uint8Array(N * N), kul = new Uint8Array(N * N), sec = (n, l) => { while (l.length < n) { const x = Math.floor(r() * N); if (l.indexOf(x) < 0) l.push(x); } return l; };
         for (const rr0 of sec(ns, [])) for (let c = 0; c < N; c++) U[rr0 * N + c] = 1;
         for (const cc0 of sec(nc, [])) for (let rr1 = 0; rr1 < N; rr1++) U[rr1 * N + cc0] = 1;
-        const yer = [];
-        for (const q of sek) {
-          const aday = [];
+        const secilen = ALT[Math.floor(r() * ALT.length)], yer = {};
+        let tamam = true;
+        for (const j of secilen) {
+          const q = sek[j], aday = [];
           for (let r0 = 0; r0 <= N - q.h; r0++) for (let c0 = 0; c0 <= N - q.w; c0++) {
             if (q.cells.every(([x, y]) => { const i = (r0 + x) * N + c0 + y; return U[i] && !kul[i]; })) aday.push([r0, c0]);
           }
-          if (!aday.length) break;
+          if (!aday.length) { tamam = false; break; }
           const [r0, c0] = aday[Math.floor(r() * aday.length)];
           for (const [x, y] of q.cells) kul[(r0 + x) * N + c0 + y] = 1;
-          yer.push([r0, c0]);
+          yer[j] = [r0, c0];
         }
-        if (yer.length < 3) continue;
+        if (!tamam) continue;
         const bd = new Int8Array(N * N).fill(-1);
         for (let i = 0; i < N * N; i++) if (U[i] && !kul[i]) bd[i] = Math.floor(r() * 5);
-        if (doluSay(bd) < 4 || tamCizgi(bd)) continue;
-        for (const sira of SIRA) {
+        if (doluSay(bd) < (P === 1 ? 3 : 4) || tamCizgi(bd)) continue;
+        for (const sira of siralar(secilen)) {
           let b2 = bd;
           for (const j of sira) b2 = maceraYerlestir(b2, sek[j], yer[j][0], yer[j][1]).nb;
           if (doluSay(b2) === 0) return { tahta: bd, uclu, cozum: sira.map(j => [j, yer[j][0], yer[j][1]]) };
@@ -13301,6 +13897,7 @@ document.documentElement.classList.add('arena');
     for (const [r, c] of s.cells) nb[(r0 + r) * N + c0 + c] = 0;
     const { rows, cols } = tamCizgiler(nb), cizgi = rows.length + cols.length;
     let patlayan = 0, kirilan = 0, catlayan = 0;
+    const silinen = [];
     if (cizgi) {
       const set = new Set();
       for (const r of rows) for (let c = 0; c < N; c++) set.add(r * N + c);
@@ -13311,16 +13908,17 @@ document.documentElement.classList.add('arena');
         if (v === BUZ) { nb[i] = BUZ_CATLAK; catlayan++; continue; }
         if (v === BUZ_CATLAK || v === CELIK) kirilan++;
         nb[i] = -1;
+        silinen.push(i);
         patlayan++;
       }
     }
     let bos = 0, engel = 0;
     for (let i = 0; i < N * N; i++) { if (nb[i] < 0) bos++; else if (engelMi(nb[i])) engel++; }
-    return { nb, cizgi, patlayan, kirilan, catlayan, bos, engel };
+    return { nb, cizgi, patlayan, kirilan, catlayan, bos, engel, silinen };
   }
   // Örnek oyuncu: kalan şekillerden en iyi yerleştirme (çizgi, boş tahta, az delik; engel bölümünde kırılan ve çatlayan engel,
   // engelli çizgilerin doluluğu; temizleme bölümünde boş kare)
-  function maceraEnIyi(bd, sekiller, tur) {
+  function maceraEnIyi(bd, sekiller, tur, hedef) {
     let sec = null;
     for (let i = 0; i < sekiller.length; i++) {
       const s = sekiller[i];
@@ -13341,31 +13939,35 @@ document.documentElement.classList.add('arena');
               if (er) yakin += dr * dr; if (ec) yakin += dc * dc;
             }
           }
+          let yildiz = 0;   // temizle: patlayan yıldızlı blok (v1.5)
+          if (hedef && y.silinen.length) for (const i of y.silinen) if (hedef.has(i)) yildiz++;
           const deger = y.cizgi * 100 + (y.bos === N * N ? 1000 : 0) - delik * 6 + y.bos * (tur === 'temiz' ? 1.5 : 0.5)
-            + (tur === 'engel' ? y.kirilan * 180 + y.catlayan * 80 + yakin * 0.35 : 0);
+            + (tur === 'engel' ? y.kirilan * 180 + y.catlayan * 80 + yakin * 0.35 : 0) + yildiz * 160;
           if (!sec || deger > sec.deger) sec = { i, deger, n: s.cells.length, y, r0, c0 };
         }
       }
     }
     return sec;
   }
-  // Örnek oyuncu bir üçlüyü oynar. Durum: { bd, puan, kmb, kmbH, hamle, temiz, engelH, puanH }. Üçü de sığmazsa null
+  // Örnek oyuncu bir üçlüyü oynar. Durum: { bd, puan, kmb, kmbH, hamle, temiz, engelH, puanH, hedef }. Üçü de sığmazsa null.
+  // temiz: yıldızlı (başlangıç) blokların hepsinin patladığı hamle (v1.5; v1.4'te tahtanın tamamen boşaldığı hamle)
   function maceraAdim(d, n, y, t) {   // bir yerleştirmenin puanı, kombosu ve hedef hamleleri (oyundaki commitPlace ile aynı)
     d.bd = y.nb;
+    if (d.hedef && y.silinen.length) { for (const i of y.silinen) d.hedef.delete(i); if (!d.hedef.size && d.temiz < 0) d.temiz = d.hamle + 1; }
     d.hamle++;
     d.puan += yerlesimPuani(n);
     if (y.cizgi) {
       d.kmb++; d.kmbH = MODE.combo;
       d.puan += clearPoints(y.patlayan, y.cizgi, d.kmb);
-      if (y.bos === N * N) { d.puan += PERFECT_BONUS; if (d.temiz < 0) d.temiz = d.hamle; }
+      if (y.bos === N * N) d.puan += PERFECT_BONUS;
     } else if (d.kmb > 0 && --d.kmbH <= 0) { d.kmb = 0; d.kmbH = 0; }
     if (y.engel === 0 && d.engelH < 0) d.engelH = d.hamle;
     if (t.tur === 'puan' && d.puanH < 0 && d.puan >= t.hedef) d.puanH = d.hamle;
   }
   function maceraUcluOyna(d0, sekiller, t) {
-    const d = Object.assign({}, d0), el = sekiller.slice();
+    const d = Object.assign({}, d0, d0.hedef ? { hedef: new Set(d0.hedef) } : null), el = sekiller.slice();
     while (el.length) {
-      const sec = maceraEnIyi(d.bd, el, t.tur);
+      const sec = maceraEnIyi(d.bd, el, t.tur, d.hedef);
       if (!sec) return null;
       el.splice(sec.i, 1);
       maceraAdim(d, sec.n, sec.y, t);
@@ -13380,14 +13982,18 @@ document.documentElement.classList.add('arena');
     if (t.tur === 'temiz' && !kur) return null;
     const tahta = kur ? kur.tahta : maceraTahta(t, r);
     if (!tahta) return null;
-    let d = { bd: tahta, puan: 0, kmb: 0, kmbH: 0, hamle: 0, temiz: -1, engelH: engelSay(tahta) ? -1 : 0, puanH: -1 }, tikandi = false;
+    const yildiz = t.tur === 'temiz' ? new Set(Array.from(tahta.keys()).filter(i => tahta[i] >= 0)) : null;   // v1.5: yıldızlı bloklar
+    let d = { bd: tahta, puan: 0, kmb: 0, kmbH: 0, hamle: 0, temiz: -1, engelH: engelSay(tahta) ? -1 : 0, puanH: -1, hedef: yildiz }, tikandi = false;
     const hedefH = () => (t.tur === 'temiz' ? d.temiz : t.tur === 'puan' ? d.puanH : d.engelH);
     for (let k = 0; k < MACERA.uclu; k++) {
       let sec = null, sd = null;
       const oncekiTek = k > 0 && uclular[k - 1].some(x => x[0].id === 'o1');
-      if (kur && k === 0) {   // bulmacanın çözümü (örnek oyuncu çözümü bilir)
-        sec = kur.uclu; sd = Object.assign({}, d);
+      if (kur && k === 0) {   // bulmacanın çözümü (örnek oyuncu çözümü bilir); bulmacada kullanılmayan parçalar sonra boş tahtaya
+        sec = kur.uclu; sd = Object.assign({}, d, { hedef: new Set(d.hedef) });
+        const kul = new Set(kur.cozum.map(x => x[0]));
         for (const [j, r0, c0] of kur.cozum) maceraAdim(sd, sec[j][0].cells.length, maceraYerlestir(sd.bd, sec[j][0], r0, c0), t);
+        const kalan = sec.filter((x, j) => !kul.has(j)).map(x => x[0]);
+        if (kalan.length) { const s3 = maceraUcluOyna(sd, kalan, t); if (!s3) return null; sd = s3; }
       }
       for (let a = 0; a < 30 && !tikandi && !sec; a++) {
         const aday = gunlukUcluAday(dizi, k, a, oncekiTek), s2 = maceraUcluOyna(d, aday.map(x => x[0]), t);
@@ -13401,17 +14007,20 @@ document.documentElement.classList.add('arena');
       if (tikandi) break;
     }
     const g = hedefH();
-    if (!zorla && (g < 0 || (t.tur === 'engel' && g > 36))) return null;
-    const hamle = t.tur === 'engel' ? clamp(Math.ceil(Math.max(4, g) * 1.5) + 6, 14, 48) : 0;
+    if (!zorla && (g < 0 || (t.tur === 'engel' && g > 36 + Math.round(8 * (t.x || 0))) || (t.enCok && g > t.enCok))) return null;
+    // Hamle sınırı (engel; v1.5'ten beri ileri temizle bölümlerinde de): örnek oyuncunun hamlesi × bölümün çarpanı + ek hamle
+    const sinirli = t.tur === 'engel' || (t.tur === 'temiz' && t.carpan > 0);
+    const hamle = sinirli ? clamp(Math.ceil(Math.max(4, g) * t.carpan) + t.ek, t.tur === 'temiz' ? 8 : 14, 60) : 0;
     return { n: t.n, t, v, tohum, tahta, uclular, hamle, cozum: kur ? kur.cozum : null, ornek: { hamle: g, puan: d.puan, tikandi } };
   }
   // Her bölümün doğrulanmış çeşitlemesi (önceden hesaplandı; bölüm açılışta hemen üretilir). Tutmazsa sırayla aranır
-  const MACERA_CESIT = [0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 6, 0, 0, 2, 0, 0, 11, 0, 0, 1, 0, 0, 2, 0, 0, 33, 0, 0, 16, 0, 0, 20, 0, 0, 29, 0, 0];
+  const MACERA_CESIT = [0, 0, 0, 0, 14, 0, 0, 7, 0, 9, 0, 0, 7, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 9, 0, 0, 2, 0, 0, 7, 0, 0, 3, 0,
+    0, 0, 4, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 5, 0, 0, 2, 9, 0, 0, 8, 0, 0, 10, 0, 0, 1, 2, 0, 0, 8, 0, 0, 7, 0, 0, 11, 7, 0, 0, 6, 0, 0, 0, 0, 0, 0, 5];   // v1.5: 100 bölüm (yeni zorluk eğrisi)
   function maceraBolum(n) {
     if (maceraOnbellek[n]) return maceraOnbellek[n];
     const t = maceraTanim(n), ilk = MACERA_CESIT[n - 1];
     let b = Number.isInteger(ilk) ? maceraUret(t, ilk, false) : null;
-    for (let v = 0; v < 24 && !b; v++) if (v !== ilk) b = maceraUret(t, v, false);
+    for (let v = 0; v < 60 && !b; v++) if (v !== ilk) b = maceraUret(t, v, false);
     if (!b) b = maceraUret(t, 0, true);
     return (maceraOnbellek[n] = b);
   }
@@ -13446,9 +14055,9 @@ document.documentElement.classList.add('arena');
   function maceraHedefKontrol() {
     if (kip !== 'macera' || !macera || gameState !== 'play' || duel) return false;
     const t = macera.t;
-    const ok = t.tur === 'puan' ? score >= t.hedef : t.tur === 'temiz' ? doluSay(board) === 0 : engelSay(board) === 0;
+    const ok = t.tur === 'puan' ? score >= t.hedef : t.tur === 'temiz' ? !!yildizli && yildizli.size === 0 : engelSay(board) === 0;
     if (ok) { maceraBasardi(); return true; }
-    if (t.tur === 'engel' && moves >= macera.b.hamle) { macera.neden = 'hamle'; triggerGameOver(); return true; }
+    if (macera.b.hamle > 0 && moves >= macera.b.hamle) { macera.neden = 'hamle'; triggerGameOver(); return true; }
     return false;
   }
   function maceraBasardi() {
@@ -13470,13 +14079,13 @@ document.documentElement.classList.add('arena');
     maceraDugmeCiz();
     clearTimeout(overSoundTimer);
     overSoundTimer = setTimeout(() => {
-      buyukYazi(yaz('mcTamamBaslik'), yaz('mcBolum', n), 'basari', 1700);
+      buyukYazi(yaz('mcTamamBaslik'), yaz('mcBolum', n), 'basari', 1100);
       konfetiPatlat(L.bx + L.bs / 2, L.by + L.bs / 2, REDUCED ? 30 : 110, 1.1);
       Sound.play('clear5');
       buzz([24, 50, 24, 50, 34]);
-    }, temiz ? 900 : 250);
+    }, temiz ? 600 : 150);
     clearTimeout(overTimer);
-    overTimer = setTimeout(() => maceraKart('basari', n), temiz ? 2400 : 1850);
+    overTimer = setTimeout(() => maceraKart('basari', n), temiz ? 1500 : 1150);   // v1.5: 2,4 / 1,85 sn → 1,5 / 1,15 sn
     announce(yaz('mcTamamDuyuru', n));
   }
   // Yer kalmadı ya da hamle bitti (bloklar griye döndükten sonra)
@@ -13487,7 +14096,7 @@ document.documentElement.classList.add('arena');
     cellsDirty = true;
     wake();
     const t = macera.t;
-    macera.sonuc = { basari: false, neden: macera.neden || 'yer', skor: score, kalan: t.tur === 'puan' ? score : t.tur === 'temiz' ? doluSay(board) : engelSay(board) };
+    macera.sonuc = { basari: false, neden: macera.neden || 'yer', skor: score, kalan: t.tur === 'puan' ? score : t.tur === 'temiz' ? (yildizli ? yildizli.size : 0) : engelSay(board) };
     AdManager.oyunBitti();
     maceraKart('basarisiz', macera.n);
     announce(yaz('mcBasarisizDuyuru', macera.n));
@@ -13505,7 +14114,7 @@ document.documentElement.classList.add('arena');
     mkk = { durum, n };
     const b = maceraBolum(n), t = b.t, s = durum !== 'giris' && macera && macera.n === n ? macera.sonuc : null;
     $('mkkRozet').textContent = yaz('mcBolum', n);
-    $('mkkBolge').textContent = yaz('mcBolgeler')[Math.min(4, Math.floor((n - 1) / 10))];
+    $('mkkBolge').textContent = bolgeAdi(Math.floor((n - 1) / MACERA.bolge));
     $('mkkIkon').innerHTML = MK_IKON[t.tur];
     const yd = $('mkkYildiz');
     yd.hidden = durum !== 'basari';
@@ -13518,11 +14127,11 @@ document.documentElement.classList.add('arena');
       const k = s ? s.kalan : 0;
       alt = yaz(s && s.neden === 'hamle' ? 'mcNedenHamle' : 'mcNedenYer') + ' '
         + (t.tur === 'puan' ? yaz('mcKalanPuan', fmt(k), fmt(t.hedef)) : t.tur === 'temiz' ? yaz('mcKalanBlok', k) : yaz('mcKalanEngel', k));
-    } else alt = t.tur === 'puan' ? yaz('mcAltPuan', fmt(t.hedef)) : t.tur === 'temiz' ? yaz('mcAltTemiz', doluSay(b.tahta)) : yaz('mcAltEngel', buz, celik, b.hamle);
+    } else alt = t.tur === 'puan' ? yaz('mcAltPuan', fmt(t.hedef)) : t.tur === 'temiz' ? yaz('mcAltTemiz', doluSay(b.tahta)) + (b.hamle ? ' ' + yaz('mcHamleSiniri', b.hamle) : '') : yaz('mcAltEngel', buz, celik, b.hamle);
     $('mkkAlt').textContent = alt;
     const cv = $('mkkTahta');
     cv.hidden = durum !== 'giris';
-    if (durum === 'giris') maceraOnizle(cv, b.tahta);
+    if (durum === 'giris') maceraOnizle(cv, b.tahta, t.tur === 'temiz');
     const kl = $('mkkKurallar');
     kl.textContent = '';
     if (durum === 'giris' && t.tur === 'temiz') {
@@ -13557,6 +14166,10 @@ document.documentElement.classList.add('arena');
     ana.textContent = yaz(durum === 'giris' ? 'mcBasla' : durum === 'basari' ? (n < MACERA.sayi ? 'mcSonraki' : 'mcHarita') : 'mcTekrarDene');
     ik.hidden = durum !== 'basari';
     ik.textContent = yaz('mcTekrar');
+    const mn = $('mkkMenu');
+    mn.hidden = durum === 'giris';
+    delete mn.dataset.bekle;
+    mn.parentElement.hidden = ik.hidden && mn.hidden;
     if (durum !== 'giris') { ovMacera.hidden = true; ovStart.hidden = true; }
     ovMcKart._geri = maceraKartGeri;
     ovMcKart.hidden = false;
@@ -13595,11 +14208,18 @@ document.documentElement.classList.add('arena');
     maceraReklamlaBasla(n);
   });
   $('mkkIkinci').addEventListener('click', () => { if (mkk.durum === 'basari') maceraReklamlaBasla(mkk.n); });
+  // v1.5: sonuç kartından ANA MENÜ (geçiş reklamı kuralı bölüm başlatmakla aynı); tek kişilik oyun kaldığı yerden bekler
+  $('mkkMenu').addEventListener('click', () => {
+    const b = $('mkkMenu');
+    if (mkk.durum === 'giris' || b.dataset.bekle) return;
+    b.dataset.bekle = '1';
+    AdManager.showInterstitialAd(() => { delete b.dataset.bekle; ovMcKart.hidden = true; kipCik(); showStart(false); });
+  });
   $('mkkHarita').addEventListener('click', maceraKartGeri);
   $('mkkKapat').addEventListener('click', maceraKartGeri);
   ovMcKart.addEventListener('pointerdown', e => { if (e.target === ovMcKart && mkk.durum === 'giris') maceraKartGeri(); });
   // Bölümün başlangıç tahtası (kartta): oyundaki blok çizimiyle
-  function maceraOnizle(cv, bd) {
+  function maceraOnizle(cv, bd, yildiz) {
     const css = 176, d = Math.min(window.devicePixelRatio || 1, 3), hc = css / N, T = THEMES[0];
     cv.width = cv.height = Math.round(css * d);
     const g = cv.getContext('2d');
@@ -13617,13 +14237,22 @@ document.documentElement.classList.add('arena');
       const col = v === CELIK ? CELIK_RENK : v === BUZ ? BUZ_RENK : v === BUZ_CATLAK ? BUZ_CATLAK_RENK : (BLOK_PALET[blokTema] || PALETTE0)[v % 5];
       const sp = onb[v] || (onb[v] = spriteCiz(col, hc, Math.ceil(hc * 0.42))), pad = (sp.size - hc) / 2;
       g.drawImage(sp.cv, (i % N) * hc - pad, ((i / N) | 0) * hc - pad, sp.size, sp.size);
+      if (yildiz) {   // v1.5: temizlede yıldızlı bloklar
+        yildizYolu(g, (i % N + 0.5) * hc, (((i / N) | 0) + 0.5) * hc, hc * 0.22);
+        g.fillStyle = 'rgba(255, 255, 255, 0.95)'; g.strokeStyle = 'rgba(30, 16, 60, 0.55)'; g.lineWidth = Math.max(1, hc * 0.05); g.lineJoin = 'round';
+        g.stroke(); g.fill();
+      }
     }
     for (const x in onb) freeCanvas(onb[x].cv);
   }
 
-  // Harita: alttan yukarı 50 bölüm, her 10 bölümde bir bölge kapısı; yol tamamlanan bölümlere kadar altın
+  // Harita: alttan yukarı MACERA.sayi bölüm, her MACERA.bolge bölümde bir bölge kapısı; yol tamamlanan bölümlere kadar altın.
+  // v1.5: 10 bölge. Yeni bölge eklenince adı (mcBolgeler) ve rengi buraya eklenir; eksikse son bölgenin rengi ve adı kullanılır
   const BOLGE_RENK = ['linear-gradient(180deg, #0f766e, #22c55e)', 'linear-gradient(180deg, #0369a1, #38bdf8)', 'linear-gradient(180deg, #334155, #64748b)',
-    'linear-gradient(180deg, #6b21a8, #a855f7)', 'linear-gradient(180deg, #9d174d, #f59e0b)'];
+    'linear-gradient(180deg, #6b21a8, #a855f7)', 'linear-gradient(180deg, #9a3412, #f97316)', 'linear-gradient(180deg, #065f46, #34d399)',
+    'linear-gradient(180deg, #1e3a8a, #818cf8)', 'linear-gradient(180deg, #92400e, #facc15)', 'linear-gradient(180deg, #312e81, #c084fc)',
+    'linear-gradient(180deg, #9d174d, #f59e0b)'];
+  const bolgeAdi = z => { const l = yaz('mcBolgeler'); return l[Math.min(z, l.length - 1)]; };
   const TUR_SVG = {
     puan: '<svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="#7c3aed"/></svg>',
     temiz: '<svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>',
@@ -13632,19 +14261,19 @@ document.documentElement.classList.add('arena');
   const TAC_SVG = '<svg class="mc-tac" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 20 1 5l8 6 6-10 6 10 8-6-1 15z" fill="#ffc531" stroke="#9a5a00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="13" r="2.2" fill="#ef4444"/></svg>';
   const KUPA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5H3.6v1.6a4 4 0 0 0 3.6 4M17.5 5.5h2.9v1.6a4 4 0 0 1-3.6 4" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M6 3h12v5.6a6 6 0 0 1-12 0z" fill="#ffc531"/><path d="M12 3h6v5.6a6 6 0 0 1-6 6z" fill="#f0a818"/><path d="M10.4 14.2h3.2v3.3h-3.2z" fill="#d98a00"/><rect x="7" y="17.5" width="10" height="3.3" rx="1.2" fill="#ffc531"/></svg>';
   function maceraKonum() {
-    const S = MACERA, H = S.ust + S.sayi * S.satir + 4 * S.kapi + S.alt;
-    const y = n => H - S.alt - (n - 0.5) * S.satir - Math.floor((n - 1) / 10) * S.kapi;
+    const S = MACERA, H = S.ust + S.sayi * S.satir + (MACERA_BOLGE() - 1) * S.kapi + S.alt;
+    const y = n => H - S.alt - (n - 0.5) * S.satir - Math.floor((n - 1) / S.bolge) * S.kapi;
     const x = n => 50 + 30 * Math.sin((n - 1) * 0.83);
     return { H, x, y };
   }
   function maceraHaritaCiz() {
-    const h = $('mcHarita'), S = MACERA, { H, x, y } = maceraKonum(), sira = maceraSiradaki(), bolge = yaz('mcBolgeler');
+    const h = $('mcHarita'), S = MACERA, { H, x, y } = maceraKonum(), sira = maceraSiradaki(), Z = MACERA_BOLGE(), B = S.bolge;
     h.style.height = H + 'px';
     let html = '';
-    for (let z = 0; z < 5; z++) {
-      const ust = z === 4 ? 0 : y(10 * z + 10) - S.satir / 2 - S.kapi / 2, alt = z === 0 ? H : y(10 * z + 1) + S.satir / 2 + S.kapi / 2;
-      html += '<div class="mc-bolge" aria-hidden="true" style="top:' + ust.toFixed(0) + 'px;height:' + (alt - ust).toFixed(0) + 'px;--bz:' + BOLGE_RENK[z] + '">'
-        + '<span class="mc-bolge-ad" style="top:auto;bottom:' + (z === 0 ? S.alt / 2 - 12 : S.kapi / 2 - 12).toFixed(0) + 'px">' + esc(bolge[z]) + '</span></div>';
+    for (let z = 0; z < Z; z++) {
+      const ust = z === Z - 1 ? 0 : y(B * z + B) - S.satir / 2 - S.kapi / 2, alt = z === 0 ? H : y(B * z + 1) + S.satir / 2 + S.kapi / 2;
+      html += '<div class="mc-bolge" aria-hidden="true" style="top:' + ust.toFixed(0) + 'px;height:' + (alt - ust).toFixed(0) + 'px;--bz:' + BOLGE_RENK[Math.min(z, BOLGE_RENK.length - 1)] + '">'
+        + '<span class="mc-bolge-ad" style="top:auto;bottom:' + (z === 0 ? S.alt / 2 - 12 : S.kapi / 2 - 12).toFixed(0) + 'px">' + esc(bolgeAdi(z)) + '</span></div>';
     }
     // Yol (Catmull-Rom eğrisi): bütün yol kesik, tamamlanan kısım altın
     const P = [];
@@ -13664,7 +14293,7 @@ document.documentElement.classList.add('arena');
       + (son > 1 ? '<path class="y-dolu" d="' + yol(P.slice(0, son)) + '"/>' : '') + '</svg>';
     html += '<div class="mc-bitis" style="top:' + (S.ust / 2 + 6) + 'px">' + KUPA_SVG + '<span>' + esc(yaz('mcSon')) + '</span></div>';
     for (let n = 1; n <= S.sayi; n++) {
-      const t = maceraTanim(n), d = maceraTamam.has(n) ? 'tamam' : maceraAcik(n) ? 'sira' : 'kilit', boss = n % 10 === 0;
+      const t = maceraTanim(n), d = maceraTamam.has(n) ? 'tamam' : maceraAcik(n) ? 'sira' : 'kilit', boss = n % MACERA.bolge === 0;
       const durum = yaz(d === 'tamam' ? 'mcDurumTamam' : d === 'sira' ? 'mcDurumSira' : 'mcDurumKilit');
       html += '<button class="mc-dugum' + (boss ? ' boss' : '') + '" type="button" role="listitem" data-n="' + n + '" data-d="' + d + '" style="left:' + x(n).toFixed(2) + '%;top:' + y(n).toFixed(0) + 'px"'
         + ' aria-label="' + esc(yaz('mcDugmeAria', n, durum, yaz('mcTurAd')[t.tur])) + '">' + n
@@ -13714,7 +14343,7 @@ document.documentElement.classList.add('arena');
   function maceraDugmeCiz() {
     const r = $('mcRozet'), n = maceraSiradaki();
     if (!r) return;
-    r.textContent = n ? yaz('mcBolum', n) : yaz('maceraBitti');
+    r.textContent = n ? yaz('iosBolum', n) : yaz('maceraBitti');
     r.classList.toggle('bitti', !n);
     $('btnMacera').setAttribute('aria-label', yaz('maceraBtnAria', n, !n));
   }
@@ -13954,20 +14583,24 @@ document.documentElement.classList.add('arena');
       return d;
     };
     TM.kartlar = THEMES.map((T, k) => { const d = kart({ tm: k }, k > 0); l.appendChild(d); return d; });
+    // iOS: GECE İNDİGOSU'nun hemen ardında KLASİK MAVİ (aynı tema numarası, ikinci zemin; her zaman açık)
+    TM.kartlar[0].dataset.zemin = 'gece';
+    TM.mavi = kart({ tm: 0, zemin: 'mavi' }, false);
+    l.insertBefore(TM.mavi, TM.kartlar[1]);
     TM.bloklar = BLOK_SIRA.map(id => { const d = kart({ bt: id }, false); bl.appendChild(d); return d; });
     temaOnizlemeleri();
   }
   // Tahta teması önizlemesi: temanın zemini, tahtası ve blok renkleriyle 5x5'lik küçük bir tahta
-  function temaOnizle(cv, k) {
-    const css = 112, d = Math.min(window.devicePixelRatio || 1, 2), T = THEMES[k], n = 5, hc = css / (n + 0.7), o = (css - hc * n) / 2;
+  function temaOnizle(cv, k, TT) {
+    const css = 112, d = Math.min(window.devicePixelRatio || 1, 2), T = TT || THEMES[k], B = T.onizle || T.bg, n = 5, hc = css / (n + 0.7), o = (css - hc * n) / 2;
     cv.width = cv.height = Math.round(css * d);
     const g = cv.getContext('2d');
     g.setTransform(d, 0, 0, d, 0, 0);
     let gr = g.createLinearGradient(0, 0, 0, css);
-    gr.addColorStop(0, T.bg.top); gr.addColorStop(0.55, T.bg.base); gr.addColorStop(1, T.bg.bottom);
+    gr.addColorStop(0, B.top); gr.addColorStop(0.55, B.base); gr.addColorStop(1, B.bottom);
     g.fillStyle = gr; g.fillRect(0, 0, css, css);
     gr = g.createRadialGradient(css / 2, -css * 0.1, 0, css / 2, -css * 0.1, css * 0.9);
-    gr.addColorStop(0, 'rgba(' + T.bg.glowTop + ',0.5)'); gr.addColorStop(1, 'rgba(' + T.bg.glowTop + ',0)');
+    gr.addColorStop(0, 'rgba(' + B.glowTop + ',0.5)'); gr.addColorStop(1, 'rgba(' + B.glowTop + ',0)');
     g.fillStyle = gr; g.fillRect(0, 0, css, css);
     g.fillStyle = T.fill; rr(g, o - 4, o - 4, hc * n + 8, hc * n + 8, 8); g.fill();
     g.strokeStyle = 'rgba(' + T.frame[0] + ',0.9)'; g.lineWidth = 1.6; rr(g, o - 4, o - 4, hc * n + 8, hc * n + 8, 8); g.stroke();
@@ -14002,6 +14635,7 @@ document.documentElement.classList.add('arena');
   function temaOnizlemeleri() {
     if (!TM.kartlar || !L.cs) return;
     TM.kartlar.forEach((d, k) => temaOnizle(d.querySelector('canvas'), k));
+    if (TM.mavi) temaOnizle(TM.mavi.querySelector('canvas'), 0, THEME_MAVI);
     TM.bloklar.forEach(d => blokOnizle(d.querySelector('canvas'), d.dataset.bt));
   }
   function temaPencereCiz() {
@@ -14009,9 +14643,9 @@ document.documentElement.classList.add('arena');
     const c = Cuzdan ? Cuzdan.coin() : null, sabit = temaSabit(), oto = sabit < 0;
     $('tmBakiye').textContent = c === null ? '—' : fmt(c);
     $('tmOtoSec').checked = oto;
-    $('tmOtoAlt').textContent = oto ? yaz('tmOtoAcik') : yaz('tmOtoKapali', temaAdi(sabit));
+    $('tmOtoAlt').textContent = oto ? yaz('tmOtoAcik') : yaz('tmOtoKapali', temaAdiEtkin(sabit));
     TM.kartlar.forEach((d, k) => {
-      const acik = temaAcik(k), secili = !oto && sabit === k, durum = secili ? 'secili' : acik ? 'acik' : 'kilitli';
+      const acik = temaAcik(k), secili = !oto && sabit === k && !(k === 0 && iosMavi), durum = secili ? 'secili' : acik ? 'acik' : 'kilitli';
       d.dataset.durum = durum;
       d.querySelector('.tm-ad').textContent = temaAdi(k);
       d.querySelector('.tm-kosul').textContent = secili ? yaz('tmSecili') : acik ? yaz('tmSec') : yaz('tmKilit', fmt(k * THEME_STEP));
@@ -14034,6 +14668,16 @@ document.documentElement.classList.add('arena');
       al.disabled = !!TM.mesgul || !EKONOMI.acik;
       al.setAttribute('aria-label', yaz('tmAlAria', temaAdi(k), fmt(f)));
     });
+    if (TM.mavi) {
+      const d = TM.mavi, secili = !oto && sabit === 0 && !!iosMavi, ad = yaz('iosMaviAd');
+      d.dataset.durum = secili ? 'secili' : 'acik';
+      d.querySelector('.tm-ad').textContent = ad;
+      d.querySelector('.tm-kosul').textContent = secili ? yaz('tmSecili') : yaz('tmSec');
+      d.querySelector('.tm-kilit').hidden = true;
+      d.querySelector('.tm-tik').hidden = !secili;
+      d.querySelector('.tm-yeni').hidden = true;
+      d.querySelector('.tm-onizle').setAttribute('aria-label', yaz('tmKartAria', ad, secili ? yaz('tmDurumSecili') : yaz('tmDurumAcik')));
+    }
     TM.bloklar.forEach(d => {
       const id = d.dataset.bt, acik = blokAcik(id), secili = blokTema === id;
       d.dataset.durum = secili ? 'secili' : acik ? 'acik' : 'kilitli';
@@ -14045,6 +14689,18 @@ document.documentElement.classList.add('arena');
       d.querySelector('.tm-onizle').setAttribute('aria-label', yaz('tmKartAria', blokAdi(id), secili ? yaz('tmDurumSecili') : acik ? yaz('tmDurumAcik') : blokKosul(id)));
     });
     if (TM.durum) temaDurumYaz(TM.durum.fn, TM.durum.tur);
+  }
+  // iOS: GECE İNDİGOSU ile KLASİK MAVİ aynı tema numarasının (0) iki zemini; dokunulan sabitlenir
+  function iosZeminSec(mavi) {
+    if (temaSabit() === 0 && !!iosMavi === mavi) return;
+    iosMavi = mavi;
+    TEMA.sabit = 0;
+    temaKaydet();
+    themeIdx = -1;   // aynı tema numarası: zemin zorla yeniden uygulanır
+    temaUygula();
+    Sound.pick();
+    temaPencereCiz();
+    announce(yaz('tmSecildi', temaAdiEtkin(0)));
   }
   function temaSabitle(k) {
     TEMA.sabit = k;
@@ -14096,6 +14752,7 @@ document.documentElement.classList.add('arena');
   $('tmTahtaListe').addEventListener('click', e => {
     const kart = e.target.closest && e.target.closest('.tm-kart');
     if (!kart) return;
+    if (kart.dataset.zemin) { iosZeminSec(kart.dataset.zemin === 'mavi'); return; }
     const k = +kart.dataset.tm;
     if (e.target.closest('.tm-al')) { temaAlTikla(k); return; }
     if (!temaAcik(k)) {
@@ -14320,6 +14977,28 @@ document.documentElement.classList.add('arena');
   if (/(^|&)test\b/.test(location.hash.slice(1))) {
     window.__test = {
       puanKat: PUAN_KAT,
+      ios: {
+        x2: () => (x2Hucre ? { i: x2Hucre.i, kalan: x2Hucre.kalan, gorunur: $('x2Hucre').classList.contains('on') } : null),
+        x2Kur: (i, kalan) => { x2Hucre = { i, kalan: kalan || 6, yeni: false, t0: 0 }; x2Key = ''; updateHud(); },
+        x2Sil: () => { x2Hucre = null; x2Key = ''; updateHud(); },
+        x2Dogur: () => { const ok = x2Dogur(0); if (x2Hucre) x2Hucre.t0 = 0; x2Key = ''; updateHud(); return ok; },
+        cubuk: () => ({ tur: $('iosCubuk').dataset.tur, dolu: $('iosCubuk').querySelectorAll('.ios-iz i.on').length, n: $('iosCubuk').querySelectorAll('.ios-iz i').length,
+          etiket: $('iosCubukEtiket').textContent, sayi: $('iosCubukSayi').textContent }),
+        zemin: () => ({ gece: document.documentElement.classList.contains('gece'), mavi: !!iosMavi, tema: themeIdx, ad: TH(Math.max(0, themeIdx)).name, sabit: TEMA.sabit }),
+        satir: () => hudRows(),
+        profil: () => ({ ad: $('iosAd').textContent, lig: $('iosLig').textContent, coin: $('iosCoinSayi').textContent }),
+        yerlesim: () => ({ bx: L.bx, by: L.by, bs: L.bs, cs: L.cs, fp: L.fp, mode: L.mode, hud: Object.assign({}, L.hud), pad: Math.max(6, L.fp * 0.95) }),
+        // Kristal yansıma: yüzün aynı yüksekliğinde (parlama ve yüz rengi eşit) ışık şeridindeki ve şeritler arasındaki parlaklık
+        yansima: () => {
+          const cs = 60, sp = spriteCiz(PALETTE[0], cs, Math.ceil(cs * 0.42)), d = L.dpr, pad = Math.ceil(cs * 0.42);
+          const gap = Math.max(1, cs * 0.05), s0 = cs - gap * 2, b = s0 * 0.13, fx = pad + gap + b, fy = pad + gap + b, fs = s0 - 2 * b;
+          const g = sp.cv.getContext('2d'), px = (x, y) => Array.from(g.getImageData(Math.round(x * d), Math.round(y * d), 1, 1).data);
+          const parlak = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+          const serit = px(fx + 0.26 * fs, fy + 0.3 * fs), ara = px(fx + 0.53 * fs, fy + 0.3 * fs);
+          freeCanvas(sp.cv);
+          return { serit, ara, fark: parlak(serit) - parlak(ara) };
+        }
+      },
       // v1.4
       macera: {
         tanim: n => maceraTanim(n),
@@ -14330,9 +15009,14 @@ document.documentElement.classList.add('arena');
         harita: () => maceraHaritaAc(), kart: (d, n) => maceraKart(d, n), kontrol: () => maceraHedefKontrol(),
         sure: n => { const t0 = performance.now(); delete maceraOnbellek[n]; maceraBolum(n); return performance.now() - t0; },
         uret: (n, v) => { const t0 = performance.now(), b = maceraUret(maceraTanim(n), v, false); return b ? { v, g: b.ornek.hamle, hamle: b.hamle, ms: performance.now() - t0 } : null; },
-        cesit: () => MACERA_CESIT.slice()
+        cesit: () => MACERA_CESIT.slice(),
+        // v1.5: yıldızlı bloklar, sunucunun bölüm sınırı ve bölüm ödülü (cüzdan sırası)
+        yildiz: () => (yildizli ? Array.from(yildizli).sort((a, b) => a - b) : null),
+        sinir: v => { if (Number.isInteger(v)) EKONOMI.maceraBolum = v; return EKONOMI.maceraBolum; },
+        odul: n => !!Cuzdan && Cuzdan.maceraOdul(n)
       },
-      ates: () => ({ kalan: ates.kalan, coin: ates.coin, hamle: ates.hamle, kimlik: oyunKimlik, aktif: atesAktif(), gunluk: atesGunluk() }),
+      ates: () => ({ kalan: ates.kalan, coin: ates.coin, hamle: ates.hamle, sarj: ates.sarj, sayi: ates.sayi, soguma: ates.soguma, esik: atesEsik(),
+        kimlik: oyunKimlik, aktif: atesAktif(), gunluk: atesGunluk() }),
       // otoHamle: örnek oyuncunun hamlesi (macerada bölüm üretimindeki yol); parça koymak için düellonun koy(slot, r, c) kancası
       otoHamle: () => {
         if (gameState !== 'play') return null;

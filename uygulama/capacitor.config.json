@@ -5,7 +5,7 @@
   "backgroundColor": "#1D4ED8",
   "loggingBehavior": "none",
   "android": {
-    "backgroundColor": "#0B1120",
+    "backgroundColor": "#0B0A1D",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
   },

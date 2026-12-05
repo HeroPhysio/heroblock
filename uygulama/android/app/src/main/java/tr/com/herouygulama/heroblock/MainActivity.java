@@ -33,7 +33,7 @@ public class MainActivity extends BridgeActivity {
         // Kenardan kenara: oyun durum ve gezinme çubuklarının arkasına uzanır (koyu zemin, açık simgeler); güvenli alanları
         // oyun kendisi bırakır
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
-        // v1.3.1 canlı açılış: açılış sahnesi derin lacivert-mavi geçiş (#0B1120 -> #1E3A8A). Eski WebView'larda (sürüm < 140)
+        // v1.3.1 canlı açılış: açılış sahnesi geçişi hbAcilis -> hbAcilisAlt (v1.5 gece indigosu #0B0A1D -> #2A1F66). Eski WebView'larda (sürüm < 140)
         // Capacitor SystemBars oyunu durum ve gezinme çubuklarının arasına yerleştirir ve çubukların arkası pencere zemini olur
         // (temadan oyunun mavisi). Açılış sürerken çubukların arkası da sahnenin geçişiyle boyanır; oyun açılış bitince
         // SystemBars.setStyle ile temanın mavi zeminini geri yükler. Yeni WebView'larda oyun çubukların altına uzandığından bu

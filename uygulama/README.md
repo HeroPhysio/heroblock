@@ -17,19 +17,20 @@ Bu klasör, Hero Block oyununun telefon uygulamasıdır. Oyun aynı oyun; [Capac
 | `ios/` | Xcode projesi (App Store için) |
 | `assets/` | Simge ve açılış ekranı kaynakları |
 | `scripts/admob-ayarla.mjs` | `npx cap sync` sonrası reklam kimliklerini denetleyip iOS'a ve oyuna dağıtır |
-| `www-ios/index.html` | Oyunun **App Store** sürümü (iOS kimliği; aşağıya bak). iOS derlemesinde `www/index.html` yerine kullanılır |
-| `scripts/ios-kimlik/` | `yama_ios.py` ve `ios_css.css`: `www/index.html`'den `www-ios/index.html`'i üretir |
+| `www-ios/index.html` | iOS derlemesinin kullandığı kopya. **1.5'ten beri `www/index.html`'in birebir aynısı** (Android ve iOS ortak oyun dosyası) |
+| `scripts/ios-kimlik/` | `yama_ios.py`: ortak dosyada iOS'un ihtiyaç duyduğu parçaların (üst panel, Gece İndigosu, App Store ürünü) olduğunu denetler ve `www-ios/index.html`'e kopyalar. `ikon/`: uygulama simgesinin kaynağı (`ikon.html`); `ciz.py` iOS, `android.py` Android simgelerini (ve 512 px Play simgesini) üretir |
 
-Oyun güncellenince `www/index.html` yenilenir, sonra paketlenir. Ardından iOS dosyası da yeniden üretilir (iOS derlemesi bunu denetler;
+Oyun güncellenince `www/index.html` yenilenir, sonra paketlenir. Ardından iOS kopyası da yeniden yazılır (iOS derlemesi bunu denetler;
 eskiyse durur):
 
 ```bash
 python3 scripts/ios-kimlik/yama_ios.py www/index.html www-ios/index.html
 ```
 
-### iOS kimliği (yalnızca App Store paketi)
+### Ortak kimlik (1.5'ten beri Android ve iOS aynı)
 
-Android paketi değişmez. App Store paketi aynı oyunun kendi görünümüyle çıkar:
+1.4'te yalnızca App Store paketindeki görünüm 1.5'te Android'e de geçti. Android'in paket adı (`tr.com.herouygulama.heroblock`), Google Play
+kaydı ve Android AdMob kimlikleri değişmedi; simge de iOS simgesinin aynısı (uyarlanabilir simge katmanları `scripts/ios-kimlik/ikon/android.py` ile).
 
 - **Varsayılan tema GECE İNDİGOSU:** obsidyen tahta, altın çerçeve, indigo zemin; menüler, pencere perdesi ve açılış da bu renklerde
   (açılış görseli ve WebView zemini `#0B0A1D`). Eski mavi görünüm Tema Vitrini'nde **KLASİK MAVİ** kartıyla seçilir (tema 0'ın ikinci zemini;
@@ -39,14 +40,30 @@ Android paketi değişmez. App Store paketi aynı oyunun kendi görünümüyle �
 - **Kristal bloklar:** bloğun yüzünde çapraz ışık şeridi ve iç kenar parıltısı.
 - **×2 Bonus Hücresi (klasik):** oyunun ilk patlatmasında ve kombo ×2, ×5, ×8...'de boş bir karede belirir, 6 hamle durur; bu kareden
   geçen çizgi patlarsa o patlatmanın çizgi puanı 2 kat olur (sunucunun skor doğrulama sınırını aşmayacak kadar).
-- **Ana menü:** en büyük düğme MACERA (BÖLÜM n/50); altında yan yana DÜELLO ve KLASİK.
+- **Ana menü:** en büyük düğme MACERA (BÖLÜM n/100); altında yan yana DÜELLO ve KLASİK.
+
+### 1.5'te değişenler
+
+- **Oyun sonunda ANA MENÜ:** KAYBETTİN penceresinde TEKRAR OYNA'nın yanında **ANA MENÜ** (macera kartında da). Geçiş reklamı TEKRAR OYNA
+  ile aynı kurala bağlı (sırası geldiyse önce reklam, sonra menü).
+- **Macera 100 bölüm, 10 bölge** (Başlangıç Vadisi … Zirve; her 10. bölüm taçlı engel bölümü). İlk 15 bölüm elle ayarlı ve kolay, sonra
+  zorluk yumuşak bir eğriyle artar. Bölüm sayısı `MACERA.sayi` ile büyür (bölümler tohumdan üretilir; yeni bölge adı ve rengi eklenir).
+  **Temizle bölümleri:** başlangıçtaki **yıldızlı** bloklar patlayınca bölüm biter (1.4'te tahtanın tamamen boşalması gerekiyordu; oyuncuların
+  çoğu 2. bölümde kalıyordu). Engel bölümlerinde ve ileri temizle bölümlerinde hamle sınırı var (bölüm üretilirken örnek oyuncunun çözdüğü hamle sayısının 1,3-2,6 katı ve birkaç ek hamle).
+- **Hız:** bırakma, yerleşme, patlama ve yeni parça animasyonları kısaldı; parça hedef kareye daha kolay oturur (yakalama 0,9 kare).
+- **Ateşli Seri:** üst üste patlatmalarla dolan **şarj** (5, sonra 6, 7, 8 patlatma) ya da tek hamlede 4+ çizgi ile başlar; 5 hamle sürer,
+  süre uzamaz, bitince 10 hamle soğur (çubukta SOĞUYOR). Blokların parıltısı ve açılış parlaması kısıldı.
+- **Blok renkleri:** mavi, nane yeşili, altın, yakut, orkide (en yakın iki rengin algısal farkı ΔE2000 34; 1.4'te 15).
+- **iOS reklamları Android kuralıyla:** geçiş reklamı en az 2 oyun ve 90 sn arayla (ön yükleme, eskiyen reklamın yenilenmesi aynı).
+- **Skor sunucusu 9.2:** yönetim paneli › Ekonomi › **Macera bölüm sayısı** (varsayılan 100). Uygulama sunucunun sınırından yüksek bölümün
+  ödülünü göndermez, sırada tutar; sınır artınca gönderir.
 
 ## Derleme (bilgisayar gerekmez)
 
 İkisi de GitHub'da, **Actions** sekmesinden **Run workflow** ile çalışır:
 
 - **Android · Google Play paketi (AAB)**: imzalı `.aab` üretir. Çalıştırma bitince sayfanın altındaki **Artifacts** bölümünden indirilir, Play Console'a yüklenir. Her yüklemede **sürüm kodu** bir öncekinden büyük olmalı (ilk paket 1 idi; sonraki 2, 3...).
-- **iOS · App Store Connect'e yükle**: GitHub'ın Mac sunucusunda (macOS 26, Xcode 26) derler, Apple'ın bulut imzasıyla imzalar ve App Store Connect'e (TestFlight) gönderir; Mac gerekmez, sertifika ya da profil dosyası hazırlanmaz. Sürüm çalıştırırken yazılır (varsayılan 1.0.11), derleme numarası kendiliğinden artar. **yukle** kutusu işaretsizken yalnızca derleme denemesi yapılır (yükleme yok; Apple hesabı ve gizli bilgi gerekmez). Arşiv imzasız alınır (Google kütüphanelerinin eski imzaları kaldırılır), dağıtım imzasını Apple'ın bulut imzası atar: hesapta kayıtlı cihaz, sertifika ya da profil dosyası gerekmez. `admob.config.json` › `ios` bölümünde Google'ın test kimlikleri varken yükleme yapılmaz.
+- **iOS · App Store Connect'e yükle**: GitHub'ın Mac sunucusunda (macOS 26, Xcode 26) derler, Apple'ın bulut imzasıyla imzalar ve App Store Connect'e (TestFlight) gönderir; Mac gerekmez, sertifika ya da profil dosyası hazırlanmaz. Sürüm çalıştırırken yazılır (ör. 1.5), derleme numarası kendiliğinden artar. **yukle** kutusu işaretsizken yalnızca derleme denemesi yapılır (yükleme yok; Apple hesabı ve gizli bilgi gerekmez). Arşiv imzasız alınır (Google kütüphanelerinin eski imzaları kaldırılır), dağıtım imzasını Apple'ın bulut imzası atar: hesapta kayıtlı cihaz, sertifika ya da profil dosyası gerekmez. `admob.config.json` › `ios` bölümünde Google'ın test kimlikleri varken yükleme yapılmaz.
 
 ### Gerekli gizli bilgiler
 
@@ -153,13 +170,13 @@ ve haftalık tablo çalışmaya devam eder.
 Uygulama, `@capacitor-community/admob` (8.3.0) eklentisiyle reklam gösterir. Sitede reklam yoktur.
 
 - **Şerit (banner):** ekranın en altında, güvenli bölgenin üstünde; Google'ın uyarlanabilir boyu (telefonda yaklaşık 50-70, tablette 90 dp). Alanı sabittir: banner istendiği anda ayrılır (bu cihazdaki son banner boyu; ilk açılışta genişliğe göre tahmin), banner yenilenirken ya da yüklenemediğinde korunur. Tahta, raf ve jokerler hep onun üstünde kalır, banner gelip gidince zıplamaz. Reklamsız oyunda (ve reklam izni yoksa) alan kalkar.
-- **Oyun arası reklam:** ilk 2 oyunda çıkmaz. **Android (1.1'den beri):** son geçiş (ya da sonuna kadar izlenen ödüllü) reklamından bu yana en az 2 oyun **ve** en az 90 sn geçmişse çıkar; geçiş ve ödüllü reklam açılışta ve her reklam kapanınca önceden yüklenir, yüklenemezse 3, 6, 12, 24, 30… sn arayla en çok 8 kez yeniden istenir; hazır değilse oyuncu bekletilmez; izin (UMP) bilgisi açılışta hemen istenir, SDK izin süreci bitince başlatılır. **iOS:** her 3 **TEKRAR OYNA**'da bir. Düello da bir oyun sayılır. Bu sıklık (ilk kaç oyun reklamsız, kaç **TEKRAR OYNA**'da bir, iki reklam arasında en az kaç saniye; 0 = kapalı) yeni sürüm yayımlamadan skor sunucusunun yönetim panelindeki **Uzaktan ayar** bölümünden değiştirilir: uygulama açılışta `https://skor.herouygulama.com.tr/index.php?a=config` adresini okur, son alınan ayarı cihazda saklar. Ana menüdeki kısa duyuru da aynı yerden yazılır.
+- **Oyun arası reklam:** ilk 2 oyunda çıkmaz. **Android (1.1'den beri) ve iOS (1.5'ten beri):** son geçiş (ya da sonuna kadar izlenen ödüllü) reklamından bu yana en az 2 oyun **ve** en az 90 sn geçmişse çıkar; geçiş ve ödüllü reklam açılışta ve her reklam kapanınca önceden yüklenir, yüklenemezse 3, 6, 12, 24, 30… sn arayla en çok 8 kez yeniden istenir; hazır değilse oyuncu bekletilmez; izin (UMP) bilgisi açılışta hemen istenir, SDK izin süreci bitince başlatılır (iOS'ta yeniden deneme 60 sn arayla). TEKRAR OYNA ve oyun sonundaki ANA MENÜ aynı kurala bağlı. Düello da bir oyun sayılır. Bu sıklık (ilk kaç oyun reklamsız, kaç **TEKRAR OYNA**'da bir, iki reklam arasında en az kaç saniye; 0 = kapalı) yeni sürüm yayımlamadan skor sunucusunun yönetim panelindeki **Uzaktan ayar** bölümünden değiştirilir: uygulama açılışta `https://skor.herouygulama.com.tr/index.php?a=config` adresini okur, son alınan ayarı cihazda saklar. Ana menüdeki kısa duyuru da aynı yerden yazılır.
 - **Ödüllü reklam:** isteğe bağlıdır. Hakkı biten jokere +1 hak verir. **KAYBETTİN** penceresindeki **REKLAM İZLE — TAHTAYI TEMİZLE VE DEVAM ET** düğmesiyle oyun başına bir kez ikinci şans verir: tahtadaki bütün bloklar patlar, skor, kombo ve eldeki parçalar aynen kalır. Düello sonunda **KUPAYI VE ÖDÜLÜ 2X KATLA** / **KUPANI KORU**; düelloda hakkı biten jokere +1 (maç sürer, rakibe "reklam izliyor" görünür). Android'de ödüllü reklam yüklenmediyse düğme "hazırlanıyor" durumunda ve pasif.
 - **İzin:** AB, AEA, Birleşik Krallık ve İsviçre'de açılışta Google'ın izin penceresi (UMP) çıkar. Oyuncu kararını menüdeki **REKLAM GİZLİLİK AYARLARI** ile değiştirebilir. **iOS:** Google'ın izin penceresinden sonra, reklamlar başlamadan önce Apple'ın uygulama takip izni (ATT) bir kez sorulur. Penceredeki açıklama `ios/App/App/Info.plist` › `NSUserTrackingUsageDescription` (Türkçe) ve `en.lproj` / `tr.lproj` › `InfoPlist.strings`'te. İzin verilmese de reklamlar kişiselleştirilmeden çıkar, oyunun tamamı oynanır. Bu yüzden App Store Connect › Uygulama Gizliliği'nde reklam verisi "sizi izlemek için kullanılan veri" olarak bildirilir (Google'ın listesi: developers.google.com/admob/ios/privacy/data-disclosure).
 
 ### Kimlikler: tek dosya, `admob.config.json`
 
-Bütün AdMob kimlikleri yalnızca **`uygulama/admob.config.json`** dosyasındadır. **Android: gerçek kimlikler** (1.0.11'den başlayarak; AdMob hesabı `pub-1035107027510605`, uygulama `ca-app-pub-1035107027510605~7969060635`; şerit, oyun arası ve ödüllü reklam birimleri aynı hesabın). Kendi reklamına dokunma: geçersiz tıklama hesabı riske atar. Deneme APK'sını kendi telefonunda açacaksan telefonu AdMob › Ayarlar › Test cihazları'na ya da aşağıdaki `testDevices`'a ekle; o telefonda yalnızca test reklamı çıkar. **iOS: gerçek kimlikler** (App Store sürümü 1.0.11'den başlayarak; aynı AdMob hesabı, uygulama `ca-app-pub-1035107027510605~6888817214`; şerit, oyun arası ve ödüllü reklam birimleri aynı hesabın). TestFlight'ta da kendi reklamına dokunma; iPhone'unu AdMob › Ayarlar › Test cihazları'na ekleyebilirsin. App Store'da yayına girince AdMob'daki iOS uygulamasını App Store kaydına bağla.
+Bütün AdMob kimlikleri yalnızca **`uygulama/admob.config.json`** dosyasındadır. **Android: gerçek kimlikler** (1.0.11'den başlayarak; AdMob hesabı `pub-1035107027510605`, uygulama `ca-app-pub-1035107027510605~7969060635`; şerit, oyun arası ve ödüllü reklam birimleri aynı hesabın). Kendi reklamına dokunma: geçersiz tıklama hesabı riske atar. Deneme APK'sını kendi telefonunda açacaksan telefonu AdMob › Ayarlar › Test cihazları'na ya da aşağıdaki `testDevices`'a ekle; o telefonda yalnızca test reklamı çıkar. **iOS: gerçek kimlikler** (App Store sürümü 1.0.11'den başlayarak; aynı AdMob hesabı, uygulama `ca-app-pub-1035107027510605~6888817214`; şerit, oyun arası ve ödüllü reklam birimleri aynı hesabın). TestFlight'ta da kendi reklamına dokunma; iPhone'unu AdMob › Ayarlar › Test cihazları'na ekleyebilirsin. App Store'da yayına girince AdMob'daki iOS uygulamasını App Store kaydına bağla: AdMob'daki iOS uygulaması eski (onay almayan) App Store kaydı için açılmıştı; yeni kayıt **Hero Block** (`id6843172279`, `tr.com.herouygulama.heropuzzle`) ile bağlanana kadar AdMob "İnceleme gerekli · Sınırlı reklam sunumu" gösterir. Bağlamak kimlikleri değiştirmez (AdMob › Uygulamalar › uygulama › Uygulama ayarları › Uygulama mağazası ayrıntıları › Mağaza ekle).
 
 | Alan | Ne | Biçim |
 | --- | --- | --- |
@@ -205,7 +222,7 @@ Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit
 
 Uygulama › **Uygulama İçi Satın Almalar** › **Tüketilmeyen** (Non-Consumable): ürün kimliği **`reklamsiz.heropuzzle`**, fiyat 100 TRY'ye en yakın basamak, görünen ad ve açıklama (mağaza metinleri dosyasında). İlk ürün, uygulamanın bir sürümüyle birlikte incelemeye gönderilir (sürüm sayfası › **Uygulama İçi Satın Almalar ve Abonelikler** bölümünde ürünü seç). iOS'ta **SATIN ALIMI GERİ YÜKLE** zorunludur, pencerede var.
 
-- **iOS ürün kimliği `reklamsiz.heropuzzle`** (yeni App Store kaydı `tr.com.herouygulama.heropuzzle` için; Apple bir kimliği aynı uygulamada silinse bile yeniden kullandırmaz, eski kayıtla çakışmasın diye ayrı). Kimlik `www-ios/index.html` içinde sabittir (`scripts/ios-kimlik/yama_ios.py` › 9. bölüm); yönetim panelindeki ürün alanı iOS'ta okunmaz. Satın alma denetimi `reklamsiz` ile başlayan her ürünü tanır, geri yükleme de bu ürünle çalışır.
+- **iOS ürün kimliği `reklamsiz.heropuzzle`** (yeni App Store kaydı `tr.com.herouygulama.heropuzzle` için; Apple bir kimliği aynı uygulamada silinse bile yeniden kullandırmaz, eski kayıtla çakışmasın diye ayrı). Kimlik oyun dosyasında sabittir (`IOS_REKLAMSIZ`; iOS'ta bu, Android'de `reklamsiz` istenir); yönetim panelindeki ürün alanı iOS'ta okunmaz. Satın alma denetimi `reklamsiz` ile başlayan her ürünü tanır, geri yükleme de bu ürünle çalışır.
 - **Hero Coin paketleri iOS'ta satılmaz** (sunucu yalnızca Google Play satın almasını doğrular): iOS'ta Market, coin kazanma yollarını gösterir. App Store Connect'te `hero_coin_*` ürünü açma; açılırsa incelemeye gönderme.
 
 StoreKit ürünü (TestFlight'ta ve App Review'da da) ancak şunlar tamamsa döndürür; biri eksikse pencere "şu an mağazadan yüklenemedi" yazar (Apple TN3186):

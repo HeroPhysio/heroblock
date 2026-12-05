@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Oyunun arena mavisi (v1.3.1; önceden koyu #050817): oyunun pencere zemini, durum ve gezinme çubuklarının arkası
-         (SystemBars bu rengi temadan okur). Oyunun html.arena zemini ile aynı -->
-    <color name="hbArkaPlan">#1D4ED8</color>
-    <!-- Canlı açılış (v1.3.1): açılış sahnesinin derin lacivert-mavi geçişinin üst ve alt rengi. Sistem açılış ekranı, açılış
-         temasının pencere zemini ve WebView zemini (capacitor.config.json android.backgroundColor) hbAcilis ile başlar;
+    <!-- v1.5 Gece İndigosu (iOS ile aynı kimlik; v1.3.1-1.4: arena mavisi #1D4ED8): oyunun pencere zemini, durum ve gezinme
+         çubuklarının arkası (SystemBars bu rengi temadan okur). Oyunun gece zemini (html.gece) ile aynı -->
+    <color name="hbArkaPlan">#0B0A1D</color>
+    <!-- Canlı açılış: açılış sahnesinin gece indigosu geçişinin üst ve alt rengi (v1.5; 1.4'e kadar #0B1120 -> #1E3A8A). Sistem açılış
+         ekranı, açılış temasının pencere zemini ve WebView zemini (capacitor.config.json android.backgroundColor) hbAcilis ile başlar;
          eski WebView'larda açılış sürerken çubukların arkası hbAcilis -> hbAcilisAlt geçişidir (MainActivity) -->
-    <color name="hbAcilis">#0B1120</color>
-    <color name="hbAcilisAlt">#1E3A8A</color>
+    <color name="hbAcilis">#0B0A1D</color>
+    <color name="hbAcilisAlt">#2A1F66</color>
 </resources>
