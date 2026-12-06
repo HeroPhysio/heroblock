@@ -1,0 +1,1 @@
+Geçici: mağaza görselleri (App Store Connect / Play Console'a yükleme için). Yüklemeden sonra bu dal silinir.
