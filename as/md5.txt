@@ -1,0 +1,16 @@
+8dd304152f3f0b386a447d842f3577c9  as/iphone/1-macera.png
+8cbeff50aba28fb28de3595440006bb6  as/iphone/2-bonus.png
+dcf389455aaf6c9c1005c5bf2edb1d0d  as/iphone/3-ates.png
+283aa04565c70014ab153dfd62fd9b22  as/iphone/4-duello.png
+0eff9f6dbf420924b515e74272210ff2  as/iphone/5-lig.png
+6b58baae4cd1f9519a2de94b0d25502a  as/iphone/6-temalar.png
+09560127426e8687f18108b39d6c47c4  as/iphone/7-gunluk.png
+b16f78644e14df7a59a015f5fc210b76  as/iphone/8-market.png
+aa920a283bcdaffda0526a38e378d25f  as/ipad/1-macera.png
+c2110a5175539412383fb325e7d395f1  as/ipad/2-bonus.png
+dfd9d50410ed54c18ce4ba4f344ebc4f  as/ipad/3-ates.png
+dbc72b33e5f75fd9821408d2767273dc  as/ipad/4-duello.png
+8603ecbdcb3e9ac0f931cff308e7cfb3  as/ipad/5-lig.png
+54367b304127e63eb7e44ac2c77797ca  as/ipad/6-temalar.png
+f0f10663750ae3424075c3c3e3a626f2  as/ipad/7-gunluk.png
+eb22ccdadeca93147215b0a5330098c8  as/ipad/8-market.png
