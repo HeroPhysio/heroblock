@@ -3970,7 +3970,7 @@ document.documentElement.classList.add('arena');
     mkPaketAlt: n => n >= 2000 ? 'En çok coin, en iyi fiyat' : n >= 750 ? 'Joker stoku için ideal' : n >= 300 ? 'En çok tercih edilen' : 'Başlangıç paketi',
     mkPaketAria: (n, f) => n + ' Hero Coin' + (f ? ', ' + f : '') + ': satın al',
     mkFiyatYok: 'YENİDEN DENE',
-    mkPaketSite: 'Hero Coin paketleri Google Play\'deki Hero Block uygulamasında satın alınabilir.',
+    mkPaketSite: 'Hero Coin paketleri Google Play ve App Store\'daki Hero Block uygulamasında satın alınabilir.',
     mkPaketYakinda: 'Hero Coin\'i günlük görevlerden, düello galibiyetlerinden ve isteğe bağlı reklamlardan kazanırsın.',
     mkPaketKapali: 'Hero Coin paketleri şu an satışta değil. Biraz sonra tekrar dene.',
     mkPaketYukleniyor: 'Hero Coin paketleri yükleniyor…',
@@ -3984,6 +3984,7 @@ document.documentElement.classList.add('arena');
     mkEngelli: 'Hesabın engelli olduğu için Market kullanılamıyor.',
     mkUrunYok: 'Paket mağazadan alınamadı. Biraz sonra tekrar dene.',
     mkOdemeAciliyor: 'Google Play açılıyor…',
+    mkOdemeAciliyorIos: 'App Store açılıyor…',
     mkOdemeBekliyor: 'Ödemen onay bekliyor. Onaylanınca Hero Coin hesabına eklenir.',
     mkKontrol: 'Önceki satın alman kontrol ediliyor…',
     mkSatinHata: 'Satın alma tamamlanamadı. Tekrar dene.',
@@ -3991,6 +3992,8 @@ document.documentElement.classList.add('arena');
     mkDogrulanamadi: 'Satın alma doğrulanamadı. Ücret alındıysa Google Play birkaç gün içinde iade eder; sorun sürerse bize yaz.',
     mkSonraEklenecek: 'Satın alman alındı; bağlantı gelince Hero Coin hesabına eklenecek.',
     mkKullanildi: 'Bu satın alma daha önce başka bir hesaba eklenmiş.',
+    mkDogrulanamadiIos: 'Satın alma şu an doğrulanamadı; bir sonraki açılışta yeniden denenecek. Sorun sürerse bize yaz.',
+    mkIadeEdildi: 'Bu satın alma iade edilmiş.',
     mkCoinEklendi: n => '+' + n + ' Hero Coin hesabına eklendi!',
     ustCoinAria: n => 'Hero Coin: ' + n + '. Market\'i aç',
     anaReklamBitti: 'YARIN',
@@ -4541,7 +4544,7 @@ document.documentElement.classList.add('arena');
     mkPaketAlt: n => n >= 2000 ? 'Most coins, best price' : n >= 750 ? 'Great for stocking up' : n >= 300 ? 'Most popular' : 'Starter pack',
     mkPaketAria: (n, f) => n + ' Hero Coins' + (f ? ', ' + f : '') + ': buy',
     mkFiyatYok: 'TRY AGAIN',
-    mkPaketSite: 'Hero Coin packs are sold in the Hero Block app on Google Play.',
+    mkPaketSite: 'Hero Coin packs are sold in the Hero Block app on Google Play and the App Store.',
     mkPaketYakinda: 'Earn Hero Coins from daily tasks, duel wins and optional ads.',
     mkPaketKapali: "Hero Coin packs aren't on sale right now. Try again in a bit.",
     mkPaketYukleniyor: 'Loading Hero Coin packs…',
@@ -4555,6 +4558,7 @@ document.documentElement.classList.add('arena');
     mkEngelli: "The Shop isn't available because your account is blocked.",
     mkUrunYok: "Couldn't load the pack from the store. Try again in a bit.",
     mkOdemeAciliyor: 'Opening Google Play…',
+    mkOdemeAciliyorIos: 'Opening the App Store…',
     mkOdemeBekliyor: 'Your payment is pending. Hero Coins will be added once it goes through.',
     mkKontrol: 'Checking your previous purchase…',
     mkSatinHata: "The purchase didn't go through. Try again.",
@@ -4562,6 +4566,8 @@ document.documentElement.classList.add('arena');
     mkDogrulanamadi: "The purchase couldn't be verified. If you were charged, Google Play refunds it within a few days; write to us if it keeps happening.",
     mkSonraEklenecek: "Purchase received; the Hero Coins will be added once you're back online.",
     mkKullanildi: 'This purchase was already added to another account.',
+    mkDogrulanamadiIos: "The purchase couldn't be verified right now; we'll try again next time you open the game. Write to us if it keeps happening.",
+    mkIadeEdildi: 'This purchase was refunded.',
     mkCoinEklendi: n => '+' + n + ' Hero Coins added to your account!',
     ustCoinAria: n => 'Hero Coins: ' + n + '. Open the Shop',
     anaReklamBitti: 'TOMORROW',
@@ -9927,6 +9933,7 @@ document.documentElement.classList.add('arena');
   const K_GOREV_RED = 'blokKahramani.gorevRed';      // sunucunun reddettiği görev ödülleri ['gün:sıra']: bir daha istenmez
   const EKONOMI = { market: { sil: 30, yenile: 20, dondur: 25, paket: 60 }, isim: 50, reklamCoin: 10, reklamGun: 2, gorev: 5, mac: 5, katla: 5,
     duelloJoker: 2, paketler: { hero_coin_100: 100, hero_coin_300: 300, hero_coin_750: 750, hero_coin_2000: 2000 }, iap: false, acik: true,
+    iapIos: false,   // v1.5: sunucu App Store satın almasını doğrulayabiliyor (sürüm 9.3: ekonomide iap_ios)
     // v1.4 (sunucu sürüm 9): macera bölüm ödülü, Ateşli Seri sınırları, tema fiyatları, sandık ödülleri. v9: sunucu yeni işlemleri biliyor
     macera: 10, ates: { oyun: 10, gun: 50 }, tema: [0].concat(Array.from({ length: 16 }, (_, i) => 150 + 10 * i)), sandik: { lig: [20, 35, 50, 75, 100], ust3: 50, mac: 3 }, v9: false,
     // v1.5: sunucunun ödülünü kabul ettiği en yüksek macera bölümü (sunucu 9.1: 50; 9.2'den beri yönetim panelinden). Bunu aşan bölüm
@@ -9959,12 +9966,13 @@ document.documentElement.classList.add('arena');
     EKONOMI.v9 = v9;
     if (v9 && !v9once && Cuzdan) Cuzdan.gonder();
     else if (v9 && EKONOMI.maceraBolum > mbOnce && Cuzdan) Cuzdan.gonder();   // v1.5: sunucu yeni bölümleri kabul etmeye başladı
-    const iapOnce = EKONOMI.iap;
+    const iapOnce = EKONOMI.iap, iapIosOnce = EKONOMI.iapIos;
     EKONOMI.iap = e.iap === true;
+    EKONOMI.iapIos = e.iap_ios === true;
     EKONOMI.acik = e.acik !== false;
     if (typeof cuzdanCiz === 'function') cuzdanCiz();
     // Satın alma doğrulaması açıldı (ayar sunucudan geldi): mağazada tüketilmemiş coin satın almaları işlenir
-    if (EKONOMI.iap && !iapOnce && CoinSatin) CoinSatin.bekleyenleriSor();
+    if (((EKONOMI.iap && !iapOnce) || (EKONOMI.iapIos && !iapIosOnce)) && CoinSatin) CoinSatin.bekleyenleriSor();
   }
   function cuzdanDuzelt(w) {
     if (!w || typeof w !== 'object' || !Number.isFinite(w.coins) || !w.jokers || typeof w.jokers !== 'object') return null;
@@ -10133,6 +10141,7 @@ document.documentElement.classList.add('arena');
     }
     const market = urun => (D.test ? Promise.resolve(null) : cevrimici({ islem: 'market', urun, istek: istekNo() }));
     const satin = (veri, imza) => cevrimici({ islem: 'satin', veri, imza }, 15000);
+    const satinIos = jws => cevrimici({ islem: 'satin_ios', jws }, 15000);   // v1.5: App Store (sunucu 9.3)
     // v1.4: tahta teması (Hero Coin ile, çevrimiçi) ve haftalık ödül sandığı (durum ya da açma)
     const temaAl = k => (D.test ? Promise.resolve(null) : cevrimici({ islem: 'tema', tema: k, istek: istekNo() }));
     const sandik = al => (D.test || !Hesap.acik() ? Promise.resolve(null) : cevrimici(al ? { islem: 'sandik', al: true, istek: istekNo() } : { islem: 'sandik' }));
@@ -10174,7 +10183,7 @@ document.documentElement.classList.add('arena');
     document.addEventListener('visibilitychange', () => { if (!document.hidden && D.sira.length) gonderPlanla(1200); });
     setTimeout(() => { if (D.sira.some(gidebilir)) gonder(); devirDene(); }, 4000);
     return {
-      al, stok, coin, reklamKalan, jokerKullan, reklamOdul, gorevOdul, gorevAlinan, gonder, market, satin, yenile, istekNo,
+      al, stok, coin, reklamKalan, jokerKullan, reklamOdul, gorevOdul, gorevAlinan, gonder, market, satin, satinIos, yenile, istekNo,
       maceraOdul, maceraAlindi, atesOdul, temaAl, sandik,
       cuzdan: () => D.w,
       bilinir: () => !!D.w || !!D.test,
@@ -12456,28 +12465,42 @@ document.documentElement.classList.add('arena');
   $('mkReklam').addEventListener('click', () => reklamCoinIzle('market'));
   $('mkReklamsiz').addEventListener('click', () => { const b = $('btnReklamsiz'); if (b && !b.hidden) b.click(); });
 
-  /* ---- Google Play Hero Coin paketleri (Android uygulaması). Satın alma tüketilebilir (tekrar alınabilir) ve kendiliğinden
-     onaylanmaz: önce sunucu Google'ın imzasını doğrulayıp coini ekler, sonra mağazada tüketilir. Uygulama arada kapanırsa ya da
-     internet yoksa satın alma mağazada tüketilmemiş kalır; açılışta ve uygulamaya dönünce mağazaya sorulup yeniden denenir (sunucu
-     aynı satın almayı bir kez ekler). Doğrulanamayan (imza tutmayan) satın alma tüketilmez: Google 3 gün içinde iade eder. */
+  /* ---- Hero Coin paketleri: Google Play (Android) ve App Store (iOS, v1.5). Satın alma tüketilebilir (tekrar alınabilir) ve
+     kendiliğinden bitirilmez: önce sunucu mağazanın imzasını doğrulayıp coini ekler, sonra mağazada tüketilir (Android) ya da işlem
+     bitirilir (iOS). Uygulama arada kapanırsa ya da internet yoksa satın alma mağazada bekler; açılışta ve uygulamaya dönünce yeniden
+     denenir (sunucu aynı satın almayı bir kez ekler).
+     Android: doğrulanamayan (imza tutmayan) satın alma tüketilmez, Google 3 gün içinde iade eder.
+     iOS: ürün kimliği Google Play'deki + ".heropuzzle" (App Store Connect'teki tüketilebilir ürünler). StoreKit 2 işlemi (JWS) önce
+     cihazdaki sıraya yazılır, sonra sunucuya gider (sürüm 9.3: ?a=cuzdan satin_ios); sunucu ekleyince işlem bitirilir (finishTransaction)
+     ve sıradan silinir. Açılışta bitirilmemiş işlemler StoreKit'e de sorulur (getUnfinishedTransactions); sonradan onaylanan ödeme
+     (ör. Aile Paylaşımı onayı) transactionUpdated olayıyla gelir. Eklentinin bu olayda tüketilebilirleri kendiliğinden bitirmemesi
+     için yaması var (scripts/satin-alma-ios.mjs). Sunucu iOS satın almasını bilmiyorsa (9.3'ten eski: ekonomide iap_ios yok) paketler
+     iOS'ta satışa çıkmaz. */
   var CoinSatin = (() => {
-    let NP = null, android = false;
+    let NP = null, android = false, ios = false;
     try {
       if (UYGULAMA && (typeof CAP.isPluginAvailable !== 'function' || CAP.isPluginAvailable('NativePurchases'))) NP = eklenti('NativePurchases');
-      android = !!NP && typeof CAP.getPlatform === 'function' && CAP.getPlatform() === 'android';
+      const pf = NP && typeof CAP.getPlatform === 'function' ? CAP.getPlatform() : '';
+      android = pf === 'android';
+      ios = pf === 'ios';
     } catch (e) { NP = null; }
+    const IOS_EK = '.heropuzzle';
+    const K_IOS_SIRA = 'blokKahramani.iosCoinSira';   // [{ n: transactionId, jws, urun, t }]: sunucu ekleyene kadar
+    const magazaId = id => (ios ? id + IOS_EK : id);
+    const paketId = m => (!ios ? m : typeof m === 'string' && m.length > IOS_EK.length && m.slice(-IOS_EK.length) === IOS_EK ? m.slice(0, -IOS_EK.length) : '');
     const D = { urunler: {}, soz: null, mesgul: '', isleniyor: new Set(), sonSoru: 0 };
     const yap = (ad, arg) => { try { const p = NP[ad](arg); return p && typeof p.then === 'function' ? p : Promise.resolve(p); } catch (e) { return Promise.reject(e); } };
-    const acik = () => !!NP && android && EKONOMI.iap && EKONOMI.acik && Hesap.acik();
-    const neden = () => (!NP ? 'mkPaketSite' : !android ? 'mkPaketYakinda' : 'mkPaketKapali');
+    const acik = () => !!NP && (android ? EKONOMI.iap : ios ? EKONOMI.iapIos : false) && EKONOMI.acik && Hesap.acik();
+    const neden = () => (!NP ? 'mkPaketSite' : android || ios ? 'mkPaketKapali' : 'mkPaketYakinda');
     const paketMi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(EKONOMI.paketler, id);
     function urunYukle() {
       if (!acik()) return Promise.resolve(null);
       if (D.soz) return D.soz;
       const ids = Object.keys(EKONOMI.paketler);
-      const p = yap('getProducts', { productIdentifiers: ids, productType: 'inapp' }).then(r => {
+      const p = yap('getProducts', { productIdentifiers: ids.map(magazaId), productType: 'inapp' }).then(r => {
         for (const u of (r && Array.isArray(r.products) ? r.products : [])) {
-          if (u && ids.indexOf(u.identifier) >= 0 && typeof u.priceString === 'string' && u.priceString.trim()) D.urunler[u.identifier] = { fiyat: u.priceString.trim().slice(0, 24) };
+          const id = u && paketId(u.identifier);
+          if (id && ids.indexOf(id) >= 0 && typeof u.priceString === 'string' && u.priceString.trim()) D.urunler[id] = { fiyat: u.priceString.trim().slice(0, 24) };
         }
       }, () => null).then(() => { D.soz = null; if (!ovMarket.hidden) marketCiz(); return D.urunler; });
       D.soz = p;
@@ -12488,23 +12511,30 @@ document.documentElement.classList.add('arena');
       if (!acik() || D.mesgul || !paketMi(id)) return;
       if (!D.urunler[id]) { await urunYukle(); if (!D.urunler[id]) { mkDurum('mkUrunYok', null, 'kotu'); return; } }
       D.mesgul = id;
-      mkDurum('mkOdemeAciliyor');
+      mkDurum(ios ? 'mkOdemeAciliyorIos' : 'mkOdemeAciliyor');
       marketCiz();
       if (!await Hesap.hazirla(true)) { D.mesgul = ''; mkDurum('mkBaglantiYok', null, 'kotu'); marketCiz(); return; }
       let t = null;
       try {
-        t = await yap('purchaseProduct', { productIdentifier: id, productType: 'inapp', isConsumable: true, autoAcknowledgePurchases: false });
+        t = await yap('purchaseProduct', { productIdentifier: magazaId(id), productType: 'inapp', isConsumable: true, autoAcknowledgePurchases: false });
       } catch (e) {
         D.mesgul = '';
         const k = String((e && e.code) || '') + ' ' + String((e && e.message) || e || '');
         if (/USER_CANCEL|cancel/i.test(k)) mkDurum('');
         else if (/pending/i.test(k)) mkDurum('mkOdemeBekliyor');
-        else if (/ALREADY_OWNED|already owned/i.test(k)) { mkDurum('mkKontrol'); bekleyenleriSor(true); }
+        else if (!ios && /ALREADY_OWNED|already owned/i.test(k)) { mkDurum('mkKontrol'); bekleyenleriSor(true); }
         else mkDurum('mkSatinHata', null, 'kotu');
         marketCiz();
         return;
       }
       D.mesgul = '';
+      if (ios) {
+        const k = iosKayit(t);
+        if (!k) { mkDurum('mkSonraEklenecek'); marketCiz(); bekleyenleriSor(true); return; }   // JWS gelmediyse StoreKit'e yeniden sorulur
+        iosSiraEkle(k);
+        await iosIsle(k, true);
+        return;
+      }
       if (t && t.purchaseState != null && String(t.purchaseState) !== '1') { mkDurum('mkOdemeBekliyor'); marketCiz(); return; }
       await isle(t, true);
     }
@@ -12518,15 +12548,7 @@ document.documentElement.classList.add('arena');
       const d = await Cuzdan.satin(t.originalJson, t.signature);
       if (d && d.ok) {
         await tuket(token);
-        const c = d.purchase ? sayiAl(d.purchase.coins) : 0;
-        if (d.purchase && d.purchase.new) {
-          Sound.allClear();
-          buzz([20, 40, 20]);
-          const m = yaz('mkCoinEklendi', c);
-          if (!ovMarket.hidden) mkDurum('mkCoinEklendi', c, 'iyi'); else toast(m, 4200);
-          announce(m);
-          konfetiPatlat(window.innerWidth / 2, window.innerHeight * 0.3, REDUCED ? 20 : 70, 0.9);
-        } else if (oyuncu) mkDurum('mkCoinEklendi', c, 'iyi');
+        eklendi(d, oyuncu);
       } else if (d && d.ok === false && d.hata === 'kullanildi') {
         await tuket(token);
         if (oyuncu) mkDurum('mkKullanildi', null, 'kotu');
@@ -12536,24 +12558,94 @@ document.documentElement.classList.add('arena');
       D.isleniyor.delete(token);
       if (!ovMarket.hidden) marketCiz();
     }
+    function eklendi(d, oyuncu) {
+      const c = d.purchase ? sayiAl(d.purchase.coins) : 0;
+      if (d.purchase && d.purchase.new) {
+        Sound.allClear();
+        buzz([20, 40, 20]);
+        const m = yaz('mkCoinEklendi', c);
+        if (!ovMarket.hidden) mkDurum('mkCoinEklendi', c, 'iyi'); else toast(m, 4200);
+        announce(m);
+        konfetiPatlat(window.innerWidth / 2, window.innerHeight * 0.3, REDUCED ? 20 : 70, 0.9);
+      } else if (oyuncu) mkDurum('mkCoinEklendi', c, 'iyi');
+    }
     async function tuket(token) {
       try { await yap('consumePurchase', { purchaseToken: token }); } catch (e) { /* tüketilemedi: sonraki açılışta yeniden */ }
     }
+
+    // ---- iOS (App Store): StoreKit 2 işlemi cihazdaki sırada bekler, sunucu ekleyince bitirilir
+    function iosKayit(t) {
+      const n = t && t.transactionId != null ? String(t.transactionId) : '';
+      const jws = t && typeof t.jwsRepresentation === 'string' ? t.jwsRepresentation : '';
+      if (!/^[0-9]{1,30}$/.test(n) || jws.length < 100 || jws.length > 20000 || !paketMi(paketId(t.productIdentifier))) return null;
+      return { n, jws, urun: t.productIdentifier, t: Date.now() };
+    }
+    const iosSira = () => (v => (Array.isArray(v) ? v.filter(k => k && /^[0-9]{1,30}$/.test(k.n) && typeof k.jws === 'string') : []))(store.get(K_IOS_SIRA, []));
+    function iosSiraEkle(k) {
+      const l = iosSira().filter(x => x.n !== k.n);
+      l.push(k);
+      store.set(K_IOS_SIRA, l.slice(-20));
+    }
+    const iosSiradanSil = n => store.set(K_IOS_SIRA, iosSira().filter(x => x.n !== n));
+    async function iosBitir(n) {
+      try { await yap('finishTransaction', { transactionId: n }); } catch (e) { /* StoreKit'te bulunamadı ya da zaten bitti */ }
+    }
+    async function iosIsle(k, oyuncu) {
+      if (!k || D.isleniyor.has(k.n)) return;
+      D.isleniyor.add(k.n);
+      if (oyuncu) { mkDurum('mkDogrulaniyor'); marketCiz(); }
+      const d = acik() ? await Cuzdan.satinIos(k.jws) : null;
+      if (d && d.ok) {
+        await iosBitir(k.n);
+        iosSiradanSil(k.n);
+        eklendi(d, oyuncu);
+      } else if (d && d.ok === false && (d.hata === 'kullanildi' || d.hata === 'iade')) {
+        await iosBitir(k.n);
+        iosSiradanSil(k.n);
+        if (oyuncu) mkDurum(d.hata === 'iade' ? 'mkIadeEdildi' : 'mkKullanildi', null, 'kotu');
+      } else if (d && d.ok === false && (d.hata === 'imza' || d.hata === 'gecersiz')) {
+        if (oyuncu) mkDurum('mkDogrulanamadiIos', null, 'kotu');   // sırada kalır: sonraki açılışta yeniden denenir
+      } else if (oyuncu) mkDurum('mkSonraEklenecek');
+      D.isleniyor.delete(k.n);
+      if (!ovMarket.hidden) marketCiz();
+    }
+    // StoreKit'ten gelen bitirilmemiş coin işlemleri (açılış, uygulamaya dönüş, sonradan onaylanan ödeme)
+    function iosIslemler(liste, oyuncu) {
+      for (const t of (Array.isArray(liste) ? liste : [])) {
+        if (!t || t.revocationDate) continue;
+        const k = iosKayit(t);
+        if (k) { iosSiraEkle(k); iosIsle(k, oyuncu); }
+      }
+    }
+    if (ios) {
+      try {
+        const dinle = NP.addListener && NP.addListener('transactionUpdated', t => { if (t && paketMi(paketId(t.productIdentifier))) iosIslemler([t], false); });
+        if (dinle && typeof dinle.catch === 'function') dinle.catch(() => {});
+      } catch (e) { /* eklenti olayı yok */ }
+    }
+
     // Mağazada tüketilmemiş coin satın almaları (açılışta Reklamsız denetimi bu listeyi buraya da verir)
     function bekleyenler(liste) {
+      if (ios) { bekleyenleriSor(false); return; }
       if (!acik() || !Array.isArray(liste)) return;
       for (const t of liste) if (t && paketMi(t.productIdentifier) && String(t.purchaseState) === '1') isle(t, false);
     }
     function bekleyenleriSor(oyuncu) {
       if (!acik() || (!oyuncu && Date.now() - D.sonSoru < 30000)) return;
       D.sonSoru = Date.now();
+      if (ios) {
+        for (const k of iosSira()) iosIsle(k, false);
+        yap('getUnfinishedTransactions', {}).then(r => iosIslemler(r && r.transactions, false), () => null);
+        return;
+      }
       yap('getPurchases', { productType: 'inapp' }).then(r => {
         const l = r && Array.isArray(r.purchases) ? r.purchases : [];
         bekleyenler(l);
         if (oyuncu && !l.some(t => t && paketMi(t.productIdentifier))) mkDurum('mkSatinHata', null, 'kotu');
       }, () => { if (oyuncu) mkDurum('mkBaglantiYok', null, 'kotu'); });
     }
-    return { acik, neden, urunYukle, satinAl, bekleyenler, bekleyenleriSor, urun: id => D.urunler[id] || null, mesgul: () => D.mesgul, yukleniyor: () => !!D.soz };
+    return { acik, neden, urunYukle, satinAl, bekleyenler, bekleyenleriSor, urun: id => D.urunler[id] || null, mesgul: () => D.mesgul, yukleniyor: () => !!D.soz,
+      iosSira, magazaId };
   })();
   function coinSatinBekleyen(liste) { CoinSatin.bekleyenler(liste); }
 
@@ -15140,6 +15232,8 @@ document.documentElement.classList.add('arena');
       cuzdan: () => ({ w: Cuzdan.cuzdan(), coin: Cuzdan.coin(), sira: Cuzdan.sira(), stok: { dondur: jkStok('dondur'), yenile: jkStok('yenile'), sil: jkStok('sil') },
         reklamKalan: Cuzdan.reklamKalan(), ekonomi: JSON.parse(JSON.stringify(EKONOMI)) }),
       cuzdanAl: w => Cuzdan.al(w, true),
+      // v1.5: Hero Coin satın alması (iOS: cihazdaki işlem sırası, bekleyenleri hemen sor)
+      coinSatin: { acik: () => CoinSatin.acik(), sira: () => CoinSatin.iosSira(), sor: () => CoinSatin.bekleyenleriSor(true), magazaId: id => CoinSatin.magazaId(id) },
       cuzdanGonder: () => Cuzdan.gonder(),
       cuzdanYenile: () => Cuzdan.yenile(),
       sesKok: k => sesKok(k),

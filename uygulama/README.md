@@ -57,6 +57,7 @@ kaydı ve Android AdMob kimlikleri değişmedi; simge de iOS simgesinin aynısı
 - **iOS reklamları Android kuralıyla:** geçiş reklamı en az 2 oyun ve 90 sn arayla (ön yükleme, eskiyen reklamın yenilenmesi aynı).
 - **Skor sunucusu 9.2:** yönetim paneli › Ekonomi › **Macera bölüm sayısı** (varsayılan 100). Uygulama sunucunun sınırından yüksek bölümün
   ödülünü göndermez, sırada tutar; sınır artınca gönderir.
+- **iOS'ta Hero Coin paketleri** (App Store, tüketilebilir; skor sunucusu 9.3 doğrular). Ayrıntı: Reklamsız oyun › App Store Connect.
 
 ## Derleme (bilgisayar gerekmez)
 
@@ -202,7 +203,7 @@ Sitenin kökünde `app-ads.txt` yayında: `google.com, pub-1035107027510605, DIR
 
 ## Reklamsız oyun (uygulama içi satın alma)
 
-Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit 2) eklentisiyle **tek seferlik** bir ürün satar: **REKLAMSIZ OYUN**. Satın alan oyuncuda şerit ve oyun arası reklam çıkmaz; ödüllü reklamlar (joker hakkı, ikinci şans) isteğe bağlı kalır. Sitede satın alma yoktur.
+Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit 2) eklentisiyle **tek seferlik** bir ürün satar: **REKLAMSIZ OYUN**. Ayrıca Market'te tüketilebilir **Hero Coin paketleri** (Google Play'de 1.3'ten, App Store'da 1.5'ten beri; aşağıya bak). Satın alan oyuncuda şerit ve oyun arası reklam çıkmaz; ödüllü reklamlar (joker hakkı, ikinci şans) isteğe bağlı kalır. Sitede satın alma yoktur.
 
 - **Ana menüde REKLAMLARI KALDIR** düğmesi (mağazanın fiyatıyla) ve **oyun her açıldığında** (ve uygulamaya 30 dakikadan uzun aradan sonra dönülünce) bir kez küçük bir pencere: başlık, açıklama, **SATIN AL ₺100,00**, **ŞİMDİ DEĞİL**, **SATIN ALIMI GERİ YÜKLE**. Pencere ana menü açıkken çıkar; takma ad, izin (UMP) ya da başka bir pencere varken bekler, oyuncu o arada oyuna başladıysa çıkmaz.
 - **Düğme her zaman görünür:** REKLAMLARI KALDIR, mağaza ürünü göndermese de (internet yok, ürün mağazada henüz hazır değil) fiyatsız durur. Pencere ürünün durumunu yazar (**Fiyat mağazadan alınıyor…** / **şu an mağazadan yüklenemedi**); **SATIN AL** ürünü hemen yeniden ister, fiyat gelince ödeme ekranı açılır; **SATIN ALIMI GERİ YÜKLE** her zaman çalışır. Açılış penceresi ise yalnızca ürün (fiyat) gelince çıkar. Düğmenin görünmediği durumlar: satış panelden kapalı, oyuncu zaten satın almış, sitede (tarayıcı).
@@ -223,7 +224,8 @@ Uygulama, `@capgo/native-purchases` (8.9.16; Google Play Billing 9, iOS StoreKit
 Uygulama › **Uygulama İçi Satın Almalar** › **Tüketilmeyen** (Non-Consumable): ürün kimliği **`reklamsiz.heropuzzle`**, fiyat 100 TRY'ye en yakın basamak, görünen ad ve açıklama (mağaza metinleri dosyasında). İlk ürün, uygulamanın bir sürümüyle birlikte incelemeye gönderilir (sürüm sayfası › **Uygulama İçi Satın Almalar ve Abonelikler** bölümünde ürünü seç). iOS'ta **SATIN ALIMI GERİ YÜKLE** zorunludur, pencerede var.
 
 - **iOS ürün kimliği `reklamsiz.heropuzzle`** (yeni App Store kaydı `tr.com.herouygulama.heropuzzle` için; Apple bir kimliği aynı uygulamada silinse bile yeniden kullandırmaz, eski kayıtla çakışmasın diye ayrı). Kimlik oyun dosyasında sabittir (`IOS_REKLAMSIZ`; iOS'ta bu, Android'de `reklamsiz` istenir); yönetim panelindeki ürün alanı iOS'ta okunmaz. Satın alma denetimi `reklamsiz` ile başlayan her ürünü tanır, geri yükleme de bu ürünle çalışır.
-- **Hero Coin paketleri iOS'ta satılmaz** (sunucu yalnızca Google Play satın almasını doğrular): iOS'ta Market, coin kazanma yollarını gösterir. App Store Connect'te `hero_coin_*` ürünü açma; açılırsa incelemeye gönderme.
+- **Hero Coin paketleri (1.5'ten beri iOS'ta da):** App Store Connect › Uygulama İçi Satın Almalar › **Tüketilebilir** (Consumable): `hero_coin_100.heropuzzle`, `hero_coin_300.heropuzzle`, `hero_coin_750.heropuzzle`, `hero_coin_2000.heropuzzle` (Google Play kimliği + `.heropuzzle`; coin miktarı sunucudaki pakete göre). Satın alma akışı: StoreKit 2 ödemesi → işlem (JWS) cihazdaki sıraya yazılır → skor sunucusu (sürüm 9.3) Apple'ın imzasını kök sertifikaya (Apple Root CA - G3) kadar doğrular ve coini ekler → işlem bitirilir (`finishTransaction`). İnternet yoksa ya da uygulama arada kapanırsa işlem bitirilmez; açılışta ve uygulamaya dönünce yeniden denenir (sunucu aynı işlemi bir kez ekler). Sandbox (TestFlight, App Review) satın almaları da eklenir, yönetim panelinde "test" diye ayrı sayılır. Sunucu 9.3'ten eskiyse iOS'ta paketler satışa çıkmaz.
+- **Eklenti yaması:** `@capgo/native-purchases` uygulama dışında tamamlanan işlemleri (ör. sonradan onaylanan ödeme) kendiliğinden bitirir; coin eklenmeden bitmesin diye `scripts/satin-alma-ios.mjs` bunu yalnızca tüketilebilir ürünler için kapatır. `npx cap sync` sonrasında kendiliğinden çalışır (package.json kancası); eklentinin kodu beklenen biçimde değilse hata verip durur.
 
 StoreKit ürünü (TestFlight'ta ve App Review'da da) ancak şunlar tamamsa döndürür; biri eksikse pencere "şu an mağazadan yüklenemedi" yazar (Apple TN3186):
 - Ürün kimliği tam olarak `reklamsiz.heropuzzle`, fiyatı ve en az bir dil için görünen adı / açıklaması girilmiş (durum: **Gönderilmeye Hazır**, "Eksik Meta Veri" değil).
