@@ -18,6 +18,8 @@ const GOOGLE_TEST = '3940256099942544'; // Google'ın test yayıncı numarası
 const UYGULAMA = /^ca-app-pub-(\d{16})~(\d{10})$/;
 const BIRIM = /^ca-app-pub-(\d{16})\/(\d{10})$/;
 const BIRIMLER = ['banner', 'interstitial', 'rewarded'];
+// v1.6: isteğe bağlı yedek birim ('Ödüllü geçiş' biçimi): ödüllü reklam yüklenemezse oyun bunu yükler. Varsa aynı kurallarla denetlenir
+const ISTEGE_BAGLI = ['rewardedInterstitial'];
 const PLATFORMLAR = ['android', 'ios'];
 const HEDEF = {
   android: join(KOK, 'android', 'app', 'src', 'main', 'assets', 'public'),
@@ -55,6 +57,14 @@ for (const p of PLATFORMLAR) {
     if (!m) dur(`${p}.${f} biçimi yanlış: "${v}" (ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY olmalı; '/' işaretine dikkat)`);
     if (m[1] !== u[1] && m[1] !== GOOGLE_TEST) dur(`${p}.${f} başka bir AdMob hesabının birimi (birim: ${m[1]}, uygulama: ${u[1]})`);
     if (m[1] === GOOGLE_TEST) test++;
+    oyun[p][f] = v;
+  }
+  for (const f of ISTEGE_BAGLI) {
+    if (a[f] === undefined || a[f] === null || String(a[f]).trim() === '') continue;
+    const v = String(a[f]).trim();
+    const m = BIRIM.exec(v);
+    if (!m) dur(`${p}.${f} biçimi yanlış: "${v}" (ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY olmalı; '/' işaretine dikkat)`);
+    if (m[1] !== u[1] && m[1] !== GOOGLE_TEST) dur(`${p}.${f} başka bir AdMob hesabının birimi (birim: ${m[1]}, uygulama: ${u[1]})`);
     oyun[p][f] = v;
   }
   ozet.push(`${p}: ${test === 4 ? 'Google TEST kimlikleri (gerçek reklam çıkmaz)' : test === 0 ? 'GERÇEK kimlikler' : 'karışık (bazı kimlikler hâlâ test)'}`);

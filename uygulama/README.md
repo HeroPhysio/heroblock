@@ -59,6 +59,27 @@ kaydı ve Android AdMob kimlikleri değişmedi; simge de iOS simgesinin aynısı
   ödülünü göndermez, sırada tutar; sınır artınca gönderir.
 - **iOS'ta Hero Coin paketleri** (App Store, tüketilebilir; skor sunucusu 9.3 doğrular). Ayrıntı: Reklamsız oyun › App Store Connect.
 
+### 1.6'da değişenler (skor sunucusu 9.5 gerekir)
+
+- **iOS reklamları:** iOS da Android'in sağlam akışını kullanır: reklam altyapısı açılışta kurulur, ödüllü ve geçiş reklamı önceden
+  yüklenir, yüklenemezse 3, 6, 12… sn arayla yeniden denenir, takılan istek 30 sn'de bırakılır. 1.5'te izin (UMP) bilgisi alınamayınca
+  altyapı hiç kurulmuyordu (takip izni de sorulmuyordu). Artık izin bilgisi alınamazsa önceki oturumun izniyle (Google'ın önerisi) ya da
+  üç denemeden sonra kurulur. Takip izni penceresi açılış animasyonu bitince çıkar. AdMob'daki Avrupa izin mesajına iOS uygulaması eklendi.
+- **Yedek ödüllü reklam:** ödüllü reklam art arda yüklenemezse `admob.config.json` › `rewardedInterstitial` (Ödüllü geçiş biçimli birim)
+  yüklenir ve oyuncu ödül düğmesine dokununca o gösterilir. Diğer kimlikler değişmedi; geçiş reklamı kuralı (2 oyun VE 90 sn) aynı.
+- **Reklam sağlığı:** oyuncuya görünen bir tanılama ekranı yok. Uygulama her oturumda kimliksiz reklam sayaçlarını (yükleme, gösterim,
+  hata kodu, izin ve takip izni durumu) sunucuya gönderir; yönetim paneli › Gelir › **Reklam sağlığı** (günlük toplamlar, 30 gün).
+- **Hero Coin ekonomisi:** kazançlar azaldı (macera +3, her 10. bölüm +15; görev +4; düello galibiyeti +3; Ateşli Seri oyun başına 3;
+  sandık 10-50). **Reklam İzle & Kazan** Market'in en üstünde: günde 5 kez +10.
+- **Jokerler:** yeni **SATIR/SÜTUN TEMİZLE** (çubukta TEMİZLE; 50 coin): dokunulan karenin satırını ya da sütununu (ipucundaki ↔/↕ ile)
+  temizler. Her oyunda yalnızca **1 ücretsiz DÖNDÜR**; diğer haklar stoktan ya da reklamla (oyun başına her jokerden bir kez), sonrası Market.
+  DÖNDÜR 15 coin; 4'lü paket 95.
+- **Kupa Kalkanı:** düelloyu kaybeden 20 coinle kupasını korur (günde 3; reklamla korumanın yanında).
+- **Profil çerçeveleri:** BRONZ 300 … TAÇ 3.000 coin; profilde alınır, lig rozetinin çevresinde profilde, lig sıralamasında, arkadaş
+  listesinde ve düelloda görünür.
+- **Temalar:** KAHVE kaldırıldı (ödenen coin sunucuda iade edildi). Mağazada 10 tahta teması (400 / 750 / 1.200 / 2.000 coin);
+  satıştan kalkan temalar sahiplerinde kalır. Rekorla ücretsiz açılma kalktı (1.5'te açılanlar korunur).
+
 ## Derleme (bilgisayar gerekmez)
 
 İkisi de GitHub'da, **Actions** sekmesinden **Run workflow** ile çalışır:
