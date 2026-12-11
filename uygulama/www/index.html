@@ -164,7 +164,9 @@ document.documentElement.classList.add('arena');
   #dragEl { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; visibility: hidden; will-change: transform, opacity; transform-origin: 50% 50%; }
   #dragEl.on { visibility: visible; }
 
-  /* Parlayıp sönen birkaç yıldız: küçük öğeler, yalnızca opaklık animasyonu */
+  /* Birkaç sabit yıldız: küçük öğeler, her biri farklı parlaklıkta (buildTwinkle). v1.6.1: yanıp sönmez. Ekrana dağılmış
+     sürekli animasyon, tahtada hiçbir şey kıpırdamazken bile ekranın tamamını saniyede 60 kez yeniden çizdiriyordu
+     (telefon ısınır, kendini yavaşlatır, oyun takılır) */
   #twinkle { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   #twinkle i {
     position: absolute;
@@ -174,9 +176,7 @@ document.documentElement.classList.add('arena');
     border-radius: 50%;
     background: var(--star1, #d4e7ff);
     box-shadow: 0 0 4px 1px var(--star1g, rgba(166, 205, 255, .75));
-    opacity: .2;
-    will-change: opacity;
-    animation: twinkle 3s ease-in-out infinite alternate;
+    opacity: .4;
   }
   #twinkle i.g { background: var(--star2, #ffe8a8); box-shadow: 0 0 4px 1px var(--star2g, rgba(255, 215, 106, .75)); }
 
@@ -1796,7 +1796,6 @@ document.documentElement.classList.add('arena');
   html.arena .bt-kilit { background: #dfe6f2; border-color: rgba(91, 107, 140, .45); color: #4b5d84; }
 
   /* Tüm süreğen animasyonlar yalnızca opaklık ve dönüşüm kullanır: GPU'da, çizim yapmadan oynar */
-  @keyframes twinkle { from { opacity: .1; } to { opacity: .7; } }
   @keyframes ringPulse { from { opacity: .6; } to { opacity: 1; } }
   @keyframes hlPulse { from { opacity: .72; } to { opacity: 1; } }
   @keyframes hintPulse { from { opacity: .55; } to { opacity: .92; } }
@@ -1815,10 +1814,11 @@ document.documentElement.classList.add('arena');
   @keyframes ov-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes card-in { from { opacity: 0; transform: translateY(20px) scale(.9); } to { opacity: 1; transform: none; } }
   @keyframes pulse { 50% { transform: scale(1.06); } }
-  body.modal #twinkle i, body.modal #ring, body.modal #hint { animation-play-state: paused; }
+  /* v1.6.1: görünmeyen animasyon da durur (kombo halesi kapalıyken ya da ateşte gizliyken). Süren tek bir animasyon bile
+     telefonun ekranı her karede yeniden birleştirmesine yol açar */
+  body.modal #ring, body.modal #hint, #ringWrap:not(.acik) #ring, body.ates #ring { animation-play-state: paused; }
   @media (prefers-reduced-motion: reduce) {
-    #twinkle i, #ring, #hl.pulse, #hint, #notice, .overlay, .card, .badge, .hud-best.urgent #hudBest, .lb, .lb-trophy, .lb-skel { animation: none; }
-    #twinkle i { opacity: .5; }
+    #ring, #hl.pulse, #hint, #notice, .overlay, .card, .badge, .hud-best.urgent #hudBest, .lb, .lb-trophy, .lb-skel { animation: none; }
     .float { animation: floatFade .95s linear both; }
   }
 
@@ -2075,10 +2075,12 @@ document.documentElement.classList.add('arena');
   @keyframes asAkis { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(64px, 64px, 0); } }
   .ana-sahne .as-hale { left: var(--hx); top: var(--hy); width: 560px; height: 560px; margin: -280px 0 0 -280px;
     background: radial-gradient(closest-side, rgba(255, 255, 255, .34), rgba(191, 219, 254, .14) 55%, transparent); }
-  .ana-sahne .as-isin { left: var(--hx); top: var(--hy); width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax;
+  /* v1.6.1: katman yalnızca görünen daire kadar (112vmax; 1.6'da 240vmax, ekranın ~12 katı). Maske aynı yarıçapta biter
+     (24vmax'ta %55, 55,2vmax'ta saydam): görüntü aynı, dönen katman ~%78 küçük */
+  .ana-sahne .as-isin { left: var(--hx); top: var(--hy); width: 112vmax; height: 112vmax; margin: -56vmax 0 0 -56vmax;
     background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .11) 0deg 6deg, rgba(255, 255, 255, 0) 6deg 16deg);
-    -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .55) 20%, transparent 46%);
-            mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .55) 20%, transparent 46%);
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .55) 42.857%, transparent 98.571%);
+            mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .55) 42.857%, transparent 98.571%);
     will-change: transform; animation: asDon 150s linear infinite; }
   @keyframes asDon { to { transform: rotate(360deg); } }
   .ana-sahne .as-bulut { left: -12%; right: -12%; top: 0; height: 30vh;
@@ -2169,8 +2171,11 @@ document.documentElement.classList.add('arena');
   body.ates:not(.modal) #atesVinyet { opacity: 1; }
   @keyframes atesKor { from { opacity: .55; } to { opacity: 1; } }
   @keyframes atesVinyet { 0% { opacity: .5; } 60% { opacity: 1; } 100% { opacity: .78; } }
+  /* v1.6.1: !important gerekli. Ateş katmanlarının kendi (daha belirgin) kurallarındaki "animation" kısaltması bu duraklatmayı
+     eziyordu; ateş kapalıyken 8 animasyon görünmez halde oynamaya devam ediyordu */
   body:not(.ates) #atesZemin i, body:not(.ates) #atesVinyet, body.modal #atesZemin i, body.modal #atesVinyet,
-  #atesWrap:not(.on) *, #atesWrap:not(.on) *::before, body.modal #atesWrap *, body.modal #atesWrap *::before, body.modal #atesSayac, body.modal #atesSayac * { animation-play-state: paused; }
+  #atesWrap:not(.on) *, #atesWrap:not(.on) *::before, #atesWrap:not(.on) *::after, body.modal #atesWrap *, body.modal #atesWrap *::before,
+  body.modal #atesWrap *::after, body.modal #atesSayac, body.modal #atesSayac * { animation-play-state: paused !important; }
 
   #atesWrap { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 0; }
   #atesWrap.on { opacity: 1; }
@@ -2632,7 +2637,7 @@ document.documentElement.classList.add('arena');
   .x2-patla::before { animation: none; }
   @keyframes x2Nabiz { from { opacity: .8; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
   @keyframes x2Patla { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 1; transform: scale(1.45); } 100% { opacity: 0; transform: scale(2.2); } }
-  body.modal #x2Hucre::before { animation-play-state: paused; }
+  body.modal #x2Hucre::before, #x2Hucre:not(.on)::before { animation-play-state: paused; }   /* v1.6.1: görünmezken de durur */
   .float-bonus { font-size: calc(var(--cs, 40px) * .64); color: #ffe7a6; text-shadow: 0 .06em 0 #7a4a00, 0 0 .07em rgba(4, 8, 26, .95), 0 0 .3em rgba(255, 180, 40, .8); }
   @media (prefers-reduced-motion: reduce) {
     #x2Hucre::before, .ios-cubuk[data-tur="ates"] .ios-alev { animation: none; }
@@ -5313,7 +5318,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6';
+  const OYUN_SURUM = '1.6.1';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
@@ -6042,7 +6047,7 @@ document.documentElement.classList.add('arena');
   function animateTray(ms) { trayAnimUntil = Math.max(trayAnimUntil, performance.now() + ms); trayDirty = true; wake(); }
 
   /* ================= Yerleşim ================= */
-  const L = { W: 0, H: 0, dpr: 1, fxDpr: 1, cs: 40, bs: 320, fp: 8, bx: 0, by: 0, mode: 'col', hud: { x: 0, y: 0, w: 0, h: 0 }, tray: { x: 0, y: 0, w: 0, h: 0 }, jk: { x: 0, y: 0, w: 0, h: 0 }, slotW: 0, footY: 0 };
+  const L = { W: 0, H: 0, dpr: 1, fxDpr: 1, rafDpr: 1, cs: 40, bs: 320, fp: 8, bx: 0, by: 0, mode: 'col', hud: { x: 0, y: 0, w: 0, h: 0 }, tray: { x: 0, y: 0, w: 0, h: 0 }, jk: { x: 0, y: 0, w: 0, h: 0 }, slotW: 0, footY: 0 };
   const REG = { x: 0, y: 0, w: 0, h: 0 };          // tahta bölgesi: bloklar ve önizleme katmanları yalnızca burayı kaplar
   const TRG = { x: 0, y: 0, w: 0, h: 0 };          // raf bölgesi
   const FP = 0.026, HUD_K = 0.31, G1 = 0.06, G2 = 0.055, TRAY_K = 0.4, PANEL_K = 0.95, GX = 0.06, MAX_B = 600;
@@ -6139,6 +6144,9 @@ document.documentElement.classList.add('arena');
     L.W = W; L.H = H; L.dpr = dpr;
     // Hızlı hareket eden efektler (patlama, kıvılcım) en çok 2x: her karede daha az piksel, gözle fark edilmez
     L.fxDpr = Math.min(dpr, 2);
+    // v1.6.1: raf da en çok 2x. Yeni parçaların girişinde ve parça kalkarken karelerin çoğunda yeniden çizilir; küçük parçalarda
+    // fark seçilmez. Tahta, önizleme ve sürüklenen parça tam çözünürlükte (seyrek çizilir, keskin kalır)
+    L.rafDpr = Math.min(dpr, 2);
     const m = clamp(Math.min(W, H) * 0.03, 8, 22);
     const aw = Math.max(120, W - ins.l - ins.r - 2 * m);
     const ah = Math.max(120, H - ins.t - ins.b - ba - 2 * m - FOOT_H);
@@ -6199,7 +6207,7 @@ document.documentElement.classList.add('arena');
     sizeLayer(canvas, ctx, 0, 0, W, H, L.fxDpr);
     sizeLayer(cvCells, cctx, REG.x, REG.y, REG.w, REG.h);
     sizeLayer(cvHl, hctx, REG.x, REG.y, REG.w, REG.h);
-    sizeLayer(cvTray, tctx, TRG.x, TRG.y, TRG.w, TRG.h);
+    sizeLayer(cvTray, tctx, TRG.x, TRG.y, TRG.w, TRG.h, L.rafDpr);
     // Sürükleme tuvali: en uzun parçayı (5 blok) alacak kare
     dragSize = Math.ceil((5 * cs + 2 * rp) * dpr) / dpr;
     dragEl.width = dragEl.height = Math.round(dragSize * dpr);
@@ -6731,8 +6739,7 @@ document.documentElement.classList.add('arena');
       if (Math.random() < 0.25) el.className = 'g';
       el.style.left = x.toFixed(1) + 'px';
       el.style.top = y.toFixed(1) + 'px';
-      el.style.animationDuration = rand(2.2, 4.6).toFixed(2) + 's';
-      el.style.animationDelay = (-rand(0, 4.6)).toFixed(2) + 's';
+      el.style.opacity = rand(0.15, 0.7).toFixed(2);   // v1.6.1: yanıp sönmek yerine her yıldız kendi parlaklığında sabit
       frag.appendChild(el);
       placed++;
     }
@@ -6808,6 +6815,7 @@ document.documentElement.classList.add('arena');
       hudCombo.textContent = fmt(hamleKalan);
       pipsEl.hidden = true;
       ringWrap.style.opacity = '0';
+      ringWrap.classList.remove('acik');   // v1.6.1: görünmezken atma animasyonu durur
     } else if (key !== comboKey) {
       if (hudComboBox.classList.contains('hamle')) { hudComboBox.classList.remove('hamle', 'az'); hudComboLabel.textContent = yaz('kombo'); pipsEl.hidden = false; }
       sidesChanged = true;
@@ -6823,6 +6831,7 @@ document.documentElement.classList.add('arena');
       pips.forEach((el, k) => el.classList.toggle('on', k < comboMoves));
       const ringOn = combo >= 2 && gameState === 'play';
       ringWrap.style.opacity = ringOn ? String(clamp(0.35 + combo * 0.1, 0, 1)) : '0';
+      ringWrap.classList.toggle('acik', ringOn);
     }
     if (sidesChanged && scoreText) fitScore();
     atesCiz();
@@ -15777,7 +15786,7 @@ document.documentElement.classList.add('arena');
       setBest: v => setBest(v),
       info: () => ({
         mode: L.mode, cs: L.cs, bx: L.bx, by: L.by, bs: L.bs, fp: L.fp, tray: L.tray, slotW: L.slotW, hud: L.hud,
-        state: gameState, score, combo, comboMoves, best, moves, linesTotal, maxCombo, theme: themeIdx, themeName: THEMES[Math.max(0, themeIdx)].name, dpr: L.dpr, fxDpr: L.fxDpr, kip,
+        state: gameState, score, combo, comboMoves, best, moves, linesTotal, maxCombo, theme: themeIdx, themeName: THEMES[Math.max(0, themeIdx)].name, dpr: L.dpr, fxDpr: L.fxDpr, rafDpr: L.rafDpr, kip,
         board: Array.from(board), pieces: tray.map(p => p && { id: p.shape.id, w: p.w, h: p.h, color: p.color, fits: p.fits, cells: p.cells })
       }),
       setBoard: arr => { if (drag && drag.inis) inisBitir(); board.set(arr); pops = []; refreshFits(); cellsDirty = true; fxDirty = true; wake(); },

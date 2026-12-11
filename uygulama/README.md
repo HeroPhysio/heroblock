@@ -80,6 +80,21 @@ kaydı ve Android AdMob kimlikleri değişmedi; simge de iOS simgesinin aynısı
 - **Temalar:** KAHVE kaldırıldı (ödenen coin sunucuda iade edildi). Mağazada 10 tahta teması (400 / 750 / 1.200 / 2.000 coin);
   satıştan kalkan temalar sahiplerinde kalır. Rekorla ücretsiz açılma kalktı (1.5'te açılanlar korunur).
 
+### 1.6.1'de değişenler (takılma ve ısınma; sunucu değişmedi)
+
+Oyun ekranında tahtada hiçbir şey kıpırdamazken bile 26 animasyon sürekli oynuyordu. Ekran saniyede 60 kez yeniden birleştiriliyordu,
+telefon ısınıp kendini yavaşlatınca oyun takılıyordu. 1.6.1'de ilk hamleden sonra oyun ekranında süren animasyon kalmaz.
+
+- **Yıldızlar:** arka plandaki küçük yıldızlar yanıp sönmez, her biri kendi parlaklığında sabit durur.
+- **Gizli ateş animasyonları:** Ateşli Seri kapalıyken görünmez halde oynayan 8 animasyon durur. Duraklatma kuralını, ateş
+  katmanlarının kendi `animation` tanımları eziyordu (`!important` ile giderildi).
+- **Kombo halkası ve ×2 karesi:** görünmezken atma animasyonları durur (halka kombo ×2'de açılınca yine atar).
+- **Raf:** raftaki parçaların tuvali en çok 2x çözünürlükte çizilir (yeni parça girişinde ve parça kalkarken sık yeniden çizilir).
+  Tahta, önizleme ve sürüklenen parça tam çözünürlükte kalır.
+- **Ana menü:** dönen ışın katmanı yalnızca görünen daire kadar (240vmax yerine 112vmax; maske aynı yarıçapta biter). Görüntü aynı,
+  katman ~%78 küçük.
+- Reklam kimlikleri ve kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi. Reklam sağlığı raporunda sürüm `1.6.1`.
+
 ## Derleme (bilgisayar gerekmez)
 
 İkisi de GitHub'da, **Actions** sekmesinden **Run workflow** ile çalışır:
