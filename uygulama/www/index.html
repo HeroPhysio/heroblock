@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="capacitor.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Hero Block</title>
 <meta name="theme-color" content="#0b0a1d">
 <meta name="author" content="Baran Yavuz, Hero Uygulama Yazılım Teknolojileri Limited Şirketi">
@@ -935,8 +935,8 @@ document.documentElement.classList.add('arena');
   .lig-rozet .lr-dis { fill: var(--lr-a); stroke: var(--lr-c); stroke-width: .7; }
   .lig-rozet .lr-ic { fill: var(--lr-b); }
   .lig-rozet .lr-yildiz { fill: var(--lr-y); }
-  [data-lig="4"] .lig-rozet svg, .lig-rozet[data-lig="4"] svg { animation: ligParla 2.4s ease-in-out infinite alternate; }
-  @keyframes ligParla { from { filter: drop-shadow(0 0 4px var(--lr-p)); } to { filter: drop-shadow(0 0 11px var(--lr-p)) brightness(1.08); } }
+  /* v1.6.1: şampiyon parıltısı sabit (süzgeç animasyonu her karede rozeti yeniden boyuyordu: sıralamada ve düelloda takılma) */
+  [data-lig="4"] .lig-rozet svg, .lig-rozet[data-lig="4"] svg { filter: drop-shadow(0 0 8px var(--lr-p)) brightness(1.05); }
   .kupa-ikon { display: block; flex: none; }
   .profil { display: flex; align-items: stretch; gap: 8px; width: 100%; margin: 2px 0 14px; }
   .pr-ana { appearance: none; -webkit-appearance: none; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; border-radius: 14px; border: 1px solid rgba(255, 197, 49, .3); background: linear-gradient(180deg, rgba(42, 30, 6, .6), rgba(12, 22, 62, .76)); color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s, border-color .2s; }
@@ -1222,20 +1222,21 @@ document.documentElement.classList.add('arena');
   .btn-yarim svg { width: 20px; height: 20px; color: var(--gold); }
   .ark-rozet { position: absolute; top: -7px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font: 700 12px/1 var(--ui); letter-spacing: 0; color: #fff; background: linear-gradient(180deg, #ff6b7a, #e0263c); box-shadow: 0 0 10px rgba(255, 70, 90, .6); }
   .ark-rozet[hidden] { display: none; }
-  .ar-card { width: min(400px, 100%); padding: 20px 14px 16px; }
+  /* v1.6.1: arkadaş penceresi üstten sabit (arama sonucu ya da istek gelince ortalanan kart yukarı zıplamıyor; aşağı uzar) */
+  .ar-card { width: min(400px, 100%); padding: 20px 14px 16px; margin-top: max(0px, min(calc(50vh - 360px), 120px)); margin-bottom: auto; }
   .ar-ben { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin: 2px 0 12px; }
   .ar-ben .pf-tag { font-size: 16px; }
   .ar-ara { display: flex; gap: 8px; margin: 0 0 12px; }
-  .ar-ara input { flex: 1 1 auto; min-width: 0; padding: 11px 12px 10px; border-radius: 13px; border: 1px solid rgba(92, 160, 255, .35); background: rgba(6, 12, 38, .85); color: #fff; font: 700 15px/1.1 var(--ui); letter-spacing: .05em; text-transform: uppercase; outline: none; -webkit-appearance: none; appearance: none; }
+  .ar-ara input { flex: 1 1 auto; min-width: 0; padding: 11px 12px 10px; border-radius: 13px; border: 1px solid rgba(92, 160, 255, .35); background: rgba(6, 12, 38, .85); color: #fff; font: 700 16px/1.1 var(--ui); letter-spacing: .05em; text-transform: uppercase; outline: none; -webkit-appearance: none; appearance: none; }
   .ar-ara input::placeholder { color: rgba(142, 166, 216, .55); }
   .ar-ara input:focus { border-color: rgba(255, 197, 49, .85); box-shadow: 0 0 0 3px rgba(255, 197, 49, .18); }
   .ar-ara-btn { flex: none; display: grid; place-items: center; width: 46px; border: 0; border-radius: 13px; background: linear-gradient(180deg, #86ecff 0%, #2b8cff 100%); color: #041230; cursor: pointer; }
   .ar-ara-btn svg { width: 22px; height: 22px; }
   .ar-ara-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .ar-liste { text-align: left; max-height: min(52vh, 440px); overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 2px 4px; }
+  .ar-liste { text-align: left; max-height: min(52vh, 440px); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 2px 4px; }
   .ar-bolum { margin: 0 0 12px; }
   .ar-baslik { margin: 0 0 6px 2px; font: 700 11.5px/1 var(--ui); letter-spacing: .14em; color: #7fb6ff; }
-  .ar-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .ar-ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .ar-satir { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 5px 4px 5px 8px; border-radius: 12px; background: rgba(16, 28, 72, .72); }
   .ar-satir .lg-mini { width: 20px; height: 22px; }
   .ar-nokta { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5b6b8c; }
@@ -3455,12 +3456,12 @@ document.documentElement.classList.add('arena');
 </div>
 <div id="ovDavet" class="overlay" role="alertdialog" aria-modal="true" aria-labelledby="dvBaslik" aria-describedby="dvYazi" data-yon="gelen" hidden>
   <div id="dvCard" class="card dv-card" tabindex="-1">
-    <div class="badge badge-beta" data-t="dvRozet">DOSTLUK MAÇI</div>
+    <div id="dvRozetYazi" class="badge badge-beta">DOSTLUK MAÇI</div>
     <h2 id="dvBaslik" class="title small">DÜELLO DAVETİ</h2>
     <div class="dv-kim"><span id="dvRozet" class="lig-rozet es-rozet" data-lig="0" aria-hidden="true"><svg viewBox="0 0 24 26" aria-hidden="true"><path class="lr-dis" d="M12 1.2 2.6 4.6v7c0 5.8 3.9 10.8 9.4 12.2 5.5-1.4 9.4-6.4 9.4-12.2v-7z"/><path class="lr-ic" d="M12 4 5.4 6.4v5.3c0 4.3 2.8 8.1 6.6 9.3 3.8-1.2 6.6-5 6.6-9.3V6.4z"/><path class="lr-yildiz" d="m12 7.6 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/></svg></span><b id="dvAd" class="es-ad">OYUNCU</b><span class="es-kupa"><svg viewBox="0 0 24 24" aria-hidden="true" class="kupa-ikon"><path d="M6.5 5.5H3.6v1.6a4 4 0 0 0 3.6 4M17.5 5.5h2.9v1.6a4 4 0 0 1-3.6 4" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M6 3h12v5.6a6 6 0 0 1-12 0z" fill="#ffc531"/><path d="M12 3h6v5.6a6 6 0 0 1-6 6z" fill="#f0a818"/><path d="M10.4 14.2h3.2v3.3h-3.2z" fill="#d98a00"/><rect x="7" y="17.5" width="10" height="3.3" rx="1.2" fill="#ffc531"/></svg><b id="dvKupa">0</b></span></div>
     <p id="dvYazi" class="es-durum"></p>
-    <p class="es-not" data-t="dvNot">Dostluk maçında kupa kazanılmaz ve kaybedilmez.</p>
-    <div class="btn-row btn-gap"><button id="dvRed" class="btn btn-ghost" type="button">REDDET</button><button id="dvKabul" class="btn btn-primary" type="button" data-t="arKabulBtn">KABUL ET</button></div>
+    <p id="dvNot" class="es-not">Dostluk maçında kupa kazanılmaz ve kaybedilmez.</p>
+    <div class="btn-row btn-gap"><button id="dvRed" class="btn btn-ghost" type="button">REDDET</button><button id="dvKabul" class="btn btn-primary" type="button" data-t="arKabulBtn">KABUL ET</button><button id="dvYeni" class="btn btn-primary" type="button" hidden>YENİ RAKİP</button></div>
   </div>
 </div>
 
@@ -4151,6 +4152,20 @@ document.documentElement.classList.add('arena');
     dvArkadasDegil: 'Yalnızca arkadaşlarını davet edebilirsin.',
     dvReddedildi: a => a + ' daveti reddetti.',
     dvYanitYok: a => a + ' davete yanıt vermedi.',
+    // v1.6.1 rövanş
+    dvRozet: 'DOSTLUK MAÇI', dvRozetRovans: 'RÖVANŞ',
+    dvNot: 'Dostluk maçında kupa kazanılmaz ve kaybedilmez.',
+    dvNotKupali: 'Kupalı maç: kazanan kupa alır, kaybeden kupa kaybeder.',
+    dvNotSinir: 'Bugün bu rakiple 3 kupalı maç oynandı: bu rövanş kupasız.',
+    dvRovansGelenBaslik: 'RÖVANŞ İSTEĞİ', dvRovansGidenBaslik: 'RÖVANŞ TEKLİF EDİLDİ',
+    dvRovansGelenYazi: a => a + ' rövanş istiyor.',
+    dvRovansGelenDuyuru: a => a + ' rövanş istiyor.',
+    dvRovansReddedildi: a => a + ' rövanşı kabul etmedi.',
+    dvRovansYanitYok: a => a + ' rövanşa yanıt vermedi.',
+    dvRovansMusaitDegil: a => a + ' artık müsait değil. Yeni rakip aranıyor.',
+    dvRovansGitti: a => a + ' artık müsait değil.',
+    dvYeniRakip: 'YENİ RAKİP',
+    msRovans: 'RÖVANŞ', msRovansKupasiz: 'RÖVANŞ · KUPASIZ',
     duelloBaslik: 'DÜELLO',
     esAraniyor: 'RAKİP ARANIYOR',
     esBulundu: 'RAKİP BULUNDU!',
@@ -4766,6 +4781,18 @@ document.documentElement.classList.add('arena');
     dvArkadasDegil: 'You can only invite friends.',
     dvReddedildi: a => a + ' declined the invite.',
     dvYanitYok: a => a + ' didn’t answer.',
+    dvRozetRovans: 'REMATCH',
+    dvNotKupali: 'Ranked: the winner gains trophies, the loser loses some.',
+    dvNotSinir: 'You’ve played 3 ranked matches with this player today: this rematch has no trophies.',
+    dvRovansGelenBaslik: 'REMATCH REQUEST', dvRovansGidenBaslik: 'REMATCH OFFERED',
+    dvRovansGelenYazi: a => a + ' wants a rematch.',
+    dvRovansGelenDuyuru: a => a + ' wants a rematch.',
+    dvRovansReddedildi: a => a + ' declined the rematch.',
+    dvRovansYanitYok: a => a + ' didn’t answer the rematch.',
+    dvRovansMusaitDegil: a => a + ' is no longer available. Finding a new opponent.',
+    dvRovansGitti: a => a + ' is no longer available.',
+    dvYeniRakip: 'NEW OPPONENT',
+    msRovans: 'REMATCH', msRovansKupasiz: 'REMATCH · NO TROPHIES',
     arkadaslarBtn: 'FRIENDS',
     arkadaslarBaslik: 'FRIENDS',
     seninEtiketin: 'YOUR TAG',
@@ -10122,7 +10149,8 @@ document.documentElement.classList.add('arena');
       soz: null, hataT: 0, deneme: 0,
       istek: 0, davetler: [],    // nabızla gelen: bekleyen arkadaşlık isteği sayısı, dostluk maçı davetleri
       arkadas: Math.max(0, store.get(K_HESAP_ARK, 0) | 0),   // arkadaş sayısı (davet gelebilecekse nabız daha sık)
-      hizli: false,              // arkadaşlar penceresi açık: çevrimiçi durumları için nabız 5 sn'de bir
+      hizli: 0,                  // v1.6.1: hızlı nabız aralığı (ms; 0 olağan): arkadaşlar penceresi 5 sn, maç sonu ve yanıt beklenen teklif 2,5 sn
+      rovans: 0,                 // v1.6.1: sunucu rövanşı biliyor (9.6.2): maç bitince bu kadar saniye rövanş istenebilir
       nabizT: 0, sonNabiz: 0, sonYenile: 0,
       kapali: false,             // sunucu düelloyu ve hesapları kapattı (uzaktan ayar)
       google: '',                // Google ile bağlama: sunucunun OAuth istemci kimliği (boşsa kapalı)
@@ -10224,7 +10252,7 @@ document.documentElement.classList.add('arena');
     // Çevrimiçi sinyali: uygulama açıkken 25 sn'de bir; uygulama arka plana geçince bir kez "arka" (arkadaşlar çevrimdışı görür).
     // Düello sürerken maçın kendi durum alışverişi yeter
     // Nabız aralığı: arkadaşlar penceresi açıkken 5 sn; arkadaşı olan (dostluk daveti alabilen) oyuncuda 10 sn; yoksa 25 sn
-    const aralik = () => (D.hizli ? 5000 : D.arkadas > 0 ? 10000 : NABIZ_MS);
+    const aralik = () => (D.hizli || (D.arkadas > 0 ? 10000 : NABIZ_MS));
     function nabizKur(ms) {
       clearTimeout(D.nabizT);
       if (!acik() || !D.p || document.hidden) return;
@@ -10233,9 +10261,11 @@ document.documentElement.classList.add('arena');
     function nabiz(durum) {
       clearTimeout(D.nabizT);
       if (!acik() || !D.t || !D.p) return Promise.resolve(null);
-      if (durum !== 'arka' && (document.hidden || (duel && duel.gercek))) { nabizKur(aralik()); return Promise.resolve(null); }
+      // v1.6.1: maç sonu penceresinde nabız sürer (rakibin rövanş teklifi gelsin); durum "menü" (sunucu maç bitince de öyle yazar)
+      const macta = duel && duel.faz !== 'sonuc';
+      if (durum !== 'arka' && (document.hidden || (macta && duel.gercek))) { nabizKur(aralik()); return Promise.resolve(null); }
       D.sonNabiz = Date.now();
-      return istek('nabiz', { durum: durum || (duel ? 'mac' : 'menu') }, 8000).then(d => {
+      return istek('nabiz', { durum: durum || (macta ? 'mac' : 'menu'), rv: 1 }, 8000).then(d => {
         if (d && d.ok) {
           D.istek = sayiAl(d.requests);
           if (Number.isFinite(d.friends)) arkadasSayisi(d.friends);
@@ -10315,6 +10345,7 @@ document.documentElement.classList.add('arena');
     // Uzaktan ayar: düello (ve hesaplar) kapatılabilir; Google ile bağlamanın istemci kimliği
     function ayarla(a) {
       const kapali = !!(a && a.duello && a.duello.acik === false);
+      D.rovans = a && a.duello && Number.isFinite(a.duello.rovans) && a.duello.rovans > 0 ? Math.min(600, a.duello.rovans) : 0;
       D.google = a && typeof a.google_istemci === 'string' && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(a.google_istemci) ? a.google_istemci : '';
       if (kapali !== D.kapali) { D.kapali = kapali; if (!kapali && !D.p) hazirla(); }
       ciz();
@@ -10341,7 +10372,9 @@ document.documentElement.classList.add('arena');
       istekSayisi: () => D.istek,
       istekAyarla: n => { D.istek = sayiAl(n); },
       arkadasSayisi,
-      hizli: v => { const h = !!v; if (h === D.hizli) return; D.hizli = h; if (h) nabizKur(300); else nabizKur(); },
+      // Hızlı nabız (ms; true: 5 sn, 0/false: olağan). Daha sık nabıza geçince hemen bir nabız
+      hizli: v => { const ms = v === true ? 5000 : Math.max(0, Number(v) || 0); if (ms === D.hizli) return; const once = D.hizli; D.hizli = ms; if (ms && (!once || ms < once)) nabizKur(300); else nabizKur(); },
+      rovansSn: () => D.rovans,
       davetler: () => D.davetler.slice(),
       googleIstemci: () => D.google,
       // denemeler için
@@ -11412,7 +11445,7 @@ document.documentElement.classList.add('arena');
       bittiAn: 0, sureBitti: false, bip: 0,
       r: { puan: 0, doluluk: 0, engel: 0, hamle: 0, cikti: false, reklam: false, gorulme: 0 },
       sonuc: null, yoklamaT: 0, yoklaniyor: false, yeniden: false, saatT: 0, geriT: [], sonBasari: Date.now(), gizlendi: 0, bot: null,
-      kupaOnce: Hesap.kupa(), sonucDeneme: 0
+      kupaOnce: Hesap.kupa(), sonucDeneme: 0, rovans: Number(m.rematch) | 0, sonucAn: 0
     };
     if (!duel.gercek) duel.bot = botKur(duel.botSeviye);
     newGame();                                      // temiz tahta, ortak dizinin ilk üçlüsü
@@ -11705,6 +11738,8 @@ document.documentElement.classList.add('arena');
     if (jokerMod) jokerModBitir();
     const once = duel.faz;
     duel.faz = 'sonuc';
+    duel.sonucAn = Date.now();
+    if (!ovConfirm.hidden && confirmMode === 'duel') { ovConfirm.hidden = true; setModal(); }   // v1.6.1: çıkış onayı açık kalmasın
     duel.sonuc = res ? {
       outcome: ['win', 'loss', 'draw'].indexOf(res.outcome) >= 0 ? res.outcome : 'loss', reason: String(res.reason || ''),
       change: Math.trunc(Number(res.change) || 0), before: sayiAl(res.before), trophies: sayiAl(res.trophies), reward: res.reward || null,
@@ -11742,6 +11777,7 @@ document.documentElement.classList.add('arena');
     macSonuCiz();
     ovMacSonu.hidden = false;
     setModal();
+    nabizHizGuncelle();   // v1.6.1: gerçek rakibin rövanş teklifi hemen görünsün
     const s = duel.sonuc;
     if (s.outcome === 'win') konfetiPatlat(window.innerWidth / 2, window.innerHeight * 0.32, REDUCED ? 30 : 110, 1.1);
     if (s.change) kupaSay($('msKupa'), s.before, s.trophies, 900);
@@ -11762,7 +11798,7 @@ document.documentElement.classList.add('arena');
     const s = duel.sonuc, d = duel, dostluk = d.tur === 'dostluk', p = Hesap.profil();
     const card = $('msCard');
     card.dataset.sonuc = s.outcome;
-    $('msRozet').textContent = yaz(dostluk ? 'msDostluk' : 'msDuello');
+    $('msRozet').textContent = yaz(d.rovans === 1 ? 'msRovans' : d.rovans === 3 ? 'msRovansKupasiz' : dostluk ? 'msDostluk' : 'msDuello');
     $('msBaslik').textContent = yaz(s.outcome === 'win' ? 'msKazandin' : s.outcome === 'draw' ? 'msBerabere' : 'msKaybettin');
     const nk = (NEDEN_YAZI[s.outcome] || {})[s.reason];
     $('msNeden').textContent = s.kayitsiz ? yaz('msKaydedilemedi') : nk ? yaz(nk) : '';
@@ -11938,8 +11974,17 @@ document.documentElement.classList.add('arena');
   }
   $('msMenu').addEventListener('click', () => { duelloKapat(); showStart(false); });
   $('msTekrar').addEventListener('click', () => {
-    const dostluk = duel && duel.tur === 'dostluk', rakip = duel && duel.rakip;
+    const d0 = duel;
+    if (!d0 || !d0.sonuc || Dav) return;
+    const dostluk = d0.tur === 'dostluk', rakip = d0.rakip, rv = rovansUygun(d0);
     duelloKapat();
+    // v1.6.1 rövanş: aynı rakibe teklif (sunucu 9.6.2). Dereceli maçta önce geçiş reklamı kuralı (en az 2 oyun ve 90 sn) işler
+    if (rv) {
+      showStart(false);
+      if (dostluk) rovansIste(rv);
+      else AdManager.showInterstitialAd(() => rovansIste(rv));
+      return;
+    }
     if (dostluk) { showStart(false); v12Olay('dostlukTekrar', rakip); return; }
     // Geçiş reklamı kuralları tek kişilik oyundakiyle aynı (en az 2 oyun ve 90 sn; ilk oyunlar reklamsız)
     AdManager.showInterstitialAd(() => duelloAra());
@@ -11976,6 +12021,8 @@ document.documentElement.classList.add('arena');
   function duelloKapat() {
     const d0 = duel;
     if (!d0) return;
+    // v1.6.1: gerçek rakiple biten maçtan sonra rövanş süresince nabız sık (menüde de teklif gelir)
+    if (d0.gercek && d0.sonucAn && Hesap.rovansSn()) rovansNabizBitis = d0.sonucAn + Hesap.rovansSn() * 1000;
     kuralKapat(false);
     clearTimeout(d0.yoklamaT);
     clearTimeout(d0.macSonuT);
@@ -12001,6 +12048,7 @@ document.documentElement.classList.add('arena');
     placeBoardBtn();
     profilCiz();
     Hesap.nabizKur(500);
+    nabizHizGuncelle();
   }
   // Uygulama arka plana geçip dönünce: gerçek maçta durum hemen sorulur (sunucu 10 sn sessizliği kopma sayar). Yapay zekâ maçında
   // 10 sn'den uzun ayrılık (ödüllü reklamda 75 sn) hükmen yenilgidir; kısa ayrılıkta yapay zekâ geçen sürenin hamlelerini yapar
@@ -12253,7 +12301,7 @@ document.documentElement.classList.add('arena');
     arkCiz();
     focusDialog('arAra', 'arCard');
     Hesap.hazirla(true).then(p => { if (p) arkListeYukle(true); else arkCiz(); });
-    Hesap.hizli(true);
+    nabizHizGuncelle();
     clearInterval(Ark.t);
     Ark.t = setInterval(() => { if (ovArkadas.hidden || document.hidden) return; arkListeYukle(false); }, 5000);
   }
@@ -12261,7 +12309,7 @@ document.documentElement.classList.add('arena');
     if (ovArkadas.hidden) return;
     ovArkadas.hidden = true;
     clearInterval(Ark.t);
-    Hesap.hizli(false);
+    nabizHizGuncelle();
     setModal();
     if (!ovStart.hidden) focusDialog('btnArkadas', 'stCard');
   }
@@ -12282,6 +12330,8 @@ document.documentElement.classList.add('arena');
     const q = $('arAra').value.trim();
     if (Array.from(q.replace(/^#/, '')).length < 2) { Ark.arama = { liste: [], hata: yaz('arEnAz') }; arkCiz(); return; }
     if (Ark.araniyor) return;
+    // v1.6.1: dokunmatikte klavye kapanır (sonuçlar ve EKLE düğmesi klavyenin altında kalmasın)
+    if (!keyboardUser) try { $('arAra').blur(); } catch (err) { /* odak yok */ }
     Ark.araniyor = true;
     Ark.acikSatir = '';
     arkCiz();
@@ -12343,30 +12393,56 @@ document.documentElement.classList.add('arena');
     const p = hepsi.find(x => x.tag === tag);
     return p ? p.name : tag;
   }
-  v12Dinle('nabiz', () => { arkRozetCiz(); if (!ovArkadas.hidden) arkListeYukle(false); });
+  let nabizIstek = -1;
+  v12Dinle('nabiz', () => {
+    arkRozetCiz();
+    if (!ovArkadas.hidden) arkListeYukle(false);
+    else if (duel && duel.gercek && duel.faz === 'sonuc' && !ovMacSonu.hidden && Hesap.istekSayisi() !== nabizIstek) {
+      // v1.6.1: maç sonunda rakip arkadaşlık isteği gönderdiyse ARKADAŞ EKLE düğmesi İSTEĞİ KABUL ET olur
+      arkListeYukle(true).then(() => { if (duel && duel.faz === 'sonuc' && !ovMacSonu.hidden) macSonuCiz(); });
+    }
+    nabizIstek = Hesap.istekSayisi();
+  });
   v12Dinle('arkadaslar', () => arkListeYukle(true));
   v12Dinle('dil', () => { arkRozetCiz(); arkCiz(); if (!ovDavet.hidden) davetCiz(); });
   v12Dinle('hesapSilindi', () => { Ark.liste = null; Ark.durum = 'yok'; arkRozetCiz(); davetKapat(); });
   v12Dinle('hesapDegisti', () => { Ark.liste = null; Ark.durum = 'yok'; arkRozetCiz(); });
 
   /* ---- Dostluk maçı daveti ---- */
-  // Dav: { yon: 'giden' | 'gelen', id, kim (profil), bitis (ms), t (sayaç), y (yoklama), mesgul }
+  // Dav: { yon: 'giden' | 'gelen', id, kim (profil), bitis (ms), t (sayaç), y (yoklama), mesgul, rovans (v1.6.1: 0 dostluk daveti,
+  // 1 kupalı rövanş, 2 dostluk rövanşı, 3 kupasız rövanş), bot (yapay zekâ rövanşı), mac (rövanşı istenen maç) }
   let Dav = null;
   const reddedilen = new Set();   // bu açılışta yanıtlanan davetler bir daha gösterilmez
+  // v1.6.1 nabız sıklığı: maç sonu penceresi (gerçek rakip) açıkken ya da yanıtı beklenen teklif varken 2,5 sn (karşı tarafın
+  // teklifi hemen görünsün); arkadaşlar penceresi açıkken 5 sn; yoksa olağan
+  // Gerçek maç bitince rövanş süresi boyunca (menüye dönülse de) nabız 4 sn: rakibin teklifi süresi dolmadan görünsün
+  var rovansNabizBitis = 0, rovansNabizT = 0;
+  function nabizHizGuncelle() {
+    const sonuc = !!duel && duel.faz === 'sonuc' && duel.gercek && !ovMacSonu.hidden, pencere = rovansNabizBitis > Date.now();
+    Hesap.hizli(sonuc || (Dav && Dav.yon === 'giden') ? 2500 : pencere ? 4000 : !ovArkadas.hidden ? 5000 : 0);
+    clearTimeout(rovansNabizT);
+    if (pencere) rovansNabizT = setTimeout(nabizHizGuncelle, rovansNabizBitis - Date.now() + 50);
+  }
   function davetCiz() {
     if (!Dav) return;
-    const k = Dav.kim, kalan = Math.max(0, Math.ceil((Dav.bitis - Date.now()) / 1000));
+    const k = Dav.kim, kalan = Math.max(0, Math.ceil((Dav.bitis - Date.now()) / 1000)), gelen = Dav.yon === 'gelen', rv = Dav.rovans;
     ovDavet.dataset.yon = Dav.yon;
-    $('dvBaslik').textContent = yaz(Dav.yon === 'gelen' ? 'dvGelenBaslik' : 'dvGidenBaslik');
+    $('dvRozetYazi').textContent = yaz(rv ? 'dvRozetRovans' : 'dvRozet');
+    $('dvBaslik').textContent = yaz(rv ? (gelen ? 'dvRovansGelenBaslik' : 'dvRovansGidenBaslik') : gelen ? 'dvGelenBaslik' : 'dvGidenBaslik');
     $('dvRozet').dataset.lig = ligBilgi(k.trophies).no;
     crUygula($('dvRozet'), k.frame);
     $('dvAd').textContent = upTR(k.name);
     $('dvKupa').textContent = fmt(k.trophies);
-    $('dvYazi').textContent = yaz(Dav.yon === 'gelen' ? 'dvGelenYazi' : 'dvGidenYazi', k.name) + ' ' + fmtClock(kalan * 1000);
-    $('dvKabul').hidden = Dav.yon !== 'gelen';
-    $('dvRed').textContent = yaz(Dav.yon === 'gelen' ? 'arRed' : 'iptal');
+    $('dvYazi').textContent = yaz(rv && gelen ? 'dvRovansGelenYazi' : gelen ? 'dvGelenYazi' : 'dvGidenYazi', k.name) + ' ' + fmtClock(kalan * 1000);
+    $('dvNot').textContent = yaz(rv === 1 ? 'dvNotKupali' : rv === 3 ? 'dvNotSinir' : 'dvNot');
+    $('dvKabul').hidden = !gelen;
+    // Dereceli rövanş beklenirken YENİ RAKİP: teklif geri alınır, rakip aranır
+    $('dvYeni').hidden = gelen || rv !== 1 && rv !== 3 || !!Dav.bot;
+    $('dvYeni').textContent = yaz('dvYeniRakip');
+    $('dvRed').textContent = yaz(gelen ? 'arRed' : 'iptal');
     $('dvKabul').disabled = !!Dav.mesgul;
     $('dvRed').disabled = !!Dav.mesgul;
+    $('dvYeni').disabled = !!Dav.mesgul;
   }
   function davetAc() {
     davetCiz();
@@ -12374,8 +12450,9 @@ document.documentElement.classList.add('arena');
       ovDavet.hidden = false;
       setModal();
       focusDialog(Dav.yon === 'gelen' ? 'dvKabul' : 'dvRed', 'dvCard');
-      if (Dav.yon === 'gelen') { Sound.play('clear3'); buzz([20, 60, 20]); announce(yaz('dvGelenDuyuru', Dav.kim.name)); }
+      if (Dav.yon === 'gelen') { Sound.play('clear3'); buzz([20, 60, 20]); announce(yaz(Dav.rovans ? 'dvRovansGelenDuyuru' : 'dvGelenDuyuru', Dav.kim.name)); }
     }
+    nabizHizGuncelle();
     clearInterval(Dav.t);
     const d0 = Dav;
     Dav.t = setInterval(() => {
@@ -12387,10 +12464,12 @@ document.documentElement.classList.add('arena');
   function davetKapat() {
     if (Dav) { clearInterval(Dav.t); clearTimeout(Dav.y); }
     Dav = null;
+    nabizHizGuncelle();
     if (ovDavet.hidden) return;
     ovDavet.hidden = true;
     setModal();
     if (!ovArkadas.hidden) focusDialog('arAra', 'arCard');
+    else if (!ovMacSonu.hidden) focusDialog('msTekrar', 'msCard');
   }
   // Arkadaşa davet: çevrimiçi ve menüdeyse sunucu kabul eder; yanıt saniyede bir sorulur
   async function davetGonder(tag, kim) {
@@ -12407,10 +12486,50 @@ document.documentElement.classList.add('arena');
       toast(h === 'musait_degil' ? yaz('dvMusaitDegil', p ? p.name : tag) : h === 'arkadas_degil' ? yaz('dvArkadasDegil') : h === 'engel' ? yaz('istekEngel') : yaz('baglanilamadiKisa'), 3600);
       return;
     }
+    // v1.6.1 (sunucu 9.6.2): arkadaş da bize davet göndermişti: maç hemen kuruldu
+    if (d.match && d.invite.status === 'kabul') { if (!duel && !Dav) davetMacBasla(d.match); return; }
     const kimP = profilDuzelt(d.invite.to) || p || { name: tag, trophies: 0, tag };
-    Dav = { yon: 'giden', id: d.invite.id, kim: kimP, bitis: Date.now() + sayiAl(d.invite.expires_in || 30) * 1000, mesgul: false };
+    Dav = { yon: 'giden', id: d.invite.id, kim: kimP, bitis: Date.now() + sayiAl(d.invite.expires_in || 30) * 1000, mesgul: false, rovans: 0 };
     davetAc();
     davetYokla();
+  }
+  // v1.6.1 rövanş: maç bitince (sunucunun verdiği süre içinde) aynı rakibe; yapay zekâ rakipte de aynı rakiple yeni maç
+  function rovansUygun(d0) {
+    const sn = Hesap.rovansSn();
+    if (!sn || !d0 || !d0.sonuc || d0.sonuc.kayitsiz || !d0.sonucAn || Date.now() - d0.sonucAn > sn * 1000 - 3000) return null;
+    if (d0.gercek && !etiketGecerli(d0.rakip.tag)) return null;
+    return { mac: d0.id, kim: Object.assign({}, d0.rakip), tur: d0.tur, bot: !d0.gercek, rovans: d0.tur === 'dostluk' ? (d0.rovans === 3 ? 3 : 2) : 1 };
+  }
+  async function rovansIste(rv) {
+    if (Dav || duel || arama) return;
+    // Teklif gidene dek pencere açık, düğmeler kapalı (yapay zekâ rakipte maç sunucuda hemen kurulur: yarım bırakılmasın)
+    const d0 = Dav = { yon: 'giden', id: '', kim: rv.kim, bitis: Date.now() + 30000, mesgul: true, rovans: rv.rovans, bot: rv.bot, mac: rv.mac };
+    davetAc();
+    const t0 = Date.now();
+    let d = null;
+    try { d = await Hesap.istek('davet', { islem: 'gonder', tur: 'rovans', mac: rv.mac }, 8000); } catch (e) { d = null; }
+    if (Dav !== d0) return;
+    if (d && d.ok && d.match) {
+      const t1 = Date.now(), basla = () => { if (Dav === d0) { davetKapat(); davetMacBasla(d.match, t0, t1); } };
+      // Yapay zekâ rakibin yanıtı kısa bir an sürer; gerçek rakip de teklif etmişti: hemen
+      if (rv.bot) setTimeout(basla, 700 + Math.round(Math.random() * 700)); else basla();
+      return;
+    }
+    if (d && d.ok && d.invite && d.invite.status === 'bekliyor') {
+      d0.id = d.invite.id;
+      d0.bitis = Date.now() + sayiAl(d.invite.expires_in || 30) * 1000;
+      if (Number.isFinite(d.invite.rematch)) d0.rovans = d.invite.rematch;
+      d0.mesgul = false;
+      davetCiz();
+      davetYokla();
+      return;
+    }
+    // Rakip artık müsait değil (çıktı, başka maçta, rakip arıyor) ya da süre geçti: dereceli maçta yeni rakip aranır
+    const h = d && d.hata, ad = rv.kim.name;
+    davetKapat();
+    if (!d || d.ok !== false || h === 'gecersiz') { toast(yaz('baglanilamadiKisa'), 3200); return; }
+    if (rv.rovans === 1 || rv.rovans === 3 || rv.bot) { toast(yaz('dvRovansMusaitDegil', ad), 3200); duelloAra(); }
+    else toast(yaz(h === 'engel' ? 'istekEngel' : 'dvRovansGitti', ad), 3200);
   }
   async function davetYokla() {
     const d0 = Dav;
@@ -12426,25 +12545,37 @@ document.documentElement.classList.add('arena');
     const d0 = Dav;
     if (!d0) return;
     const ad = d0.kim.name;
-    if (inv.status === 'kabul' && mac) { davetKapat(); dostlukBasla(mac, t0, t1); return; }
-    if (d0.yon === 'giden' && inv.status !== 'iptal') Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {});
+    if (inv.status === 'kabul' && mac) { davetKapat(); davetMacBasla(mac, t0, t1); return; }
+    if (d0.yon === 'giden' && inv.status !== 'iptal' && d0.id) Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {});
     davetKapat();
-    if (inv.status === 'red') toast(yaz('dvReddedildi', ad), 3200);
-    else if (inv.status === 'sure') toast(yaz('dvYanitYok', ad), 3200);
+    const rv = d0.rovans;
+    if (inv.status === 'red') toast(yaz(rv ? 'dvRovansReddedildi' : 'dvReddedildi', ad), 3200);
+    else if (inv.status === 'sure') toast(yaz(rv ? 'dvRovansYanitYok' : 'dvYanitYok', ad), 3200);
   }
-  // Davet kabul edildi: açık pencereler kapanır, rakip kartı (VS) ve maç
-  function dostlukBasla(mac, t0, t1) {
-    [ovArkadas, ovProfil, ovBoard, ovRapor, ovNick, ovGorev, ovGunluk, ovSatin, ovConfirm].forEach(o => { if (o && !o.hidden) o.hidden = true; });
+  // Davet ya da rövanş kabul edildi: maç sonu dahil açık pencereler kapanır, rakip kartı (VS) ve maç
+  function davetMacBasla(mac, t0, t1) {
+    if (duel) duelloKapat();          // v1.6.1: maç sonu penceresinden rövanş
+    kuralKapat(false);
+    // Kendi kapanışı olan pencereler onunla (tema önizlemesi, market...), olmayanlar doğrudan; davet ve arama penceresi hariç
+    for (let i = 0; i < 14; i++) {
+      const e = v12UstPencere();
+      if (!e || e === ovDavet || e === ovEslesme) break;
+      if (typeof e._geri === 'function') e._geri();
+      if (!e.hidden) e.hidden = true;
+    }
+    [ovArkadas, ovProfil, ovBoard, ovRapor, ovNick, ovGorev, ovGunluk, ovSatin, ovConfirm, ovOver, ovMacSonu, $('ovOyuncu')].forEach(o => { if (o && !o.hidden) o.hidden = true; });
     clearInterval(Ark.t);
-    Hesap.hizli(false);
+    if (drag) endDrag(null, true);
+    if (jokerMod) jokerModBitir();
     if (ovStart.hidden === false) ovStart.hidden = true;
     eslesmeAc();
     eslesmeBulundu(mac, t0 || Date.now(), t1 || Date.now());
+    nabizHizGuncelle();
   }
   $('dvRed').addEventListener('click', async () => {
     const d0 = Dav;
     if (!d0 || d0.mesgul) return;
-    if (d0.yon === 'giden') { d0.mesgul = true; Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {}); davetKapat(); return; }
+    if (d0.yon === 'giden') { d0.mesgul = true; if (d0.id) Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {}); davetKapat(); return; }
     reddedilen.add(d0.id);
     davetKapat();
     Hesap.istek('davet', { islem: 'yanit', id: d0.id, kabul: false }, 6000).catch(() => {});
@@ -12461,25 +12592,61 @@ document.documentElement.classList.add('arena');
     if (Dav !== d0) return;
     if (d && d.ok && d.match) {
       davetKapat();
-      if (drag) endDrag(null, true);
-      if (jokerMod) jokerModBitir();
-      if (!ovOver.hidden) ovOver.hidden = true;
-      dostlukBasla(d.match, t0, Date.now());
+      davetMacBasla(d.match, t0, Date.now());
       return;
     }
     davetKapat();
     toast(yaz(d && d.hata === 'sure' ? 'dvSureDoldu' : 'baglanilamadiKisa'), 3200);
   });
+  // v1.6.1: dereceli rövanş beklenirken YENİ RAKİP (teklif geri alınır; geçiş reklamı TEKRAR'da geçti)
+  $('dvYeni').addEventListener('click', () => {
+    const d0 = Dav;
+    if (!d0 || d0.yon !== 'giden' || d0.mesgul) return;
+    d0.mesgul = true;
+    if (d0.id) Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {});
+    davetKapat();
+    duelloAra();
+  });
   ovDavet._geri = () => $('dvRed').click();
-  // Nabızla gelen davet: düello, rakip arama ya da reklam sürmüyorsa gösterilir (en yenisi)
+  // Nabızla gelen davet ya da rövanş teklifi: maç, rakip arama ya da reklam sürmüyorsa gösterilir; v1.6.1: maç sonu penceresinde de
+  // (önce o maçın rakibininki, yoksa en yenisi)
   v12Dinle('nabiz', d => {
-    if (Dav || duel || arama || !ovEslesme.hidden || !ovMacSonu.hidden || AdManager.acik()) return;
-    const v = (Array.isArray(d.invites) ? d.invites : []).find(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id) && !reddedilen.has(x.id) && profilDuzelt(x.from) && sayiAl(x.expires_in) > 2);
+    const liste = (Array.isArray(d.invites) ? d.invites : []).filter(x => x && typeof x.id === 'string' && /^[0-9a-f]{16}$/.test(x.id) && !reddedilen.has(x.id)
+      && profilDuzelt(x.from) && sayiAl(x.expires_in) > 2);
+    // Karşılıklı teklif (eski sunucu: ikimiz de birbirimize gönderdik): etiketi küçük olan öbürününkini kabul eder, öbürü kendi
+    // teklifinin kabulünü görür (ikisi birden kabul edip iki ayrı maç kurulmasın)
+    if (Dav) {
+      const ben = Hesap.profil(), v = Dav.yon === 'giden' && Dav.id && !Dav.mesgul && liste.find(x => profilDuzelt(x.from).tag === Dav.kim.tag);
+      if (v && ben && ben.tag < Dav.kim.tag) karsilikliKabul(v);
+      return;
+    }
+    if (arama || !ovEslesme.hidden || AdManager.acik()) return;
+    if (duel && (duel.faz !== 'sonuc' || ovMacSonu.hidden)) return;
+    const v = (duel && liste.find(x => profilDuzelt(x.from).tag === duel.rakip.tag)) || liste[0];
     if (!v) return;
-    Dav = { yon: 'gelen', id: v.id, kim: profilDuzelt(v.from), bitis: Date.now() + sayiAl(v.expires_in) * 1000, mesgul: false };
+    Dav = { yon: 'gelen', id: v.id, kim: profilDuzelt(v.from), bitis: Date.now() + sayiAl(v.expires_in) * 1000, mesgul: false,
+      rovans: v.type === 'rovans' ? ([1, 2, 3].indexOf(v.rematch) >= 0 ? v.rematch : 1) : 0 };
     if (drag) endDrag(null, true);
     davetAc();
   });
+  async function karsilikliKabul(v) {
+    const d0 = Dav;
+    d0.mesgul = true;
+    davetCiz();
+    reddedilen.add(v.id);
+    const t0 = Date.now();
+    let d = null;
+    try { d = await Hesap.istek('davet', { islem: 'yanit', id: v.id, kabul: true }, 8000); } catch (e) { d = null; }
+    if (Dav !== d0) return;
+    if (d && d.ok && d.match) {
+      Hesap.istek('davet', { islem: 'iptal', id: d0.id }, 5000).catch(() => {});
+      davetKapat();
+      davetMacBasla(d.match, t0, Date.now());
+      return;
+    }
+    d0.mesgul = false;
+    davetCiz();
+  }
   // Dostluk maçının sonunda TEKRAR DAVET ET
   v12Dinle('dostlukTekrar', rakip => { if (rakip && etiketGecerli(rakip.tag)) setTimeout(() => davetGonder(rakip.tag, rakip), 300); });
 
@@ -15703,6 +15870,15 @@ document.documentElement.classList.add('arena');
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  // v1.6.1: iPhone'da yazı kutusu için açılan klavye sayfayı kaydırıyor, klavye kapanınca sayfa kaymış kalabiliyordu
+  const yaziKutusu = e => !!e && (e.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(e.type) || e.tagName === 'TEXTAREA');
+  function kaymaSifirla() {
+    if (yaziKutusu(document.activeElement)) return;
+    const k = document.scrollingElement || document.documentElement;
+    if (window.scrollX || window.scrollY || (k && k.scrollTop)) { window.scrollTo(0, 0); if (k) k.scrollTop = 0; }
+  }
+  document.addEventListener('focusout', e => { if (yaziKutusu(e.target)) setTimeout(kaymaSifirla, 80); }, true);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(kaymaSifirla, 120));
 
   // Test kancası: yalnızca adres #test ile açıldığında etkin
   if (/(^|&)test\b/.test(location.hash.slice(1))) {

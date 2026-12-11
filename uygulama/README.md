@@ -80,7 +80,7 @@ kaydı ve Android AdMob kimlikleri değişmedi; simge de iOS simgesinin aynısı
 - **Temalar:** KAHVE kaldırıldı (ödenen coin sunucuda iade edildi). Mağazada 10 tahta teması (400 / 750 / 1.200 / 2.000 coin);
   satıştan kalkan temalar sahiplerinde kalır. Rekorla ücretsiz açılma kalktı (1.5'te açılanlar korunur).
 
-### 1.6.1'de değişenler (takılma ve ısınma; sunucu değişmedi)
+### 1.6.1'de değişenler (takılma ve ısınma, düello; rövanş için skor sunucusu 9.6.2)
 
 Oyun ekranında tahtada hiçbir şey kıpırdamazken bile 26 animasyon sürekli oynuyordu. Ekran saniyede 60 kez yeniden birleştiriliyordu,
 telefon ısınıp kendini yavaşlatınca oyun takılıyordu. 1.6.1'de ilk hamleden sonra oyun ekranında süren animasyon kalmaz.
@@ -93,6 +93,19 @@ telefon ısınıp kendini yavaşlatınca oyun takılıyordu. 1.6.1'de ilk hamled
   Tahta, önizleme ve sürüklenen parça tam çözünürlükte kalır.
 - **Ana menü:** dönen ışın katmanı yalnızca görünen daire kadar (240vmax yerine 112vmax; maske aynı yarıçapta biter). Görüntü aynı,
   katman ~%78 küçük.
+- **Şampiyon rozeti:** parıltısı sabit (süzgeç animasyonu rozeti her karede yeniden boyuyordu; lig sıralamasında ve düelloda takılma).
+- **Rövanş (sunucu 9.6.2):** maç sonunda TEKRAR DÜELLO (dostlukta TEKRAR DAVET ET) aynı rakibe teklif gönderir; rakip teklifi maç
+  sonu penceresinde ya da menüde görür (maç bitince 2 dakika boyunca nabız 2,5-4 sn). İkisi aynı anda basarsa maç hemen kurulur
+  (önceden ikisi de "yanıt bekleniyor"da kalıyor, davet 30 sn sonra düşüyordu). Dereceli maçın rövanşı kupalıdır; aynı iki oyuncu
+  arasında günde 3 kupalı maçtan sonrası kupasız (pencerede ve maç sonu rozetinde yazar). Teklif beklenirken YENİ RAKİP ile rastgele
+  rakip aranır; rakip müsait değilse (çıktı, başka maçta, rakip arıyor) dereceli maçta kendiliğinden yeni rakip aranır. Yapay zekâ
+  rakipte aynı rakiple yeni maç. Dereceli maçta geçiş reklamı kuralı TEKRAR'da aynen işler. Sunucu 9.6.1'de TEKRAR eskisi gibidir
+  (dereceli: yeni rakip; dostluk: davet) ve aynı anda gönderilen davetleri oyun kendisi eşleştirir (etiketi küçük olan kabul eder).
+- **Davet:** maç sonu penceresindeyken de gelir; kabul edilince açık pencereler (Market, Temalar, Profil...) kapanır. Maç bitince
+  açık kalan "düellodan çık" onayı kapanır. Maç sonunda rakip arkadaşlık isteği gönderirse düğme İSTEĞİ KABUL ET olur.
+- **Arkadaşlar penceresi:** iPhone'da arama kutusuna dokununca sayfa yakınlaşıyor, pencere ekrana sığmıyordu (yazı 15 → 16 piksel,
+  sayfada `maximum-scale=1`). Arama yapınca klavye kapanır; klavye kapanınca kayan sayfa yerine döner. Kart üstten sabit: arama
+  sonucu ya da istek gelince yukarı zıplamaz. 320 piksel genişlikte satır taşması giderildi.
 - Reklam kimlikleri ve kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi. Reklam sağlığı raporunda sürüm `1.6.1`.
 
 ## Derleme (bilgisayar gerekmez)
