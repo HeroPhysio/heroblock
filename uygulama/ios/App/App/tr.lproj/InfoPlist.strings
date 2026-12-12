@@ -1,2 +1,2 @@
 /* Hero Block: uygulama takip izni (ATT) penceresindeki açıklama, Türkçe (Info.plist'teki metinle aynı) */
-"NSUserTrackingUsageDescription" = "Reklamları ilgi alanlarına göre gösterebilmek için kullanılır. İzin vermesen de oyunun tamamı oynanır.";
+"NSUserTrackingUsageDescription" = "Reklamları ilgi alanlarına göre göstermek ve reklamlarımızın kaç indirme getirdiğini ölçmek için kullanılır. İzin vermesen de oyunun tamamı oynanır.";

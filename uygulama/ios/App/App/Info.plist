@@ -35,7 +35,7 @@
 	     bu dosya ve tr.lproj/InfoPlist.strings; İngilizce: en.lproj/InfoPlist.strings. İzin verilmese de reklamlar
 	     kişiselleştirilmeden çıkar, oyunun tamamı oynanır. -->
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Reklamları ilgi alanlarına göre gösterebilmek için kullanılır. İzin vermesen de oyunun tamamı oynanır.</string>
+	<string>Reklamları ilgi alanlarına göre göstermek ve reklamlarımızın kaç indirme getirdiğini ölçmek için kullanılır. İzin vermesen de oyunun tamamı oynanır.</string>
 	<!-- Reklam ölçümü (SKAdNetwork): Google ve Google'ın listelediği reklam alıcıları -->
 	<key>SKAdNetworkItems</key>
 	<array>

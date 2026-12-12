@@ -1,2 +1,2 @@
 /* Hero Block: App Tracking Transparency (ATT) prompt text, English */
-"NSUserTrackingUsageDescription" = "This identifier will be used to show you ads that match your interests. The whole game stays playable if you don't allow it.";
+"NSUserTrackingUsageDescription" = "This identifier will be used to show you ads that match your interests and to measure how many installs our ads bring. The whole game stays playable if you don't allow it.";
