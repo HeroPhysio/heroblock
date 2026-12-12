@@ -1,6 +1,7 @@
 import UIKit
 import AVFoundation
 import Capacitor
+import FirebaseCore
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -9,7 +10,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         sesOturumunuAyarla()
+        firebaseBaslat()
         return true
+    }
+
+    // Google Analytics for Firebase (1.6.2): uygulamanın indirilip açılmasını (first_open) ve oturumları ölçer. Google Ads'in
+    // iPhone kampanyası reklamdan gelen indirmeleri bununla sayar. Oyun kodu Firebase'e ayrıca veri göndermez; reklam
+    // kimliği (IDFA) yalnızca oyuncu takip iznini verdiyse kullanılır. GoogleService-Info.plist pakette yoksa Firebase
+    // başlatılmaz (uygulama çökmez; iOS derlemesi dosyanın pakette olduğunu denetler).
+    private func firebaseBaslat() {
+        guard FirebaseApp.app() == nil,
+              Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
+        FirebaseApp.configure()
     }
 
     // Oyun sesleri "ambient" ses oturumunda çalar: başka uygulamanın müziği (Spotify, Apple Music) durmaz, oyunun sesleri

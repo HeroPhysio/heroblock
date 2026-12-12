@@ -135,6 +135,15 @@ jobs:
             echo "::error::Info.plist › UIBackgroundModes içinde 'audio' var: kaldırılmalı (oyun arka planda ses çalmaz)"; exit 1
           fi
           grep -q 'setCategory(.ambient' $P/AppDelegate.swift || { echo "::error::AppDelegate ses oturumunu .ambient yapmıyor"; exit 1; }
+          # Firebase (1.6.2): Google Ads'in iPhone kampanyası indirmeleri (first_open) bununla sayar. Dosya yoksa ya da başka
+          # bir uygulamanınsa derleme durur (dosya yokken uygulama çökmez ama indirmeler sayılmaz).
+          plutil -lint $P/GoogleService-Info.plist
+          GBID=$(/usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" $P/GoogleService-Info.plist)
+          if [ "$GBID" != "tr.com.herouygulama.heropuzzle" ]; then
+            echo "::error::GoogleService-Info.plist başka bir uygulamanın (BUNDLE_ID=$GBID)"; exit 1
+          fi
+          printf 'Firebase uygulaması: '; /usr/libexec/PlistBuddy -c "Print :GOOGLE_APP_ID" $P/GoogleService-Info.plist
+          grep -q 'FirebaseApp.configure()' $P/AppDelegate.swift || { echo "::error::AppDelegate Firebase'i başlatmıyor"; exit 1; }
           if grep -q "audioSession.type = 'playback'" $P/public/index.html; then
             echo "::error::Oyun ses oturumunu playback'e alıyor: kilit ekranında medya kartı çıkar"; exit 1
           fi
@@ -189,6 +198,7 @@ jobs:
           grep -q 'id="iosPanel"' "$A/public/index.html" || { echo "::error::Pakette iOS oyun dosyası (www-ios) yok"; exit 1; }
           test -f "$A/en.lproj/InfoPlist.strings" && test -f "$A/tr.lproj/InfoPlist.strings"
           test -f "$A/PrivacyInfo.xcprivacy" && test -f "$A/public/index.html" && test -f "$A/public/admob.config.json"
+          test -f "$A/GoogleService-Info.plist" || { echo "::error::Pakette GoogleService-Info.plist yok (Firebase başlamaz)"; exit 1; }
           ls "$A/Frameworks"
           echo "Takip izni açıklaması (İngilizce):"; plutil -p "$A/en.lproj/InfoPlist.strings"
           du -sh "$A"

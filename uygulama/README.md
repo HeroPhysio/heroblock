@@ -108,6 +108,25 @@ telefon ısınıp kendini yavaşlatınca oyun takılıyordu. 1.6.1'de ilk hamled
   sonucu ya da istek gelince yukarı zıplamaz. 320 piksel genişlikte satır taşması giderildi.
 - Reklam kimlikleri ve kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi. Reklam sağlığı raporunda sürüm `1.6.1`.
 
+### 1.6.2'de değişenler (yalnızca iOS: Firebase ile indirme ölçümü)
+
+Google Ads'in iPhone kampanyası (App kampanyası) reklamdan gelen indirmeleri ancak uygulamadaki bir ölçüm kütüphanesiyle sayabiliyor
+(Android'de bunu Google Play kendisi yapar). 1.6.2'de iOS uygulamasına **Google Analytics for Firebase** eklendi; oyun dosyası,
+Android ve reklam kuralları değişmedi.
+
+- **Firebase projesi:** `hero-block` (Google Analytics bağlı), iOS uygulaması `tr.com.herouygulama.heropuzzle` (App Store kimliği
+  6843172279). Ayar dosyası `ios/App/App/GoogleService-Info.plist` (Firebase'e göre gizli bilgi değildir; uygulamanın içinde de durur).
+- **Kütüphane:** Xcode projesine Swift Package olarak `firebase-ios-sdk` 13.3.0 › `FirebaseAnalytics` (Xcode 26.2+ ister; derleme
+  makinesinde 26.6 var). Firebase'in isteğiyle uygulama hedefinde `-ObjC` bağlayıcı seçeneği açık.
+- **Başlatma:** `AppDelegate` açılışta `FirebaseApp.configure()` çağırır; ayar dosyası pakette yoksa başlatmaz (uygulama çökmez).
+  iOS derlemesi dosyanın pakette olduğunu ve paket kimliğinin doğru olduğunu denetler.
+- **Toplanan:** Firebase'in kendiliğinden topladıkları (ilk açılış = indirme, oturum, kullanım süresi, cihaz/iOS sürümü, ülke). Oyun
+  kodu Firebase'e olay göndermez. Reklam kimliği (IDFA) yalnızca oyuncu takip iznini verdiyse kullanılır. Gizlilik politikası
+  (12 Aralık 2026) buna göre güncellendi.
+- **Google Ads:** Firebase › Proje ayarları › Entegrasyonlar › Google Ads bağlantısı; `first_open` (iOS) Google Ads'te indirme
+  dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
+- Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
+
 ## Derleme (bilgisayar gerekmez)
 
 İkisi de GitHub'da, **Actions** sekmesinden **Run workflow** ile çalışır:
