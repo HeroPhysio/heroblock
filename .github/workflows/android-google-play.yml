@@ -41,6 +41,19 @@ jobs:
         run: npm ci
       - name: Oyun dosyalarını Android projesine kopyala
         run: npx cap sync android
+      # v1.6.3: Google Analytics for Firebase (indirme/ilk açılış ölçümü). Yapılandırma dosyası depoda; başka paketin dosyasıysa durur
+      - name: Firebase yapılandırmasını denetle (google-services.json)
+        run: |
+          f=android/app/google-services.json
+          [ -f "$f" ] || { echo "::error::$f yok (Firebase Android yapılandırması)"; exit 1; }
+          python3 - "$f" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          bizim = [c for c in d.get('client', []) if c['client_info']['android_client_info']['package_name'] == 'tr.com.herouygulama.heroblock']
+          if not bizim:
+              print('::error::google-services.json tr.com.herouygulama.heroblock paketinin değil'); sys.exit(1)
+          print('Firebase uygulama kimliği:', bizim[0]['client_info']['mobilesdk_app_id'], '· proje:', d['project_info']['project_id'])
+          EOF
       - name: Yükleme anahtarını hazırla
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -57,6 +70,16 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease -PhbSurum="${{ inputs.surum }}" -PhbSurumKodu="${{ inputs.kod }}"
+      - name: Pakette Firebase var mı (v1.6.3)
+        working-directory: uygulama/android
+        run: |
+          v=$(find app/build/generated -path '*eleaseGoogleServices*' -name values.xml | head -1)
+          [ -n "$v" ] || { echo "::error::google-services eklentisi çalışmadı (values.xml yok)"; exit 1; }
+          grep -q 'name="google_app_id"' "$v" || { echo "::error::google_app_id yok ($v)"; exit 1; }
+          grep -o 'name="google_app_id"[^<]*' "$v"
+          n=$(unzip -p app/build/outputs/bundle/release/app-release.aab 'base/dex/*.dex' | grep -a -c 'Lcom/google/firebase/analytics/FirebaseAnalytics;' || true)
+          [ "$n" -gt 0 ] || { echo "::error::Pakette Firebase Analytics sınıfı yok"; exit 1; }
+          echo "Firebase Analytics pakette: tamam"
       - uses: actions/upload-artifact@v4
         with:
           name: hero-block-${{ inputs.surum }}-${{ inputs.kod }}-aab

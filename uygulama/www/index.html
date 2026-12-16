@@ -5345,7 +5345,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6.1';
+  const OYUN_SURUM = '1.6.3';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
@@ -7760,6 +7760,7 @@ document.documentElement.classList.add('arena');
     ovOver.hidden = false;
     ikinciCiz();
     if (!ikinci) AdManager.oyunBitti(); // geçiş reklamı sayacı: oyun başına bir kez (ikinci şanstan sonraki bitiş sayılmaz)
+    oynadiIsaretle();   // v1.6.3: takma ad ilk oyun bittikten sonra sorulur
     oyunSonuCiz();
     setModal();
     countUp(goScore, score, 900);
@@ -11752,6 +11753,7 @@ document.documentElement.classList.add('arena');
     }
     istatGonder('duello');
     AdManager.oyunBitti();   // geçiş reklamı sayacı: düello da bir oyun
+    oynadiIsaretle();
     const s = duel.sonuc, kupali = duel.tur !== 'dostluk' && !s.kayitsiz;
     // Galibiyet ödülü: kupa ve Hero Coin sunucuda yazılır; cüzdan yenilenir
     if (kupali && s.coins > 0 && Cuzdan) Cuzdan.yenile();
@@ -13820,7 +13822,9 @@ document.documentElement.classList.add('arena');
   }
 
   // Takma ad penceresi (profilden ya da tablodan açılır; ad hesapla birlikte değişir). v1.4: adı hâlâ Oyuncu_XXXX olan oyuncuya
-  // ana menüde zorunlu kipte açılır (VAZGEÇ yok, geri tuşu ve Esc kapatmaz; bağlantı koparsa ŞİMDİLİK GEÇ çıkar)
+  // ana menüde "zorunlu" kipte açılır (başlık TAKMA ADINI BELİRLE). v1.6.3: yeni oyuncu önce oynar; pencere ancak ilk oyun
+  // bittikten sonraki ana menüde çıkar ve ŞİMDİLİK GEÇ (Android'de geri tuşu da) hep vardır; geçilirse uygulama yeniden
+  // açılana dek sorulmaz. Ad seçmeyen oyuncu sunucunun verdiği Oyuncu_XXXX adıyla oynar (skor tablosu ve düello yine açık)
   let adSonra = null, adMesajFn = null, adZorunlu = false;
   const VARSAYILAN_AD = /^(oyuncu|player)_\d{4}$/i;
   function adBasliklari() {
@@ -13847,7 +13851,7 @@ document.documentElement.classList.add('arena');
     if (!SKOR_API) { if (sonra) sonra(); return; }
     adSonra = sonra || null;
     adZorunlu = !!zorunlu;
-    $('nkSkip').dataset.gizle = adZorunlu ? '1' : '';
+    $('nkSkip').dataset.gizle = '';   // v1.6.3: zorunlu kipte de ŞİMDİLİK GEÇ görünür
     const inp = $('nkName');
     inp.value = adZorunlu || VARSAYILAN_AD.test(oyuncu.ad || '') ? '' : oyuncu.ad || '';
     adHata(banli() ? banYazi : typeof mesaj === 'function' ? mesaj : mesaj ? () => mesaj : null);
@@ -13929,9 +13933,10 @@ document.documentElement.classList.add('arena');
   $('nkName').addEventListener('input', () => adHata(null));
   $('nkKosul').addEventListener('change', () => adHata(null));
   let adErtelenen = -1;   // zorunlu ad ŞİMDİLİK GEÇ ile ertelendiği ana menü açılışı (o açılışta yeniden sorulmaz)
+  let adOturumdaGecildi = false;   // v1.6.3: ŞİMDİLİK GEÇ denince uygulama yeniden açılana dek sorulmaz (her oyundan sonra değil)
   $('nkSkip').addEventListener('click', () => {
-    if (adZorunlu && $('nkSkip').dataset.gizle === '1') return;   // zorunlu kipte kapanmaz
-    if (adZorunlu) adErtelenen = menuZiyaret;
+    if (adZorunlu && $('nkSkip').dataset.gizle === '1') return;   // (eski) gizliyse kapanmaz
+    if (adZorunlu) { adErtelenen = menuZiyaret; adOturumdaGecildi = true; }
     tabloCiz();
     adKapat();
   });
@@ -13967,8 +13972,12 @@ document.documentElement.classList.add('arena');
   /* ================= v1.4: Ana menü görevleri: zorunlu takma ad, sonra haftalık ödül sandığı =================
      Ana menü açık, başka pencere (reklam izni, satış penceresi, açılış) yokken sırayla: adı hâlâ Oyuncu_XXXX olan oyuncuya zorunlu
      takma ad penceresi (hesap hazırsa; internet yoksa beklenir, oyun engellenmez), sonra haftalık sandık (haftada bir sorulur).
+     v1.6.3: takma ad ancak oyuncu en az bir oyunu (klasik, günlük, macera bölümü ya da düello) bitirdikten sonra sorulur ve
+     ŞİMDİLİK GEÇ ile o açılış boyunca ertelenir; ilk açılışta oyuncu doğrudan oynar.
      Denemelerde (#test) zorunlu ad yalnızca adzorunlu ile açılır. */
   const ZORUNLU_AD_ACIK = !HASHQ.has('test') || HASHQ.has('adzorunlu');
+  const K_OYNADI = 'blokKahramani.oynadi';   // v1.6.3: bu cihazda en az bir oyun bitti mi
+  function oynadiIsaretle() { if (store.get(K_OYNADI, false) !== true) store.set(K_OYNADI, true); }
   let menuGorevT = 0;
   function menuGorevPlanla(ms) { clearTimeout(menuGorevT); menuGorevT = setTimeout(menuGorevCalis, ms == null ? 800 : ms); }
   function menuGorevUygun() {
@@ -13977,6 +13986,7 @@ document.documentElement.classList.add('arena');
   function zorunluAdGerekli() {
     if (!ZORUNLU_AD_ACIK || !SKOR_API || !Hesap.acik() || banli()) return false;
     if (adErtelenen === menuZiyaret || navigator.onLine === false) return false;   // internet yok ya da bu açılışta ertelendi
+    if (adOturumdaGecildi || store.get(K_OYNADI, false) !== true) return false;    // v1.6.3: önce oyna; geçildiyse bu açılışta sorma
     const p = Hesap.profil();
     return !!p && VARSAYILAN_AD.test(p.name);
   }
@@ -14952,6 +14962,7 @@ document.documentElement.classList.add('arena');
     macera.sonuc = { basari: true, ilk, coin, skor: score };
     istatGonder('macera');
     AdManager.oyunBitti();   // geçiş reklamı sayacı: bölüm sonu bir oyun
+    oynadiIsaretle();
     updateHud();
     updateHint();
     trayDirty = true;
@@ -14978,6 +14989,7 @@ document.documentElement.classList.add('arena');
     const t = macera.t;
     macera.sonuc = { basari: false, neden: macera.neden || 'yer', skor: score, kalan: t.tur === 'puan' ? score : t.tur === 'temiz' ? (yildizli ? yildizli.size : 0) : engelSay(board) };
     AdManager.oyunBitti();
+    oynadiIsaretle();
     maceraKart('basarisiz', macera.n);
     announce(yaz('mcBasarisizDuyuru', macera.n));
   }

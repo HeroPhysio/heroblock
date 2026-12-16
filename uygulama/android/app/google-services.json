@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "196912923098",
+    "project_id": "hero-block",
+    "storage_bucket": "hero-block.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:196912923098:android:fb38f8c20efedd85e900e3",
+        "android_client_info": {
+          "package_name": "tr.com.herouygulama.heroblock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQjwlELkA16_o7QME6AgCu8Wq8AmGiFKc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

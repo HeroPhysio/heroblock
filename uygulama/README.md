@@ -127,6 +127,29 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### 1.6.3'te değişenler (yalnızca Android, sürüm kodu 23: takma ad ilk oyundan sonra, Firebase ile indirme ölçümü)
+
+Reklamdan gelen yeni oyuncuların çoğu ilk açılıştaki zorunlu **TAKMA ADINI BELİRLE** penceresinde kalıyordu (geçme düğmesi yoktu;
+16 Aralık'ta son 8 saatte açılan en az 20 cihaz hâlâ `Oyuncu_XXXX` adında ve hoş geldin bakiyesindeydi). Ayrıca Google Play'in
+saydığı "kurulum"ların çoğu uygulamayı hiç açmıyordu (Play Console, 28 gün: 457 cihaz edinme, 111 ilk açılış).
+
+- **Takma ad (oyun dosyası `www/index.html`):** yeni oyuncu ilk açılışta doğrudan oynar. Pencere ancak en az bir oyun (klasik,
+  günlük, macera bölümü ya da düello) bittikten sonraki ana menüde çıkar; **ŞİMDİLİK GEÇ** hep görünür (Android'de geri tuşu da
+  geçer) ve geçilirse uygulama yeniden açılana dek sorulmaz. Ad seçmeyen oyuncu sunucunun verdiği `Oyuncu_XXXX` adıyla oynar (skor
+  tablosu ve düello açık). Kullanım Koşulları ve 13 yaş onayı ad seçilirken alınır (değişmedi). Cihazda yeni anahtar:
+  `blokKahramani.oynadi`. Reklam sağlığı raporunda sürüm `1.6.3`.
+- **iOS değişmedi:** iOS oyun dosyası `www-ios/index.html` ayrı ve dokunulmadı. iOS derlemesi `www-ios`'un güncel olmasını denetler;
+  bu değişiklik iOS'a geçirilecekse önce `python3 scripts/ios-kimlik/yama_ios.py www/index.html www-ios/index.html`.
+- **Firebase (Android):** `hero-block` projesine Android uygulaması `tr.com.herouygulama.heroblock` ("Hero Block Android",
+  `1:196912923098:android:fb38f8c20efedd85e900e3`) eklendi. Ayar dosyası `android/app/google-services.json` (gizli bilgi değildir).
+  `app/build.gradle`: `firebase-bom` 35.3.0 › `firebase-analytics`; google-services eklentisi artık zorunlu (dosya yoksa ya da başka
+  paketinse derleme durur). Bulut derlemesi dosyayı ve pakette Firebase Analytics'in olduğunu denetler. Oyun kodu Firebase'e olay
+  göndermez; Firebase'in kendiliğinden topladıkları (ilk açılış, oturum, kullanım süresi, cihaz/Android sürümü, ülke, reklam kimliği).
+  Gizlilik politikası ve destek sayfası 16 Aralık 2026'da buna göre güncellendi; Play Console › Veri güvenliği formu da güncellenmeli.
+- **Google Ads:** Android `first_open` (Firebase) Google Ads'te dönüşüm olarak içe aktarılınca Android kampanyası "kurulum" yerine
+  "ilk açılış"a göre optimize edilebilir (uygulamayı hiç açmayan kurulumlar sayılmaz).
+- AdMob kimlikleri ve reklam kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi.
+
 ## Derleme (bilgisayar gerekmez)
 
 İkisi de GitHub'da, **Actions** sekmesinden **Run workflow** ile çalışır:
