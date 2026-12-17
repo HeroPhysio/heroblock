@@ -127,6 +127,17 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### 1.6.4'te değişenler (yalnızca Android, sürüm kodu 24: oyun telefonun diliyle açılır)
+
+- **Dil (oyun dosyası `www/index.html`):** oyuncu dil seçmediyse oyun artık telefonun dil ayarıyla açılır: telefonun dil
+  listesindeki (`navigator.languages`) ilk Türkçe ya da İngilizce dil; ikisi de yoksa İngilizce. Telefonun dili değişirse oyun da
+  sonraki açılışta ona uyar. Ana menüden (ya da takma ad penceresinden) dil seçilirse seçim `blokKahramani.dil`'de saklanır ve
+  telefonun dili ne olursa olsun hep o kullanılır (eskiden olduğu gibi). Önceden oyun ilk açılışta her zaman Türkçeydi; dil
+  seçmemiş eski oyuncularda telefonu İngilizce olanlar güncellemeyle İngilizce görür. Reklam sağlığı raporunda sürüm `1.6.4`.
+- **iOS değişmedi:** `www-ios/index.html`'e dokunulmadı (iOS'a geçirmek için önce izin; yöntem 1.6.3'teki gibi `yama_ios.py`).
+- Play mağazasının İngilizce (en-GB) sayfasına 17 Aralık 2026'da İngilizce ekran görüntüleri (8 telefon, 8 tablet) eklendi.
+- AdMob kimlikleri ve reklam kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi.
+
 ### 1.6.3'te değişenler (yalnızca Android, sürüm kodu 23: takma ad ilk oyundan sonra, Firebase ile indirme ölçümü)
 
 Reklamdan gelen yeni oyuncuların çoğu ilk açılıştaki zorunlu **TAKMA ADINI BELİRLE** penceresinde kalıyordu (geçme düğmesi yoktu;

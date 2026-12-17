@@ -3892,13 +3892,24 @@ document.documentElement.classList.add('arena');
   store.del(K_MODE);
 
   /* ================= Dil: Türkçe / İngilizce =================
-     Oyun ilk açılışta her zaman Türkçe başlar. Ana menüde (ve ilk açılıştaki takma ad penceresinde) İngilizce
-     seçilebilir; seçim cihazda saklanır, oyun sonra o dilde açılır. Sabit yazıların Türkçesi HTML'dedir:
+     v1.6.4: Oyuncu dil seçmediyse oyun telefonun dil ayarıyla açılır: telefonun dil listesindeki ilk Türkçe ya da İngilizce;
+     ikisi de yoksa İngilizce. Telefonun dili değişirse oyun da sonraki açılışta ona uyar. Ana menüde (ve takma ad
+     penceresinde) dil seçilirse seçim cihazda saklanır ve telefonun dili ne olursa olsun hep o kullanılır. Sabit yazıların Türkçesi HTML'dedir:
      data-t yazı, data-ta erişilebilir ad (ve ipucu), data-tp kutudaki örnek yazı, data-tt yalnızca ipucu.
      Bunların Türkçesi açılışta HTML'den okunur, İngilizcesi SOZ_EN'de. Koddaki yazılar yaz('anahtar', ...) ile gelir.
      Oyuncuların takma adları, şirket unvanı ve kurucu adı çevrilmez. */
   const K_DIL = 'blokKahramani.dil';
-  let DIL = store.get(K_DIL, 'tr') === 'en' ? 'en' : 'tr';
+  function telefonDili() {
+    try {
+      const liste = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      for (const l of liste) {
+        const k = String(l || '').toLowerCase().slice(0, 2);
+        if (k === 'tr' || k === 'en') return k;
+      }
+    } catch (e) { /* dil listesi okunamadı */ }
+    return 'en';
+  }
+  let DIL = (() => { const s = store.get(K_DIL, null); return s === 'en' || s === 'tr' ? s : telefonDili(); })();
   NF = new Intl.NumberFormat(DIL === 'en' ? 'en-US' : 'tr-TR');
   const coklu = (n, tek, cok) => (n === 1 ? tek : cok);   // İngilizcede tekil / çoğul
   const SOZ_TR = {
@@ -5345,7 +5356,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6.3';
+  const OYUN_SURUM = '1.6.4';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
