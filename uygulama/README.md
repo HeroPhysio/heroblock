@@ -127,14 +127,19 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
-### 1.6.4'te değişenler (yalnızca Android, sürüm kodu 24: oyun telefonun diliyle açılır)
+### 1.6.4'te değişenler (Android sürüm kodu 24 ve iOS 1.6.4: oyun telefonun diliyle açılır)
 
 - **Dil (oyun dosyası `www/index.html`):** oyuncu dil seçmediyse oyun artık telefonun dil ayarıyla açılır: telefonun dil
   listesindeki (`navigator.languages`) ilk Türkçe ya da İngilizce dil; ikisi de yoksa İngilizce. Telefonun dili değişirse oyun da
   sonraki açılışta ona uyar. Ana menüden (ya da takma ad penceresinden) dil seçilirse seçim `blokKahramani.dil`'de saklanır ve
   telefonun dili ne olursa olsun hep o kullanılır (eskiden olduğu gibi). Önceden oyun ilk açılışta her zaman Türkçeydi; dil
   seçmemiş eski oyuncularda telefonu İngilizce olanlar güncellemeyle İngilizce görür. Reklam sağlığı raporunda sürüm `1.6.4`.
-- **iOS değişmedi:** `www-ios/index.html`'e dokunulmadı (iOS'a geçirmek için önce izin; yöntem 1.6.3'teki gibi `yama_ios.py`).
+- **iOS (17 Aralık 2026, izinle):** `www-ios/index.html` `yama_ios.py` ile yeniden üretildi (yine `www/index.html`'in aynısı);
+  böylece iOS'a 1.6.3'ün takma ad değişikliği de geçti (iOS oyun dosyası 1.6.1'deydi). iOS'ta WKWebView'in `navigator.language`'ı
+  uygulamanın dilidir: telefonun dil listesi uygulamanın dilleriyle (`CFBundleLocalizations`: tr, en) eşleştirilir, eşleşme
+  yoksa `CFBundleDevelopmentRegion` kullanılır. Türkçe ya da İngilizce olmayan iPhone'larda da oyun İngilizce açılsın diye
+  `ios/App/App/Info.plist`'te `CFBundleDevelopmentRegion` `tr` → `en` yapıldı (Android'deki kuralın aynısı; takip izni
+  açıklaması da bu telefonlarda İngilizce görünür). iPhone'da Ayarlar › Hero Block › Dil'den uygulama dili ayrıca seçilebilir.
 - Play mağazasının İngilizce (en-GB) sayfasına 17 Aralık 2026'da İngilizce ekran görüntüleri (8 telefon, 8 tablet) eklendi.
 - AdMob kimlikleri ve reklam kuralları (2 oyun VE 90 sn, ön yükleme, yeniden deneme, UMP) değişmedi.
 
