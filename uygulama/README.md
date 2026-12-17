@@ -127,6 +127,18 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### 1.6.5'te değişenler (yalnızca Android, sürüm kodu 25: acil düzeltme, reklamlar)
+
+- **Firebase Android'den çıkarıldı.** 1.6.3-1.6.4'te (Google Analytics for Firebase, firebase-bom 35.3.0) Android'de reklam yükleme
+  başarısı belirgin düştü (oyunun reklam sağlığı raporu, 18 Aralık 2026: oyun arası 1.6.1'de %69, 1.6.3'te %27, 1.6.4'te %3;
+  ödüllü %58 → %22 → %3; hatalar çoğunlukla "0 iç hata" ve "3 doldurulamadı"). İki sürümde reklamı etkileyebilecek tek yerel
+  değişiklik Firebase'di; `android/app/build.gradle` 1.6.1'deki haline döndü (Capacitor'ın standart google-services bloğu),
+  `google-services.json` `android/firebase-ayar/`'a taşındı (app/ klasöründe olmadığı için eklenti uygulanmaz). Bulut derlemesi
+  artık pakette Firebase olmadığını denetler. Firebase'i yeniden eklemeden önce gerçek cihazda reklam yüklemesi sınanmalı.
+- Oyun dosyasında yalnızca sürüm (`OYUN_SURUM` 1.6.5, reklam sağlığı raporunda 1.6.4'ten ayrılsın diye). iOS'a dokunulmadı:
+  iOS'ta reklam yükleme %97; `www-ios` bir sonraki iOS derlemesinden önce `yama_ios.py` ile yeniden üretilmeli (yalnızca sürüm yazısı farklı).
+- Sunucuda oyun arası reklam sıklığı 18 Aralık'ta 3 → 2 "TEKRAR OYNA"da bir (ilk 3 oyun reklamsız; uygulamanın 2 oyun ve 90 sn kuralı aynı).
+
 ### 1.6.4'te değişenler (Android sürüm kodu 24 ve iOS 1.6.4: oyun telefonun diliyle açılır)
 
 - **Dil (oyun dosyası `www/index.html`):** oyuncu dil seçmediyse oyun artık telefonun dil ayarıyla açılır: telefonun dil

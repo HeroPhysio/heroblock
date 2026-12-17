@@ -5356,7 +5356,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6.4';
+  const OYUN_SURUM = '1.6.5';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
