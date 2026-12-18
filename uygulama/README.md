@@ -127,7 +127,7 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
-### 1.6.6'da değişenler (Android sürüm kodu 26; skor sunucusu 9.7 gerekir: Hero Coin'e değer)
+### 1.6.6'da değişenler (Android sürüm kodu 26 ve iOS 1.6.6; skor sunucusu 9.7 gerekir: Hero Coin'e değer)
 
 - **KAYBETTİN ekranı:** ödüllü reklamın altında **"60 HERO COIN İLE DEVAM ET"**: tahta temizlenir, oyun sürer (reklamdaki ikinci
   şansla aynı; oyun başına bir kez, reklamla ya da coinle). Ödüllü reklam sunulamasa da görünür. Coin yetmezse Market'in coin
@@ -144,7 +144,7 @@ Android ve reklam kuralları değişmedi.
   kapalı, yalnızca reklam). Panelde son 24 saatin devam / +5 hamle sayısı ve harcanan coin. Sunucu 9.7 değilse oyun coin
   seçeneğini göstermez (yalnızca reklam; eski davranış). Eski oyun sürümleri yeni sunucudan etkilenmez.
 - Deneme: yerel sunucu 9.7 ile 36 denetim: devam, coin yetmeyince Market, macera +5 hamle, eski sunucu, fiyat 0, İngilizce.
-- iOS'a dokunulmadı: iOS 1.6.6 için `www-ios` `yama_ios.py` ile yeniden üretilmeli.
+- iOS 1.6.6: `www-ios` `yama_ios.py` ile yeniden üretildi (ortak oyun dosyasının aynısı); iOS yapılandırmasına dokunulmadı.
 
 ### 1.6.5'te değişenler (yalnızca Android, sürüm kodu 25: acil düzeltme, reklamlar)
 
