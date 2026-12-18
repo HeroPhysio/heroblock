@@ -127,6 +127,19 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### Skor sunucusu 9.8 (oyun değişmedi: duyurunun hedefi)
+
+- Yönetim paneli › LiveOps › Uzaktan ayar › DUYURU › **Kimlere gösterilsin**: herkese (önceki davranış) ya da yalnızca Android
+  uygulaması, iPhone/iPad uygulaması ya da site. Platform isteğin kökeninden ve tarayıcı kimliğinden anlaşılır (9.6'daki
+  `istemci_platform`: Android `https://localhost` ya da WebView kimliği, iOS `capacitor://localhost`). Hedef dışındaki oyunculara
+  `?a=config` duyurusuz döner, oyun kartı gizler; bu yüzden `?a=config` artık `Cache-Control: private` ve `Vary: Origin, User-Agent`.
+  Önceki sürümün açık kalmış panel sayfasından kaydedilen ayar hedefi değiştirmez; hedef değişince duyurunun kimliği aynı kalır.
+- İlk kullanım (19 Aralık 2026): yalnızca Android'de Google Play'de puan ve yorum isteği (ödülsüz: Google ödül karşılığı puan
+  istemeyi yasaklar), bağlantı oyunun Google Play sayfası, son gün 4 Ocak 2027. App Store kuralları uygulama içinde özel puan
+  isteğine izin vermediği için iPhone/iPad'e ve siteye gösterilmez.
+- Deneme: yerel sunucu 9.8 ile 81 denetim (dört hedef × altı istemci, eski panel sayfası, geçersiz hedef, kapalı duyuru, başlıklar);
+  canlı sunucuda Android, iOS ve site istekleri ayrı ayrı denetlendi (reklam sıklığı ayarı değişmedi).
+
 ### 1.6.6'da değişenler (Android sürüm kodu 26 ve iOS 1.6.6; skor sunucusu 9.7 gerekir: Hero Coin'e değer)
 
 - **KAYBETTİN ekranı:** ödüllü reklamın altında **"60 HERO COIN İLE DEVAM ET"**: tahta temizlenir, oyun sürer (reklamdaki ikinci
