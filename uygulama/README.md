@@ -127,6 +127,20 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### Skor sunucusu 9.9 (oyun değişmedi: yönetim panelinde Toplam kazanç)
+
+- Genel bakışın başında ve Gelir sekmesinde **Toplam kazanç**: şimdiye kadar, bu ay, reklam, mağaza satışları; Gelir'de ay ay
+  tablo, oyuncuların ödediği (brüt) ve kaynakların durumu. Tutarlar eline geçen (tahmini): reklam AdMob'un tahmini kazancı
+  (geçen ay ve bu ay günlük rapordan, öncesi AdMob API'nin `MONTH` raporundan); Google Play, Play Console'un tahmini satış raporu
+  (`sales/salesreport_YYYYMM.zip`, rapor kovasından; vergisiz fiyatın %85'i, iadeler düşülür; bağlı hesabın "Finansal verileri
+  görüntüle" izni gerekir); App Store, App Store Connect günlük satış raporundaki uygulama içi satın almaların geliri (ürün
+  kimliği `reklamsiz…` ya da `….heropuzzle`). Türk lirası dışındaki satışlar çevrilmeden ayrıca yazılır. Başlangıç 1 Eylül 2026.
+- App Store günlük raporu artık satın almaları da okur; 9.9'dan önce okunmuş günler panel açılışlarında süre bütçesiyle bir kez
+  yeniden alınır (satın almalar `apple-satis.json`'da süresiz). Google Play satışları `play-satis.json`'da (kapanmış aylar bir kez).
+- Deneme: sahte Google/Apple sunucusuyla 21 denetim (AdMob ay ay, ZIP içinde UTF-16/UTF-8 satış raporu, iade ve kısmi iade,
+  başka paket ve uygulama, App Store iadesi, kartlar ve tablo, önbellek, 403 uyarısı, eski günlerin yeniden alınması). Canlıda
+  (19 Aralık 2026): reklam ₺117,17 + App Store 2 satış ₺134,56 = ₺251,73; Google Play'de henüz sipariş yok.
+
 ### 1.6.7'de değişenler (Android sürüm kodu 27 ve iOS 1.6.7: mağazanın puan penceresi)
 
 - **Puan penceresi:** oyunu sevdiği belli olan oyuncuya mutlu bir anda (macerada bölüm bitti, günlük bulmaca çözüldü, düello
