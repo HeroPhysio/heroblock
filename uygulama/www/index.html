@@ -5400,7 +5400,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6.6';
+  const OYUN_SURUM = '1.6.7';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
@@ -7827,6 +7827,8 @@ document.documentElement.classList.add('arena');
     countUp(goScore, score, 900);
     setTimeout(() => focusDialog('btnAgain', 'goCard'), 60);
     announce(yaz('kaybettinDuyuru', fmt(score), isNew));
+    // v1.6.7: önceki rekor geçildi (ilk oyun değil): mağazanın puan penceresi, KAYBETTİN kartı hâlâ açıkken
+    if (isNew && bestAtStart > 0) Puan.an('rekor', 2200, () => !ovOver.hidden && gameState === 'over' && kip === 'klasik' && !duel && ovConfirm.hidden && !v12PencereAcik());
   }
 
   function countUp(el, target, dur) {
@@ -11873,6 +11875,11 @@ document.documentElement.classList.add('arena');
     duelloPanelGuncelle();
     clearTimeout(duel.macSonuT);
     duel.macSonuT = setTimeout(macSonuAc, once === 'bekle' ? 900 : 1300);
+    // v1.6.7: düello kazanıldı: mağazanın puan penceresi, maç sonu kartı hâlâ en üstteyken
+    if (duel.sonuc.outcome === 'win') {
+      const d = duel;
+      Puan.an('duello', (once === 'bekle' ? 900 : 1300) + 2200, () => duel === d && v12UstPencere() === ovMacSonu && !!d.sonuc && d.sonuc.outcome === 'win');
+    }
   }
   const NEDEN_YAZI = { win: { doldu: 'nedenRakipDoldu', sure: 'nedenSureKazandin', ayrildi: 'nedenRakipAyrildi' },
     loss: { doldu: 'nedenSenDoldu', sure: 'nedenSureKaybettin', ayrildi: 'nedenSenAyrildin' }, draw: { sure: 'nedenBerabere', doldu: 'nedenBerabere', ayrildi: 'nedenBerabere' } };
@@ -13069,6 +13076,7 @@ document.documentElement.classList.add('arena');
     Satin.ayarla(a.satis);
     if (Hesap) Hesap.ayarla(a);
     ekonomiAyarla(a.ekonomi);
+    Puan.ayarla(a.puan);   // v1.6.7: mağazanın puan penceresi (puan: { acik: false } ile kapanır; ayar yoksa açık)
   }
   // Uzaktan ayar (reklam sıklığı, satış, düello, ekonomi) her oturumda sunucudan alınır. v1.3.1: istek olmazsa (yavaş mobil veri,
   // açılıştaki yoğunluk, kısa kopma) 3, 6, 12, 24, 30 sn arayla yeniden istenir; internet gelince, uygulamaya dönünce ve Market'in
@@ -13086,7 +13094,7 @@ document.documentElement.classList.add('arena');
       .then(a => {
         if (!a || a.ok !== true) throw new Error('ayar yok');
         const sakla = { reklam: a.reklam, duyuru: a.duyuru || null, satis: a.satis || null, duello: a.duello || null, google_istemci: a.google_istemci || null,
-          ekonomi: a.ekonomi || null, alindi: Date.now() };
+          ekonomi: a.ekonomi || null, puan: a.puan || null, alindi: Date.now() };
         store.set(K_UZAK, sakla);
         UZAK.alindi = true;
         UZAK.deneme = 0;
@@ -14094,7 +14102,84 @@ document.documentElement.classList.add('arena');
      Denemelerde (#test) zorunlu ad yalnızca adzorunlu ile açılır. */
   const ZORUNLU_AD_ACIK = !HASHQ.has('test') || HASHQ.has('adzorunlu');
   const K_OYNADI = 'blokKahramani.oynadi';   // v1.6.3: bu cihazda en az bir oyun bitti mi
-  function oynadiIsaretle() { if (store.get(K_OYNADI, false) !== true) store.set(K_OYNADI, true); }
+  function oynadiIsaretle() { Puan.oyunBitti(); if (store.get(K_OYNADI, false) !== true) store.set(K_OYNADI, true); }
+
+  /* ================= v1.6.7: Mağazada puan (Google Play'in ve App Store'un kendi penceresi) =================
+     Oyunu sevdiği belli olan oyuncuya mutlu bir anda (macerada bölüm bitti, günlük bulmaca çözüldü, düello kazanıldı, klasikte
+     önceki rekor geçildi) mağazanın kendi puan penceresi açtırılır: yıldızlar uygulamadan çıkmadan verilir. Öncesinde soru
+     sorulmaz, düğme yoktur (Google ve Apple kuralları); pencerenin gerçekten çıkıp çıkmayacağına mağaza karar verir (App Store
+     365 günde en çok 3 kez; Google Play kendi sınırıyla) ve oyun sonucu bilemez. Oyun da seyrek ister:
+       • en az 8 bitmiş oyun ve en az 2 ayrı günde oynamış olmak (1.6.7'den önce oyun bitirmiş oyuncu 5 oyun, 1 gün sayılır),
+       • iki istek arasında en az 20 gün, 365 günde en çok 3 istek; mağaza hata verdiyse (ör. uygulama Google Play'den
+         yüklenmemiş) istek sayılmaz, 3 gün sonra yeniden,
+       • sonuç kartı açıldıktan sonra ve kart hâlâ en üstteyken; reklam, reklam izni ya da satın alma sürerken ve bir reklam
+         az önce kapandıysa değil,
+       • yalnızca uygulamada (Android ve iOS; @capacitor-community/in-app-review), sitede hiç. Uzaktan ayarda
+         puan: { acik: false } gelirse hiç istenmez (ayar yoksa açık).
+     Reklam kuralları ve AdManager'a dokunulmaz; yalnızca açık mı / az önce kapandı mı diye sorulur. */
+  const K_PUAN = 'blokKahramani.puan';
+  const Puan = (() => {
+    const GUN = 864e5, OYUN_ESIK = 8, GUN_ESIK = 2, ARA = 20 * GUN, YIL = 365 * GUN, YILDA = 3, HATA_ARA = 3 * GUN;
+    let uzakAcik = true, zamanlayici = 0, bekleyen = null;
+    function oku() {
+      const v = store.get(K_PUAN, null);
+      if (v && typeof v === 'object' && v.v === 1) {
+        return { v: 1, oyun: Math.max(0, Math.min(1e6, v.oyun | 0)), gunSay: Math.max(0, Math.min(1e5, v.gunSay | 0)), gun: typeof v.gun === 'string' ? v.gun : '',
+          istek: Array.isArray(v.istek) ? v.istek.filter(Number.isFinite).slice(-5) : [], hata: Number.isFinite(v.hata) ? v.hata : 0 };
+      }
+      // Bu sürümle ilk açılış: daha önce oyun bitirmiş oyuncu oyunu tanıyor sayılır
+      const eski = store.get(K_OYNADI, false) === true;
+      return { v: 1, oyun: eski ? 5 : 0, gunSay: eski ? 1 : 0, gun: '', istek: [], hata: 0 };
+    }
+    const k = oku();
+    const kaydet = () => store.set(K_PUAN, k);
+    kaydet();
+    const eklentiVar = () => UYGULAMA && (typeof CAP.isPluginAvailable !== 'function' || CAP.isPluginAvailable('InAppReview'));
+    function oyunBitti() {
+      const bugun = gunAnahtar(new Date());
+      k.oyun = Math.min(1e6, k.oyun + 1);
+      if (k.gun !== bugun) { k.gun = bugun; k.gunSay = Math.min(1e5, k.gunSay + 1); }
+      kaydet();
+    }
+    function uygun(an) {
+      if (!UYGULAMA || !uzakAcik || !eklentiVar()) return false;
+      if (k.oyun < OYUN_ESIK || k.gunSay < GUN_ESIK) return false;
+      const son = k.istek.length ? k.istek[k.istek.length - 1] : 0;
+      if (son && an - son < ARA) return false;
+      if (k.istek.filter(t => an - t < YIL).length >= YILDA) return false;
+      return !(k.hata && an - k.hata < HATA_ARA);
+    }
+    const engel = () => document.hidden || AdManager.acik() || AdManager.yeniKapandi() || AdManager.izinSuruyor()
+      || !ovSatin.hidden || !ovReklam.hidden || !!(window.HBIntro && HBIntro.acik());
+    function sayilmasin(t) { k.istek = k.istek.filter(x => x !== t); k.hata = Date.now(); kaydet(); }
+    // Mutlu an (tur: macera | gunluk | duello | rekor): sonuç kartı açıldıktan sonra (ms) kontrol() hâlâ doğruysa istenir
+    function an(tur, ms, kontrol) {
+      if (!uygun(Date.now())) return false;
+      clearTimeout(zamanlayici);
+      bekleyen = tur;
+      zamanlayici = setTimeout(() => {
+        bekleyen = null;
+        const t = Date.now();
+        let ok = false;
+        try { ok = uygun(t) && !engel() && typeof kontrol === 'function' && !!kontrol(); } catch (e) { ok = false; }
+        if (!ok) return;
+        const ek = eklenti('InAppReview');
+        if (!ek || typeof ek.requestReview !== 'function') return;
+        k.istek = k.istek.concat(t).slice(-5);
+        k.hata = 0;
+        kaydet();
+        try {
+          const p = ek.requestReview();
+          if (p && typeof p.then === 'function') p.then(() => {}, () => sayilmasin(t));
+        } catch (e) { sayilmasin(t); }
+      }, ms);
+      return true;
+    }
+    function ayarla(p) { uzakAcik = !(p && typeof p === 'object' && p.acik === false); }
+    return { oyunBitti, an, ayarla,
+      durum: () => Object.assign(JSON.parse(JSON.stringify(k)), { uzakAcik, bekleyen, uygun: uygun(Date.now()) }),
+      _test: o => { clearTimeout(zamanlayici); bekleyen = null; if (o && typeof o === 'object') { Object.assign(k, o); kaydet(); } } };
+  })();
   let menuGorevT = 0;
   function menuGorevPlanla(ms) { clearTimeout(menuGorevT); menuGorevT = setTimeout(menuGorevCalis, ms == null ? 800 : ms); }
   function menuGorevUygun() {
@@ -14640,6 +14725,9 @@ document.documentElement.classList.add('arena');
     clearTimeout(overTimer);
     overTimer = setTimeout(() => gunlukPencere('basari'), temiz ? 1450 : 1100);   // v1.5: kısaldı
     announce(yaz('gunlukTamamDuyuru', gunlukSeri()));
+    // v1.6.7: bulmaca çözüldü (bitmiş oyun sayılır); mağazanın puan penceresi, günlük bulmaca penceresi hâlâ açıkken
+    Puan.oyunBitti();
+    Puan.an('gunluk', temiz ? 3300 : 3000, () => !ovGunluk.hidden && gnDurum === 'basari' && !v12PencereAcik());
   }
   // Yer kalmadı (bloklar griye döndükten sonra): aynı bulmacayı yeniden deneme penceresi
   function gunlukBasarisiz() {
@@ -14649,6 +14737,7 @@ document.documentElement.classList.add('arena');
     cellsDirty = true;
     wake();
     gunluk.sonuc = { basari: false, skor: score };
+    Puan.oyunBitti();   // v1.6.7: bitmiş oyun sayılır
     gunlukPencere('basarisiz');
     announce(yaz('gunlukBasarisizDuyuru', fmt(score), fmt(gunluk.hedef)));
   }
@@ -15095,6 +15184,8 @@ document.documentElement.classList.add('arena');
     clearTimeout(overTimer);
     overTimer = setTimeout(() => maceraKart('basari', n), temiz ? 1500 : 1150);   // v1.5: 2,4 / 1,85 sn → 1,5 / 1,15 sn
     announce(yaz('mcTamamDuyuru', n));
+    // v1.6.7: bölüm tamamlandı: mağazanın puan penceresi, bölüm kartı hâlâ en üstteyken
+    Puan.an('macera', temiz ? 3300 : 3000, () => v12UstPencere() === ovMcKart && mkk.durum === 'basari' && mkk.n === n);
   }
   // Yer kalmadı ya da hamle bitti (bloklar griye döndükten sonra)
   function maceraBasarisiz() {
@@ -16377,6 +16468,7 @@ document.documentElement.classList.add('arena');
       uzakAyar: () => ({ reklam: { ilkOyunlar: REKLAM_AYAR.ilkOyunlar, herKac: REKLAM_AYAR.herKac, araSn: REKLAM_AYAR.araSn }, duyuru }),
       uzakAyarUygula: a => uzakAyarUygula(a),
       uzakAyarYukle: () => uzakAyarYukle(),
+      puan: { durum: () => Puan.durum(), ayarla: o => Puan._test(o), uzak: p => Puan.ayarla(p) },   // v1.6.7 deneme
       katOf: id => katOf(SHAPE_BY_ID[id]),
       hpLogo: () => ({ yuklendi: !!HP_LOGO.img, boyali: HP_LOGO.boyali.size, renkler: (BLOK_PALET.hp || []).map(c => [c.logo, c.logoA]) }),
       // Her HeroPhysio rengi için logolu blok resmi, logosuz (görünmez artı) resimle karşılaştırılır: logonun değiştirdiği

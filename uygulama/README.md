@@ -127,6 +127,27 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### 1.6.7'de değişenler (Android sürüm kodu 27 ve iOS 1.6.7: mağazanın puan penceresi)
+
+- **Puan penceresi:** oyunu sevdiği belli olan oyuncuya mutlu bir anda (macerada bölüm bitti, günlük bulmaca çözüldü, düello
+  kazanıldı, klasikte önceki rekor geçildi) mağazanın **kendi** puan penceresi açtırılır; yıldızlar uygulamadan çıkmadan verilir.
+  Eklenti `@capacitor-community/in-app-review` 8.0.0 (Android: Google Play In-App Review 2.0.2; iOS: `AppStore.requestReview`).
+  Öncesinde soru sorulmaz, düğme ve ödül yoktur (Google ve Apple kuralları; Apple uygulamanın kendi puan isteğini yasaklar).
+- **Seyrek:** en az 8 bitmiş oyun ve 2 ayrı gün (1.6.7'den önce oynamış oyuncu 5 oyun, 1 gün sayılır); iki istek arasında en az 20
+  gün, 365 günde en çok 3; sonuç kartı hâlâ en üstteyken (oyuncu oyuna döndüyse istenmez); reklam, reklam izni ya da satın alma
+  sürerken ve reklam az önce kapandıysa değil; mağaza hata verirse (ör. Google Play dışından kurulmuş) sayılmaz, 3 gün sonra yeniden.
+  Pencerenin gerçekten çıkıp çıkmayacağına mağaza karar verir. Uzaktan ayarda `puan: { acik: false }` gelirse hiç istenmez
+  (sunucu bu alanı henüz göndermiyor: açık). Sitede hiç istenmez. Cihazda `blokKahramani.puan`.
+- **Reklam kuralları değişmedi:** AdMob kimlikleri, 2 oyun + 90 sn, ön yükleme, yeniden deneme, UMP izin akışı aynı; puan penceresi
+  AdManager'a yalnızca "reklam açık mı / az önce kapandı mı" diye sorar.
+- **iOS:** yalnızca Capacitor'ın yönettiği `ios/App/CapApp-SPM/Package.swift`'e eklenti satırı girdi (bulut derlemesi `npx cap sync
+  ios` ile zaten yeniden yazar); Info.plist, Xcode projesi ve Swift kodu değişmedi. `www-ios` `yama_ios.py` ile yeniden üretildi.
+  App Store'un puan penceresi TestFlight'ta çıkmaz, yalnızca App Store'dan kurulan uygulamada.
+- **Android:** paket aynı yükleme anahtarıyla imzalı (1.6.6 ile aynı parmak izi), pakette Firebase yok, reklam kimlikleri gerçek.
+  Google Play'in puan penceresi yalnızca Google Play'den kurulan uygulamada çıkar.
+- Deneme: uygulama taklidiyle 26 denetim (site, yeni ve eski oyuncu, eşikler, 20 gün, yıllık sınır, uzaktan kapatma, kart kapandı,
+  mağaza hatası, klasik rekor, günlük bulmaca, düello galibiyeti, iOS); 1.6.6 denemesi yeni dosyayla 35/36 (tek fark sürüm yazısı).
+
 ### Skor sunucusu 9.8 (oyun değişmedi: duyurunun hedefi)
 
 - Yönetim paneli › LiveOps › Uzaktan ayar › DUYURU › **Kimlere gösterilsin**: herkese (önceki davranış) ya da yalnızca Android
