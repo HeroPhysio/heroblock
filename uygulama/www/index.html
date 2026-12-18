@@ -5394,7 +5394,8 @@ document.documentElement.classList.add('arena');
   // iki katına çıkar (en çok enUzun), en çok deneme kez; yüklenmiş reklamın ömrü (Google'da 1 saat) dolmadan omur ms'de yenilenir.
   // v1.3.1: yükleme isteği yukleSiniri ms'de sonuçlanmazsa başarısız sayılır; gösterilen reklam, uygulama öndeyken acilisSiniri
   // ms'de açılmazsa beklenmez; reklamdan dönüşte kapanış bildirimi donusSiniri ms'de gelmezse akış kapanır
-  const V11 = { gecisOyun: 2, gecisSn: 90, ilkBekle: 3000, enUzun: 30000, deneme: 8, omur: 50 * 60000, yukleSiniri: 30000, acilisSiniri: 6000, donusSiniri: 4000 };
+  const V11 = { gecisOyun: 2, gecisSn: 90, ilkBekle: 3000, enUzun: 30000, deneme: 8, omur: 50 * 60000, yukleSiniri: 30000, acilisSiniri: 6000, donusSiniri: 4000,
+    gecisOnce: 600 };   // v1.6.6: geçiş reklamından önce REKLAM ARASI penceresi (ms)
   const K_REKLAM = 'blokKahramani.reklam';
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
@@ -5862,7 +5863,12 @@ document.documentElement.classList.add('arena');
       sayac.son = Date.now();
       kaydet();
       D.gecisHazir = false;
-      tamEkran('gecis', () => yap('showInterstitial'), () => { gecisYukle(); son(true); });
+      // v1.6.6: reklam, REKLAM ARASI penceresi kısa bir an göründükten sonra açılır: oyuncunun düğmeye ikinci (hızlı) dokunuşu
+      // reklama değil pencereye gelir. Pencere reklam kapanınca (tamEkran'ın sonunda) kapanır
+      D.acik = true;
+      cagir('sesKes');
+      pencere('gecis', V11.gecisOnce);
+      setTimeout(() => tamEkran('gecis', () => yap('showInterstitial'), () => { gecisYukle(); son(true); }), V11.gecisOnce);
     }
 
     function initBannerAd() {
@@ -6218,7 +6224,8 @@ document.documentElement.classList.add('arena');
     const ins = readInsets();
     // Uygulamadaki banner reklam ekranın en altında (güvenli alanın üstünde) sabit bir alanda durur: oyun onun üstünde kalır,
     // arada küçük bir boşluk
-    const bh = AdManager.bannerYuksekligi(), ba = bh ? bh + 6 : 0;
+    // v1.6.6: şerit reklamla en alttaki düğmeler (jokerler) arasında daha geniş boşluk (6 → 16 px): yanlışlıkla reklama dokunulmasın
+    const bh = AdManager.bannerYuksekligi(), ba = bh ? bh + 16 : 0;
     const key = [W, H, dpr, ins.t, ins.r, ins.b, ins.l, ba].join('|');
     if (key === layoutKey) return; // boyut aynıysa hiçbir şeyi yeniden kurma
     layoutKey = key;

@@ -135,6 +135,10 @@ Android ve reklam kuralları değişmedi.
 - **Macera:** hamle sınırlı bölümde hamle bitince **"+5 HAMLE"**: ödüllü reklam ya da 40 Hero Coin (bölüm denemesi başına bir kez;
   tahta ve skor olduğu gibi kalır; raftaki parçalardan biri hâlâ sığıyorsa sunulur).
 - **Market:** coin yetmeyince uyarı reklamla kazanmayı da söyler ve Reklam İzle & Kazan düğmesi birkaç saniye parlar.
+- **Yanlışlıkla reklam tıklaması:** AdMob raporunda Android 1.6.1'in tıklama oranı yüksekti (son 7 gün: şerit %8, geçiş %13).
+  Şerit reklamla en alttaki düğmeler (jokerler) arasındaki boşluk 6 → 16 px; geçiş reklamı (uygulamada) REKLAM ARASI penceresi
+  0,6 sn göründükten sonra açılır (düğmeye hızlı ikinci dokunuş reklama gelmez). 2 oyun + 90 sn kuralı, ön yükleme, yeniden
+  deneme ve izin akışı değişmedi.
 - **Sunucu 9.7** (`yamala97.py`): cüzdanda yeni işlem `harca` (`urun: devam | hamle`, istek kimliğiyle bir kez); coin sunucuda düşülür,
   bakiye yetmezse `yetersiz`. Fiyatlar yönetim panelinde (OYUN EKONOMİSİ: "Kaybedince devam", "Macera +5 hamle"; 0: coin seçeneği
   kapalı, yalnızca reklam). Panelde son 24 saatin devam / +5 hamle sayısı ve harcanan coin. Sunucu 9.7 değilse oyun coin
