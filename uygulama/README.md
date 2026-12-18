@@ -127,6 +127,21 @@ Android ve reklam kuralları değişmedi.
   dönüşümü olarak içe aktarılır, iPhone kampanyası bu dönüşümle optimize edilir. Kişiselleştirilmiş reklam (yeniden pazarlama) kapalı.
 - Oyun dosyası değişmediği için reklam sağlığı raporunda iOS 1.6.2 de `1.6.1` görünür.
 
+### 1.6.6'da değişenler (Android sürüm kodu 26; skor sunucusu 9.7 gerekir: Hero Coin'e değer)
+
+- **KAYBETTİN ekranı:** ödüllü reklamın altında **"60 HERO COIN İLE DEVAM ET"**: tahta temizlenir, oyun sürer (reklamdaki ikinci
+  şansla aynı; oyun başına bir kez, reklamla ya da coinle). Ödüllü reklam sunulamasa da görünür. Coin yetmezse Market'in coin
+  bölümü açılır: eksik miktar yazılır, Reklam İzle & Kazan (+10) parlar.
+- **Macera:** hamle sınırlı bölümde hamle bitince **"+5 HAMLE"**: ödüllü reklam ya da 40 Hero Coin (bölüm denemesi başına bir kez;
+  tahta ve skor olduğu gibi kalır; raftaki parçalardan biri hâlâ sığıyorsa sunulur).
+- **Market:** coin yetmeyince uyarı reklamla kazanmayı da söyler ve Reklam İzle & Kazan düğmesi birkaç saniye parlar.
+- **Sunucu 9.7** (`yamala97.py`): cüzdanda yeni işlem `harca` (`urun: devam | hamle`, istek kimliğiyle bir kez); coin sunucuda düşülür,
+  bakiye yetmezse `yetersiz`. Fiyatlar yönetim panelinde (OYUN EKONOMİSİ: "Kaybedince devam", "Macera +5 hamle"; 0: coin seçeneği
+  kapalı, yalnızca reklam). Panelde son 24 saatin devam / +5 hamle sayısı ve harcanan coin. Sunucu 9.7 değilse oyun coin
+  seçeneğini göstermez (yalnızca reklam; eski davranış). Eski oyun sürümleri yeni sunucudan etkilenmez.
+- Deneme: yerel sunucu 9.7 ile 36 denetim: devam, coin yetmeyince Market, macera +5 hamle, eski sunucu, fiyat 0, İngilizce.
+- iOS'a dokunulmadı: iOS 1.6.6 için `www-ios` `yama_ios.py` ile yeniden üretilmeli.
+
 ### 1.6.5'te değişenler (yalnızca Android, sürüm kodu 25: acil düzeltme, reklamlar)
 
 - **Firebase Android'den çıkarıldı.** 1.6.3-1.6.4'te (Google Analytics for Firebase, firebase-bom 35.3.0) Android'de reklam yükleme

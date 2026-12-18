@@ -867,6 +867,22 @@ document.documentElement.classList.add('arena');
   .btn-devam.bekle .bd-bekle { display: inline; }
   .btn-devam.bekle [data-t="ikinciSans"] { display: none; }
   .btn-devam.bekle:disabled { opacity: .62; filter: saturate(.55); cursor: default; }
+  /* v1.6.6: Hero Coin'le devam / +5 hamle (reklamın altında, ikinci seçenek). az: coin yetmiyor (dokununca Market açılır) */
+  .btn-devam-coin {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 11px 12px 10px;
+    font: 700 13px/1.1 var(--ui); letter-spacing: .1em; color: #8a4d00; background: linear-gradient(180deg, #fffaf0 0%, #fff1d2 100%);
+    box-shadow: inset 0 0 0 1.5px #f2b53c, 0 4px 12px rgba(255, 170, 40, .16);
+  }
+  .btn-devam-coin:hover { filter: brightness(1.03); }
+  .btn-devam-coin .coin-ikon { width: 19px; height: 19px; vertical-align: 0; }
+  .btn-devam-coin.az { color: #9a7a4a; box-shadow: inset 0 0 0 1.5px rgba(242, 181, 60, .55); }
+  .btn-devam-coin:disabled { opacity: .62; cursor: default; }
+  .mkk-ek { margin: 2px 0 0; }
+  .mkk-ek .btn-devam { width: 100%; }
+  /* Market: coin yetmeyince Reklam İzle & Kazan bir süre parlar */
+  .mk-kazan-btn.vurgu { animation: mkVurgu 1.1s ease-in-out 3; }
+  @keyframes mkVurgu { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 190, 40, 0); } 50% { box-shadow: 0 0 0 4px rgba(255, 190, 40, .55), 0 0 22px rgba(255, 190, 40, .55); } }
+  @media (prefers-reduced-motion: reduce) { .mk-kazan-btn.vurgu { animation: none; box-shadow: 0 0 0 3px rgba(255, 190, 40, .6); } }
   /* Reklam penceresi: sitede test için 2 saniyelik taklit, uygulamada reklam yüklenirken */
   #ovReklam { z-index: 30; }
   .rk-card { width: min(340px, 100%); }
@@ -3094,6 +3110,7 @@ document.documentElement.classList.add('arena');
     </div>
     <button id="goWeek" class="go-week" type="button" hidden></button>
     <button id="goDevam" class="btn btn-devam" type="button" data-ta="ikinciSansAria" aria-label="Reklam izle — tahtayı temizle ve devam et" hidden><span class="bd-ust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4v16l13-8z" fill="currentColor"/></svg><span data-t="ikinciSans">REKLAM İZLE</span><span class="bd-bekle" data-t="ikinciSansBekle">REKLAM HAZIRLANIYOR…</span></span><span class="bd-alt" data-t="ikinciSansAlt">TAHTAYI TEMİZLE VE DEVAM ET</span></button>
+    <button id="goDevamCoin" class="btn btn-devam-coin" type="button" hidden><i class="coin-ikon" aria-hidden="true"></i><span id="goDevamCoinYazi"></span></button>
     <div class="btn-row go-sira"><button id="goMenu" class="btn btn-ghost btn-ico" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.2h12.4V9"/><path d="M10 19.2v-5.4h4v5.4"/></svg><span data-t="anaMenu">ANA MENÜ</span></button><button id="btnAgain" class="btn btn-primary" type="button" data-t="tekrarOyna">TEKRAR OYNA</button></div>
     <button id="goCik" class="btn btn-ghost btn-gap btn-kucuk" type="button" data-t="tekKisilikDon" hidden>TEK KİŞİLİK OYUNA DÖN</button>
     <p class="card-foot">Hero Uygulama Yazılım Teknolojileri Limited Şirketi<br><a href="mailto:iletisim@herouygulama.com.tr">iletisim@herouygulama.com.tr</a><br><a href="https://herouygulama.com.tr" target="_blank" rel="noopener">herouygulama.com.tr</a> · <a href="https://heroblock.herouygulama.com.tr/gizlilik.html" data-t="gizlilik">Gizlilik</a> · <a href="https://heroblock.herouygulama.com.tr/kosullar.html" data-t="kosullar">Koşullar</a> · <a href="https://heroblock.herouygulama.com.tr/destek.html" data-t="destek">Destek</a></p>
@@ -3376,6 +3393,10 @@ document.documentElement.classList.add('arena');
     <canvas id="mkkTahta" class="mkk-tahta" aria-hidden="true"></canvas>
     <ul id="mkkKurallar" class="mkk-kurallar"></ul>
     <p id="mkkOdul" class="mkk-odul" role="status"></p>
+    <div id="mkkEk" class="mkk-ek" hidden>
+      <button id="mkkEkReklam" class="btn btn-devam" type="button"><span class="bd-ust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4v16l13-8z" fill="currentColor"/></svg><span data-t="ikinciSans">REKLAM İZLE</span><span class="bd-bekle" data-t="ikinciSansBekle">REKLAM HAZIRLANIYOR…</span></span><span id="mkkEkAlt" class="bd-alt"></span></button>
+      <button id="mkkEkCoin" class="btn btn-devam-coin" type="button"><i class="coin-ikon" aria-hidden="true"></i><span id="mkkEkCoinYazi"></span></button>
+    </div>
     <button id="mkkAna" class="btn btn-primary" type="button"></button>
     <div class="btn-row mkk-sira" hidden><button id="mkkIkinci" class="btn btn-ghost mkk-ikinci" type="button" hidden></button><button id="mkkMenu" class="btn btn-ghost btn-ico mkk-menu" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8"/><path d="M5.8 9v10.2h12.4V9"/><path d="M10 19.2v-5.4h4v5.4"/></svg><span data-t="anaMenu">ANA MENÜ</span></button></div>
     <button id="mkkHarita" class="link-btn" type="button" data-t="mcHarita">HARİTA</button>
@@ -4083,6 +4104,7 @@ document.documentElement.classList.add('arena');
     mkReklamsizAlt: 'Banner ve geçiş reklamı bir daha çıkmaz',
     mkAlt: 'Hero Coin hesabında saklanır; gerçek paraya çevrilemez ve devredilemez.',
     mkYetersiz: n => 'Hero Coin yetersiz (' + n + ' eksik). Coin paketlerine göz at.',
+    mkYetersizReklam: n => 'Hero Coin yetersiz (' + n + ' eksik). Yukarıdan reklam izleyip kazan ya da coin paketlerine göz at.',
     mkAliniyor: 'Alınıyor…',
     mkAlindi: a => a + ' stokuna eklendi!',
     mkBaglantiYok: 'Bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene.',
@@ -4403,6 +4425,16 @@ document.documentElement.classList.add('arena');
     mcTamamBaslik: 'BÖLÜM TAMAMLANDI!',
     mcBasarisizBaslik: 'OLMADI!',
     mcNedenHamle: 'Hamlelerin bitti.',
+    mcEkAlt: n => '+' + n + ' HAMLE İLE DEVAM ET',
+    mcEkCoin: (c, n) => c + ' HERO COIN İLE +' + n + ' HAMLE',
+    mcEkReklamAria: n => 'Reklam izle, +' + n + ' hamle al ve devam et',
+    mcEkCoinAria: (c, n) => c + ' Hero Coin ile +' + n + ' hamle al ve devam et',
+    mcEkFloat: n => '+' + n + ' HAMLE',
+    mcEkDuyuru: n => '+' + n + ' hamle eklendi. Devam!',
+    devamCoin: n => n + ' HERO COIN İLE DEVAM ET',
+    devamCoinAria: n => n + ' Hero Coin ile tahtayı temizle ve devam et',
+    devamCoinAz: n => 'Hero Coin yetersiz (' + n + ' eksik).',
+    devamCoinKapali: 'Bu seçenek şu an kapalı.',
     mcNedenYer: 'Yer kalmadı.',
     mcKalanEngel: n => n + ' engel kaldı. Bir daha dene!',
     mcKalanBlok: n => n + ' yıldızlı blok kaldı. Bir daha dene!',
@@ -4712,6 +4744,7 @@ document.documentElement.classList.add('arena');
     mkReklamsizAlt: 'No more banner or interstitial ads',
     mkAlt: "Hero Coins are kept in your account; they can't be exchanged for money or transferred.",
     mkYetersiz: n => 'Not enough Hero Coins (' + n + ' short). Check out the coin packs.',
+    mkYetersizReklam: n => 'Not enough Hero Coins (' + n + ' short). Watch an ad above to earn some, or check out the coin packs.',
     mkAliniyor: 'Buying…',
     mkAlindi: a => a + ' added to your stock!',
     mkBaglantiYok: "Couldn't connect. Check your internet connection and try again.",
@@ -5083,6 +5116,16 @@ document.documentElement.classList.add('arena');
     mcTamamBaslik: 'LEVEL COMPLETE!',
     mcBasarisizBaslik: 'SO CLOSE!',
     mcNedenHamle: 'You ran out of moves.',
+    mcEkAlt: n => 'CONTINUE WITH +' + n + ' MOVES',
+    mcEkCoin: (c, n) => '+' + n + ' MOVES FOR ' + c + ' HERO COINS',
+    mcEkReklamAria: n => 'Watch an ad, get +' + n + ' moves and continue',
+    mcEkCoinAria: (c, n) => 'Get +' + n + ' moves for ' + c + ' Hero Coins and continue',
+    mcEkFloat: n => '+' + n + ' MOVES',
+    mcEkDuyuru: n => '+' + n + ' moves added. Keep going!',
+    devamCoin: n => 'CONTINUE FOR ' + n + ' HERO COINS',
+    devamCoinAria: n => 'Clear the board and continue for ' + n + ' Hero Coins',
+    devamCoinAz: n => 'Not enough Hero Coins (' + n + ' short).',
+    devamCoinKapali: 'This option is off right now.',
     mcNedenYer: 'No room left.',
     mcKalanEngel: n => n + coklu(n, ' blocker', ' blockers') + ' left. Try again!',
     mcKalanBlok: n => n + coklu(n, ' star block', ' star blocks') + ' left. Try again!',
@@ -5356,7 +5399,7 @@ document.documentElement.classList.add('arena');
   // v1.6: son başarılı izin bilgisi { r: canRequestAds, s: durum, t: zaman }. İzin bilgisi alınamayan açılışta (internet, Google'ın
   // izin sunucusu) Google'ın önerdiği gibi önceki oturumun izniyle sürülür
   const K_IZIN = 'blokKahramani.reklamIzin';
-  const OYUN_SURUM = '1.6.5';
+  const OYUN_SURUM = '1.6.6';
   const AdManager = (() => {
     let yerel = false;
     try { yerel = UYGULAMA && (typeof CAP.isPluginAvailable === 'function' ? CAP.isPluginAvailable('AdMob') : !!(CAP.Plugins && CAP.Plugins.AdMob)); } catch (e) { yerel = false; }
@@ -6842,7 +6885,7 @@ document.documentElement.classList.add('arena');
       hudBest.style.fontSize = (Math.max(13, L.bs * 0.054) * Math.min(1, 8 / bt.length)) + 'px';
     }
     // v1.4: engel bölümünde KOMBO kutusu kalan hamleyi gösterir
-    const hamleKalan = mt && macera.b.hamle > 0 ? Math.max(0, macera.b.hamle - moves) : -1;
+    const hamleKalan = mt && maceraHamle() > 0 ? Math.max(0, maceraHamle() - moves) : -1;
     const key = combo + '|' + comboMoves + '|' + gameState + '|' + hamleKalan + '|' + DIL;
     if (key !== comboKey && hamleKalan >= 0) {
       sidesChanged = true;
@@ -8665,6 +8708,8 @@ document.documentElement.classList.add('arena');
   // KAYBETTİN ekranındaki ikinci şans düğmesi: ödüllü reklam sunulabiliyorsa ve bu oyunda kullanılmadıysa. Android'de reklam
   // henüz yüklenmediyse düğme "REKLAM HAZIRLANIYOR…" görünür; dokununca kısa uyarı verir ve yükleme yeniden başlar
   function ikinciCiz() {
+    devamCoinCiz();
+    if (typeof maceraEkCiz === 'function') maceraEkCiz();
     const rd = AdManager.odulluDurum();
     goDevam.hidden = !(rd !== 'yok' && !ikinci && !duel && gameState === 'over');
     goDevam.classList.toggle('bekle', rd === 'yukleniyor');
@@ -8678,6 +8723,39 @@ document.documentElement.classList.add('arena');
       ikinciCiz();
       if (neden !== 'mesgul') toast(yaz(neden === 'yarim' ? 'rkYarim' : neden === 'yukleniyor' ? 'rkHazirlaniyor' : 'rkYok'));
     });
+  });
+
+  // v1.6.6: reklamın yerine Hero Coin'le devam (sunucu 9.7; fiyat panelden, 0: kapalı). Reklam sunulamasa da görünür; oyun başına
+  // bir kez (reklamla ya da coinle). Coin yetmezse Market açılır (eksik miktar ve Reklam İzle & Kazan)
+  const goDevamCoin = $('goDevamCoin');
+  function devamCoinCiz() {
+    const f = EKONOMI.devam, ac = EKONOMI.v97 && f > 0 && !!Cuzdan && Hesap.acik() && !ikinci && !duel && gameState === 'over';
+    goDevamCoin.hidden = !ac;
+    if (!ac) return;
+    $('goDevamCoinYazi').textContent = yaz('devamCoin', fmt(f));
+    goDevamCoin.setAttribute('aria-label', yaz('devamCoinAria', fmt(f)));
+    const c = Cuzdan.coin();
+    goDevamCoin.classList.toggle('az', c !== null && c < f);
+  }
+  // Coin yetmiyor: Market'in coin bölümü açılır, eksik yazılır ve Reklam İzle & Kazan öne çıkar
+  function coinYetmedi(eksik) {
+    Sound.bad();
+    marketAc('coin');
+    mkYetersizGoster(Math.max(1, eksik));
+  }
+  goDevamCoin.addEventListener('click', async () => {
+    if (ikinci || duel || gameState !== 'over' || AdManager.acik() || goDevamCoin.disabled) return;
+    const f = EKONOMI.devam, c = Cuzdan.coin();
+    if (c !== null && c < f) { coinYetmedi(f - c); return; }
+    goDevamCoin.disabled = true;
+    const d = await Cuzdan.harca('devam');
+    goDevamCoin.disabled = false;
+    if (ikinci || duel || gameState !== 'over') return;
+    if (d && d.ok) { Sound.joker(); buzz(16); ikinciSans(); cuzdanCiz(); return; }
+    if (d && d.hata === 'yetersiz') { coinYetmedi(sayiAl(d.need) - sayiAl(d.coins)); devamCoinCiz(); return; }
+    Sound.bad();
+    toast(yaz(d && d.hata === 'kapali' ? 'devamCoinKapali' : 'mkBaglantiYok'), 2800);
+    devamCoinCiz();
   });
 
   // Reklam izlendi: tahtadaki bütün bloklar patlar. Dalga merkezden kenarlara yayılır, her dolu satır ve sütunda ışın çakar.
@@ -10416,7 +10494,9 @@ document.documentElement.classList.add('arena');
     // ödülleri sunucu güncellenene kadar cüzdan sırasında bekler (eski sunucu geçersiz bölümde bütün toplu isteği reddeder)
     maceraBolum: 50,
     // v1.6 (sunucu 9.5): satır jokeri ve dörtlü paket sunucuda var mı; Kupa Kalkanı (coin, günlük hak); profil çerçevelerinin fiyatı (1-6)
-    v95: false, kalkan: { coin: 20, gun: 3 }, cerceve: [300, 600, 900, 1500, 2000, 3000] };
+    v95: false, kalkan: { coin: 20, gun: 3 }, cerceve: [300, 600, 900, 1500, 2000, 3000],
+    // v1.6.6 (sunucu 9.7): kaybedince devam ve macerada +5 hamle Hero Coin'le (0: kapalı, yalnızca reklam)
+    v97: false, devam: 60, hamle: { coin: 40, ek: 5 } };
   const MACERA_UST = 1000;
   const maceraCoin = n => (n > 0 && n % 10 === 0 ? EKONOMI.macera10 : EKONOMI.macera);   // v1.6: her 10. bölüm daha büyük   // cihazda saklanan bölüm numaralarının üst sınırı (bölüm sayısından bağımsız; ileride eklenecek bölümler için)
   // Uzaktan ayar: sunucunun fiyatları ve ödülleri (biçime uymayan değer varsayılanda kalır)
@@ -10449,6 +10529,10 @@ document.documentElement.classList.add('arena');
     if (Array.isArray(e.cerceve) && e.cerceve.length === 6 && e.cerceve.every(v => n(v, 1, 1000000) !== null)) EKONOMI.cerceve = e.cerceve.slice();
     const v95once = EKONOMI.v95;
     EKONOMI.v95 = e.v95 === true;
+    // v1.6.6 (sunucu 9.7): devam ve +5 hamlenin fiyatı (0: coin seçeneği kapalı)
+    EKONOMI.v97 = e.v97 === true;
+    { const d = n(e.devam, 0, 100000); if (d !== null) EKONOMI.devam = d; }
+    if (e.hamle && typeof e.hamle === 'object') { const c = n(e.hamle.coin, 0, 100000), k = n(e.hamle.ek, 1, 50); if (c !== null) EKONOMI.hamle.coin = c; if (k !== null) EKONOMI.hamle.ek = k; }
     if (EKONOMI.v95 && !v95once && Cuzdan) Cuzdan.gonder();   // sunucu satır jokerini öğrendi: bekleyen kullanımlar gider
     EKONOMI.v9 = v9;
     if (v9 && !v9once && Cuzdan) Cuzdan.gonder();
@@ -10640,6 +10724,8 @@ document.documentElement.classList.add('arena');
     // v1.6: profil çerçevesi (al: Hero Coin ile alınır ve takılır; sec: sahip olunan takılır, 0 çerçevesiz)
     const cerceveAl = k => (D.test ? Promise.resolve(null) : cevrimici({ islem: 'cerceve', cerceve: k, istek: istekNo() }));
     const cerceveSec = k => (D.test ? Promise.resolve(null) : cevrimici({ islem: 'cerceve_sec', cerceve: k }));
+    // v1.6.6 (sunucu 9.7): Hero Coin'le devam ('devam') ve macerada +5 hamle ('hamle'); çevrimiçi, istek kimliğiyle bir kez
+    const harca = urun => (D.test ? Promise.resolve(null) : cevrimici({ islem: 'harca', urun, istek: istekNo() }));
     function yenile() {
       if (!Hesap.acik() || D.test) return Promise.resolve(null);
       return D.sira.some(gidebilir) ? gonder() : cevrimici({ islem: 'durum' });
@@ -10679,7 +10765,7 @@ document.documentElement.classList.add('arena');
     setTimeout(() => { if (D.sira.some(gidebilir)) gonder(); devirDene(); }, 4000);
     return {
       al, stok, coin, reklamKalan, jokerKullan, reklamOdul, gorevOdul, gorevAlinan, gonder, market, satin, satinIos, yenile, istekNo,
-      maceraOdul, maceraAlindi, atesOdul, temaAl, sandik, cerceveAl, cerceveSec,
+      maceraOdul, maceraAlindi, atesOdul, temaAl, sandik, cerceveAl, cerceveSec, harca,
       kalkanKalan: () => (D.w && D.w.shield_left !== null && D.w.shield_left !== undefined ? D.w.shield_left : EKONOMI.kalkan.gun),
       cuzdan: () => D.w,
       bilinir: () => !!D.w || !!D.test,
@@ -13207,16 +13293,29 @@ document.documentElement.classList.add('arena');
     if (ovMarket.hidden) return;
     ovMarket.hidden = true;
     setModal();
+    if (!ovOver.hidden || !ovMcKart.hidden) ikinciCiz();   // v1.6.6
     const s = MK.sonra && $(MK.sonra);
     if (s && s.offsetParent !== null) { try { s.focus({ preventScroll: true }); } catch (e) { /* odak yok */ } }
     else if (!ovStart.hidden) focusDialog('btnStart', 'stCard');
     v12Olay('marketKapandi');
   }
+  // v1.6.6: coin yetmiyor: Reklam İzle & Kazan sunulabiliyorsa uyarı onu da söyler, düğme bir süre parlar
+  function mkYetersizGoster(eksik) {
+    const satir = $('mkReklamSatir'), b = $('mkReklam');
+    const reklam = !!satir && !satir.hidden && !!b && !b.disabled && Cuzdan.reklamKalan() > 0;
+    mkDurum(reklam ? 'mkYetersizReklam' : 'mkYetersiz', eksik, 'kotu');
+    if (!reklam) return;
+    b.classList.remove('vurgu');
+    void b.offsetWidth;
+    b.classList.add('vurgu');
+    clearTimeout(MK.vurguT);
+    MK.vurguT = setTimeout(() => b.classList.remove('vurgu'), 3500);
+  }
   // Hero Coin ile joker
   async function marketAl(urun) {
     if (MK.mesgul || !(urun in EKONOMI.market)) return;
     const fiyat = EKONOMI.market[urun], c = Cuzdan.coin();
-    if (c !== null && c < fiyat) { Sound.bad(); mkDurum('mkYetersiz', fiyat - c, 'kotu'); marketSekme('coin'); return; }
+    if (c !== null && c < fiyat) { Sound.bad(); marketSekme('coin'); mkYetersizGoster(fiyat - c); return; }
     MK.mesgul = urun;
     mkDurum('mkAliniyor');
     marketCiz();
@@ -13230,7 +13329,7 @@ document.documentElement.classList.add('arena');
       announce(yaz('mkAlindi', yaz(ad)));
       const li = $('mkJokerListe').querySelector('[data-urun="' + urun + '"]'), r = li.getBoundingClientRect();
       spawnFloat(urun === 'paket4' ? '+1 ×4' : urun === 'paket' ? '+1 ×3' : '+1', r.left + r.width * 0.3, r.top + r.height * 0.3, 'combo', 0, 800);
-    } else if (d && d.hata === 'yetersiz') { Sound.bad(); mkDurum('mkYetersiz', sayiAl(d.need) - sayiAl(d.coins), 'kotu'); marketSekme('coin'); }
+    } else if (d && d.hata === 'yetersiz') { Sound.bad(); marketSekme('coin'); mkYetersizGoster(sayiAl(d.need) - sayiAl(d.coins)); }
     else { Sound.bad(); mkDurum(d && d.hata === 'ban' ? 'mkEngelli' : 'mkBaglantiYok', null, 'kotu'); Cuzdan.yenile(); }
     marketCiz();
   }
@@ -14944,7 +15043,7 @@ document.documentElement.classList.add('arena');
     clearTimeout(overTimer);
     clearTimeout(overSoundTimer);
     const b = maceraBolum(n);
-    macera = { n, t: b.t, b, sira: 0, sonuc: null, neden: '' };
+    macera = { n, t: b.t, b, sira: 0, sonuc: null, neden: '', ek: 0, ekAlindi: false };   // v1.6.6: ek: +5 hamleyle eklenen hamle
     kipAyarla('macera');
     newGame();
     ovMcKart.hidden = true; ovMacera.hidden = true; ovStart.hidden = true; ovOver.hidden = true; ovConfirm.hidden = true; ovGunluk.hidden = true;
@@ -14958,7 +15057,7 @@ document.documentElement.classList.add('arena');
     const t = macera.t;
     const ok = t.tur === 'puan' ? score >= t.hedef : t.tur === 'temiz' ? !!yildizli && yildizli.size === 0 : engelSay(board) === 0;
     if (ok) { maceraBasardi(); return true; }
-    if (macera.b.hamle > 0 && moves >= macera.b.hamle) { macera.neden = 'hamle'; triggerGameOver(); return true; }
+    if (maceraHamle() > 0 && moves >= maceraHamle()) { macera.neden = 'hamle'; triggerGameOver(); return true; }
     return false;
   }
   function maceraBasardi() {
@@ -15074,6 +15173,7 @@ document.documentElement.classList.add('arena');
     delete mn.dataset.bekle;
     mn.parentElement.hidden = ik.hidden && mn.hidden;
     if (durum !== 'giris') { ovMacera.hidden = true; ovStart.hidden = true; }
+    maceraEkCiz();
     ovMcKart._geri = maceraKartGeri;
     ovMcKart.hidden = false;
     setModal();
@@ -15084,6 +15184,84 @@ document.documentElement.classList.add('arena');
     if (durum === 'basari' && s && s.coin > 0) { Sound.joker(); }
     setTimeout(() => focusDialog('mkkAna', 'mkkCard'), 60);
   }
+  // v1.6.6: bölümün hamle sınırı (+5 hamleyle eklenenler dahil); 0: sınırsız
+  function maceraHamle() { return macera && macera.b.hamle > 0 ? macera.b.hamle + (macera.ek || 0) : 0; }
+  // v1.6.6: hamle bitince +5 hamle (ödüllü reklam ya da Hero Coin; bölüm denemesi başına bir kez). Raftaki parçalardan biri hâlâ
+  // sığıyorsa sunulur; tahta ve skor olduğu gibi kalır
+  function maceraEkSunulur() {
+    return kip === 'macera' && !!macera && !!macera.sonuc && !macera.sonuc.basari && macera.sonuc.neden === 'hamle' && !macera.ekAlindi
+      && gameState === 'over' && !duel && mkk.durum === 'basarisiz' && tray.some(p => p && fitsAnywhere(p));
+  }
+  function maceraEkCiz() {
+    const kutu = $('mkkEk');
+    if (!kutu) return;
+    const ek = EKONOMI.hamle.ek, rd = AdManager.odulluDurum(), f = EKONOMI.hamle.coin;
+    const sun = maceraEkSunulur(), reklam = sun && rd !== 'yok', coin = sun && EKONOMI.v97 && f > 0 && !!Cuzdan && Hesap.acik();
+    kutu.hidden = !reklam && !coin;
+    if (kutu.hidden) return;
+    const r = $('mkkEkReklam'), cb = $('mkkEkCoin');
+    r.hidden = !reklam;
+    $('mkkEkAlt').textContent = yaz('mcEkAlt', ek);
+    r.setAttribute('aria-label', yaz('mcEkReklamAria', ek));
+    r.classList.toggle('bekle', rd === 'yukleniyor');
+    if (!AdManager.acik()) r.disabled = false;
+    cb.hidden = !coin;
+    if (coin) {
+      $('mkkEkCoinYazi').textContent = yaz('mcEkCoin', fmt(f), ek);
+      cb.setAttribute('aria-label', yaz('mcEkCoinAria', fmt(f), ek));
+      const c = Cuzdan.coin();
+      cb.classList.toggle('az', c !== null && c < f);
+    }
+  }
+  function maceraHamleEkle() {
+    if (!maceraEkSunulur()) return;
+    const ek = EKONOMI.hamle.ek;
+    macera.ekAlindi = true;
+    macera.ek = (macera.ek || 0) + ek;
+    macera.sonuc = null;
+    macera.neden = '';
+    ovMcKart.hidden = true;
+    setModal();
+    gameState = 'play';
+    greyRows = -1;
+    overT0 = Infinity;
+    cellsDirty = true;
+    fxDirty = true;
+    trayDirty = true;
+    refreshFits();
+    updateHud();
+    updateHint();
+    jokerCiz();
+    spawnFloat(yaz('mcEkFloat', ek), L.bx + L.bs / 2, L.by + L.bs * 0.45, 'praise', 120, 1300);
+    animate(900);
+    announce(yaz('mcEkDuyuru', ek));
+    wake();
+  }
+  $('mkkEkReklam').addEventListener('click', () => {
+    const b = $('mkkEkReklam');
+    if (!maceraEkSunulur() || AdManager.acik() || b.disabled) return;
+    b.disabled = true;
+    AdManager.showRewardedAd(() => { b.disabled = false; Sound.joker(); buzz(16); maceraHamleEkle(); }, neden => {
+      b.disabled = false;
+      maceraEkCiz();
+      if (neden !== 'mesgul') toast(yaz(neden === 'yarim' ? 'rkYarim' : neden === 'yukleniyor' ? 'rkHazirlaniyor' : 'rkYok'));
+    });
+  });
+  $('mkkEkCoin').addEventListener('click', async () => {
+    const b = $('mkkEkCoin');
+    if (!maceraEkSunulur() || AdManager.acik() || b.disabled) return;
+    const f = EKONOMI.hamle.coin, c = Cuzdan.coin();
+    if (c !== null && c < f) { coinYetmedi(f - c); return; }
+    b.disabled = true;
+    const d = await Cuzdan.harca('hamle');
+    b.disabled = false;
+    if (!maceraEkSunulur()) return;
+    if (d && d.ok) { Sound.joker(); buzz(16); maceraHamleEkle(); cuzdanCiz(); return; }
+    if (d && d.hata === 'yetersiz') { coinYetmedi(sayiAl(d.need) - sayiAl(d.coins)); maceraEkCiz(); return; }
+    Sound.bad();
+    toast(yaz(d && d.hata === 'kapali' ? 'devamCoinKapali' : 'mkBaglantiYok'), 2800);
+    maceraEkCiz();
+  });
   // Kartın ×, HARİTA, Esc ve geri tuşu: başlangıç kartı haritaya döner; sonuçtan çıkınca tek kişilik oyun kaldığı yerden (kayıtlı),
   // ana menü altta, harita üstte açılır
   function maceraKartGeri() {
@@ -15935,8 +16113,9 @@ document.documentElement.classList.add('arena');
         bolum: n => { const b = maceraBolum(n); return { n: b.n, tur: b.t.tur, hedef: b.t.hedef || 0, hamle: b.hamle, v: b.v, tohum: b.tohum, tahta: Array.from(b.tahta), dolu: doluSay(b.tahta), engel: engelSay(b.tahta), ornek: b.ornek, uclu: b.uclular.length, ilk: b.uclular[0].map(x => x[0].id), cozum: b.cozum }; },
         coz: () => { if (!macera || !macera.b.cozum) return false; for (const [i, r, c] of macera.b.cozum) if (!window.__test.koy(i, r, c)) return false; return true; },
         basla: n => maceraBasla(n), tamam: () => Array.from(maceraTamam).sort((a, b) => a - b), tamamla: l => { l.forEach(n => maceraTamam.add(n)); maceraKaydet(); maceraDugmeCiz(); },
-        durum: () => (macera ? { n: macera.n, sira: macera.sira, sonuc: macera.sonuc, neden: macera.neden, hamle: macera.b.hamle } : null), kip: () => kip,
+        durum: () => (macera ? { n: macera.n, sira: macera.sira, sonuc: macera.sonuc, neden: macera.neden, hamle: maceraHamle(), ek: macera.ek } : null), kip: () => kip,
         harita: () => maceraHaritaAc(), kart: (d, n) => maceraKart(d, n), kontrol: () => maceraHedefKontrol(),
+        hamleSay: v => { if (Number.isInteger(v) && v >= 0) moves = v; updateHud(); return { moves, sinir: maceraHamle() }; },   // v1.6.6 deneme
         sure: n => { const t0 = performance.now(); delete maceraOnbellek[n]; maceraBolum(n); return performance.now() - t0; },
         uret: (n, v) => { const t0 = performance.now(), b = maceraUret(maceraTanim(n), v, false); return b ? { v, g: b.ornek.hamle, hamle: b.hamle, ms: performance.now() - t0 } : null; },
         cesit: () => MACERA_CESIT.slice(),
